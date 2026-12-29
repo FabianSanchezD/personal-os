@@ -6,7 +6,7 @@ import { locale, tx } from "./i18n";
 import { native } from "./native";
 import { useToday } from "./now";
 import type { Item, Prefs } from "./os";
-import { moneyHidden } from "./privacy";
+import { subsHidden } from "./privacy";
 import { session } from "./session";
 import { useItem, useItems } from "./store";
 import { MISSES_TO_BREAK, streakOf, type Logs } from "./streak";
@@ -84,7 +84,7 @@ export function listReminders(
         if (s.canceled || chargeFrom(s, charge) !== charge) continue;
         const when = on.subs === 1 ? tx("mañana") : tx("el {0}", shortDate(charge));
         const text = inTrial(s, date) ? tx("La prueba gratis termina {0}", when) : tx("Se cobra {0}", when);
-        out.push({ at: at(date, SUBS_AT), tag: `c:${s.id}:${charge}`, title: s.name, body: moneyHidden() ? text : `${text} · $${s.amount.toFixed(2)}`, url: "/suscripciones" });
+        out.push({ at: at(date, SUBS_AT), tag: `c:${s.id}:${charge}`, title: s.name, body: subsHidden() ? text : `${text} · $${s.amount.toFixed(2)}`, url: "/suscripciones" });
       }
     }
 

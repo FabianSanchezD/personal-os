@@ -2,12 +2,12 @@ import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "@/components/icons";
 import { Empty, Page } from "@/components/kit";
 import { toast } from "@/components/Toast";
-import { Button, Field, fmtUsd, inputCls, Modal } from "@/components/ui";
+import { Button, Field, fmtSubUsd, inputCls, Modal } from "@/components/ui";
 import { relDate, shortDate } from "@/lib/dates";
 import { tx } from "@/lib/i18n";
 import { useToday } from "@/lib/now";
 import type { Item, Sub } from "@/lib/os";
-import { toggleMoney, useMoneyHidden } from "@/lib/privacy";
+import { toggleSubs, useSubsHidden } from "@/lib/privacy";
 import { repeatText } from "@/lib/repeat";
 import { create, patch, remove, useItems } from "@/lib/store";
 import { chargeFrom, inTrial, perMonth } from "@/lib/subs";
@@ -17,7 +17,7 @@ const PERIODS: Sub["every"][] = ["weekly", "monthly", "3m", "6m", "yearly"];
 export function Subs() {
   const items = useItems("sub");
   const today = useToday();
-  const hidden = useMoneyHidden();
+  const hidden = useSubsHidden();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const active = items
     .filter((s) => !s.canceled)
@@ -39,7 +39,7 @@ export function Subs() {
       actions={
         items.length > 0 && (
           <>
-            <button onClick={toggleMoney} aria-label={eye} title={eye} className="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg max-md:size-11">
+            <button onClick={toggleSubs} aria-label={eye} title={eye} className="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg max-md:size-11">
               {hidden ? <EyeOffIcon /> : <EyeIcon />}
             </button>
             {add}
@@ -57,7 +57,7 @@ export function Subs() {
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-xs text-muted">{label}</dt>
-                <dd className="num mt-1 text-2xl tracking-tight">{fmtUsd(value as number)}</dd>
+                <dd className="num mt-1 text-2xl tracking-tight">{fmtSubUsd(value as number)}</dd>
               </div>
             ))}
           </dl>
@@ -95,7 +95,7 @@ function Row({ s, date, onEdit }: { s: Item<"sub">; date: string; onEdit: () => 
           {s.notes && <span className="mt-1 line-clamp-2 text-xs whitespace-pre-wrap text-faint">{s.notes}</span>}
         </span>
         <span className="shrink-0 text-right">
-          <span className={`num block text-sm ${s.canceled ? "text-muted" : ""}`}>{fmtUsd(s.amount)}</span>
+          <span className={`num block text-sm ${s.canceled ? "text-muted" : ""}`}>{fmtSubUsd(s.amount)}</span>
           <span className="block text-xs text-muted">{date}</span>
         </span>
       </button>

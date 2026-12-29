@@ -1,6 +1,6 @@
 import { tr, tx } from "@/lib/i18n";
 import { useEffect, type ReactNode } from "react";
-import { moneyHidden } from "@/lib/privacy";
+import { moneyHidden, subsHidden } from "@/lib/privacy";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
 const usdCompact = new Intl.NumberFormat("en-US", {
@@ -16,11 +16,12 @@ export const plainSigned = (n: number) => (n > 0 ? "+" : n < 0 ? "-" : "") + usd
 export const plainQty = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 8 });
 
 const masked =
-  <A extends unknown[]>(format: (...args: A) => string) =>
+  <A extends unknown[]>(format: (...args: A) => string, hidden = moneyHidden) =>
   (...args: A) =>
-    moneyHidden() ? "•••••" : format(...args);
+    hidden() ? "•••••" : format(...args);
 
 export const fmtUsd = masked(plainUsd);
+export const fmtSubUsd = masked(plainUsd, subsHidden);
 export const fmtUsdCompact = masked((n: number) => usdCompact.format(n));
 export const fmtSigned = masked(plainSigned);
 export const fmtQty = masked(plainQty);

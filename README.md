@@ -48,7 +48,7 @@ The iCal format doesn't include event colors. Choose one by opening an event in 
 - **Stored PnL** in SQLite (`portfolio.db`):
   - Closing a position (fully or partially) records the realized PnL, including fees, in `pnl_events`. Deleting a position doesn't delete its realized PnL.
   - Every hour the server is running, even with no browser open, it saves a snapshot per sub-portfolio (value, open and realized PnL) for the history chart.
-- **Hiding amounts**: the eye next to the net worth hides balances, quantities and PnL across the app, and that browser remembers it. Prices, percentages and any forms you open stay visible.
+- **Hiding amounts**: the eye next to the net worth hides balances, quantities and PnL across the app, and that browser remembers it. Subscriptions have their own eye. Prices, percentages and any forms you open stay visible.
 - **Prices**: Binance, with Coinbase and Kraken as fallbacks for crypto; Yahoo Finance for stocks. Refreshed every 20 s.
 - **News**: the server checks RSS feeds every 15 min (`server/src/news.rs`) and keeps 30 days in SQLite. The ranking (`server/src/rank.rs`) adds up the outlet, market-moving words, how many outlets cover the story and whether it touches an asset you hold; it drops with age.
 - **Icons**: downloaded once to the data folder. When no logo is available, the ticker's letters are shown.
