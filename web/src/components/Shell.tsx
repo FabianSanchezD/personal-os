@@ -139,16 +139,17 @@ function Main() {
 
       <div className="relative flex min-w-0 flex-1 flex-col">
         <header className="top-bar drag pt-safe absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-4 md:px-6">
-          <div className="flex h-13 flex-1 items-center gap-2">
+          {/* Equal sides keep the search in the center. */}
+          <div className="grid h-13 flex-1 grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)]">
+            <SyncState />
             <button
               onClick={() => setSearching(true)}
-              className="glass flex h-9 w-full max-w-md items-center gap-2 rounded-full px-3.5 text-sm text-muted hover:text-fg"
+              className="glass col-start-2 flex h-9 w-full items-center gap-2 rounded-full px-3.5 text-sm text-muted hover:text-fg"
             >
               <SearchIcon size={16} />
               {tx("Buscar")}
               <kbd className="num ml-auto text-xs max-md:hidden">⌘K</kbd>
             </button>
-            <SyncState />
             <ThemeButton />
           </div>
         </header>
@@ -268,7 +269,7 @@ function YearBar() {
 function SyncState() {
   const s = useSync();
   if (s !== "offline") return null;
-  return <span className="ml-auto shrink-0 text-xs text-muted">{tx("Sin conexión. Se guarda aquí.")}</span>;
+  return <span className="truncate text-xs text-muted max-md:absolute max-md:inset-x-0 max-md:top-full max-md:text-center">{tx("Sin conexión. Se guarda aquí.")}</span>;
 }
 
 function ThemeButton() {
@@ -279,7 +280,7 @@ function ThemeButton() {
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={label}
       title={label}
-      className="glass ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:text-fg"
+      className="glass col-start-3 flex h-9 w-9 justify-self-end shrink-0 items-center justify-center rounded-full text-muted hover:text-fg"
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>

@@ -171,7 +171,7 @@ export function Search({ onClose }: { onClose: () => void }) {
 
   if (task) return <TaskEditor task={task} onClose={onClose} />;
   return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-black/50 md:items-start md:bg-black/30 md:pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex justify-center bg-black/50 md:items-start md:bg-black/30 md:pt-[12vh] md:pl-56" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         role="dialog"
         aria-modal
