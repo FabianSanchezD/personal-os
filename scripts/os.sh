@@ -3,6 +3,7 @@
 #   scripts/os.sh list routine             every item of a kind (kinds and fields: web/src/lib/os.ts)
 #   scripts/os.sh put routine empuje '{"name":"Empuje","order":1,"exercises":[...]}'    creates or merges
 #   scripts/os.sh del routine empuje
+#   scripts/os.sh import data.json        creates or merges many at once: [{"k":"routine","i":"empuje","d":{...}}, ...]
 #   scripts/os.sh backup copia.db
 set -e
 base=${OS_URL:-$(defaults read local.fabian.os serverURL 2>/dev/null || true)}
@@ -18,7 +19,7 @@ case $base in
     ;;
 esac
 call() { curl -fsS -b "$jar" -H "Origin: $base" "$@"; }
-[ $# -ge 2 ] || { sed -n '2,7p' "$0"; exit 1; }
+[ $# -ge 2 ] || { sed -n '2,8p' "$0"; exit 1; }
 case $1 in
   list)
     call "$base/api/os?since=0" | KIND=$2 node -e '
@@ -33,6 +34,13 @@ case $1 in
       call -H 'Content-Type: application/json' --data-binary @- -o /dev/null "$base/api/os"
     echo "listo"
     ;;
+  import)
+    node -e '
+      const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+      console.log(JSON.stringify({ since: 0, ops: list.map(({ k, i, d }) => ({ k, i, d, n: true })) }));' "$2" |
+      call -H 'Content-Type: application/json' --data-binary @- -o /dev/null "$base/api/os"
+    echo "done"
+    ;;
   backup) call -o "$2" "$base/api/backup" && ls -lh "$2" ;;
-  *) sed -n '2,7p' "$0"; exit 1 ;;
+  *) sed -n '2,8p' "$0"; exit 1 ;;
 esac
