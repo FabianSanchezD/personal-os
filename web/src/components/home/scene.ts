@@ -11,7 +11,7 @@ export interface Plant {
   /** Resolved CSS color of the habit. */
   color: string;
   streak: number;
-  /** Days missed in a row: 1 droops, 2 dries. */
+  /** 1 droops, 2 dries. */
   misses: number;
 }
 

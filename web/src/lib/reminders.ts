@@ -9,7 +9,7 @@ import type { Item, Prefs } from "./os";
 import { subsHidden } from "./privacy";
 import { session } from "./session";
 import { useItem, useItems } from "./store";
-import { MISSES_TO_BREAK, streakOf, type Logs } from "./streak";
+import { rescueOf, streakOf, type Logs, type Savers } from "./streak";
 import { chargeFrom, inTrial } from "./subs";
 
 /**
@@ -37,6 +37,8 @@ export const NOTIFY_DEFAULTS: Required<NonNullable<Prefs["notify"]>> = {
 
 /** Hour of the subscription notices. */
 const SUBS_AT = "09:00";
+/** Hour of the offer to save a streak lost the day before. */
+const SAVER_AT = "10:00";
 
 const at = (date: string, time: string) => {
   const [h, m] = time.split(":").map(Number);
@@ -52,6 +54,7 @@ export function listReminders(
   tasks: Item<"task">[],
   habits: Item<"habit">[],
   logs: Logs,
+  savers: Savers,
   events: CalEvent[],
   subs: Item<"sub">[],
   now = Date.now(),
@@ -60,7 +63,7 @@ export function listReminders(
   const out: Reminder[] = [];
   const first = today();
   const open = tasks.filter((t) => !t.done);
-  const active = habits.filter((h) => !h.archived).map((h) => ({ ...h, streak: streakOf(h, logs) }));
+  const active = habits.filter((h) => !h.archived).map((h) => ({ ...h, streak: streakOf(h, logs, savers) }));
 
   if (on.events) {
     for (const e of events) {
@@ -97,22 +100,17 @@ export function listReminders(
     }
 
     if (on.streakAt) {
-      // Misses each habit would have by that evening if nothing is done from now on.
-      const missed = due
-        .filter((h) => h.streak.count > 0)
-        .map((h) => {
-          let misses = h.streak.doneToday ? 0 : h.streak.misses;
-          for (let k = 0; k < n; k++) if (h.days.includes(weekday(addDays(first, k))) && !(k === 0 && h.streak.doneToday)) misses++;
-          return { name: h.name, misses, count: h.streak.count };
-        });
-      const last = missed.filter((h) => h.misses === MISSES_TO_BREAK - 1);
-      const once = missed.filter((h) => h.misses === 1);
+      // Nothing done from now on: each streak is at stake on its first pending day and lost on the next.
+      const pending = (h: (typeof active)[number], k: number) => h.days.includes(weekday(addDays(first, k))) && !(k === 0 && h.streak.doneToday);
+      const falls = active.filter((h) => h.streak.count > 0).map((h) => ({ ...h, on: Array.from({ length: DAYS }, (_, k) => k).find((k) => pending(h, k)) }));
+      const last = falls.filter((h) => h.on === n);
       if (last.length) {
-        const body = last.length === 1 ? tx("{0}: {1} en juego", last[0].name, count(last[0].count, tx("día"), tx("días"))) : names(last);
+        const body = last.length === 1 ? tx("{0}: {1} en juego", last[0].name, count(last[0].streak.count, tx("día"), tx("días"))) : names(last);
         out.push({ at: at(date, on.streakAt), tag: `s:${date}`, title: tx("Hoy, o se rompe la racha"), body, url: "/habitos" });
-      } else if (once.length) {
-        out.push({ at: at(date, on.streakAt), tag: `s:${date}`, title: tx("No falles dos veces"), body: names(once), url: "/habitos" });
       }
+      const yesterday = addDays(date, -1);
+      const lost = n === 0 ? (rescueOf(habits, logs, savers)?.habits ?? []) : savers.some((x) => x.id === yesterday.slice(0, 7)) ? [] : falls.filter((h) => h.on === n - 1);
+      if (lost.length) out.push({ at: at(date, SAVER_AT), tag: `r:${date}`, title: tx("Perdiste una racha"), body: tx("Usa tu salvador del mes: {0}", names(lost)), url: "/habitos" });
     }
 
     if (on.morning) {
@@ -138,6 +136,7 @@ export function useReminders() {
   const tasks = useItems("task");
   const habits = useItems("habit");
   const logs = useItems("hlog");
+  const savers = useItems("saver");
   const subs = useItems("sub");
   const prefs = useItem("prefs", "prefs");
   const events = useEvents(from, addDays(from, DAYS));
@@ -145,7 +144,7 @@ export function useReminders() {
   useEffect(() => {
     native({ type: "badge", count: tasks.filter((t) => !t.done && t.due && t.due <= from).length });
     const t = setTimeout(async () => {
-      const items = listReminders(prefs, tasks, habits, logs, events, subs);
+      const items = listReminders(prefs, tasks, habits, logs, savers, events, subs);
       const key = JSON.stringify(items);
       if (key === sent) return;
       native({ type: "reminders", items });
@@ -155,5 +154,5 @@ export function useReminders() {
       } catch {} // retried with the next change
     }, 2500);
     return () => clearTimeout(t);
-  }, [from, tasks, habits, logs, prefs, events, subs]);
+  }, [from, tasks, habits, logs, savers, prefs, events, subs]);
 }

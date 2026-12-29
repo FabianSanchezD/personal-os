@@ -59,6 +59,11 @@ export interface Habit {
 /** One per habit and year, id `${habitId}:${year}`. Keys are "MM-DD", so edits on two devices merge. */
 export type HabitLog = Record<string, number>;
 
+/** The streak saver of a month, id = "YYYY-MM", so there is only one. Missing `day` breaks no streak. */
+export interface Saver {
+  day: string;
+}
+
 /** One per day, id = "YYYY-MM-DD". */
 export interface Day {
   /** 1 (difícil) ... 5 (excelente). */
@@ -225,6 +230,7 @@ export interface Items {
   task: Task;
   habit: Habit;
   hlog: HabitLog;
+  saver: Saver;
   day: Day;
   goal: Goal;
   learn: Learning;

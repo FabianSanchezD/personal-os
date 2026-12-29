@@ -1,11 +1,13 @@
 import { useHabits } from "@/components/Garden";
 import { Mark } from "@/components/habits/controls";
-import { goalOf, valuesOf } from "@/components/habits/data";
+import { atStake, goalOf, useLate, valuesOf } from "@/components/habits/data";
+import { Saver } from "@/components/habits/Saver";
 import { EyeIcon, EyeOffIcon, FlameIcon } from "@/components/icons";
 import { Card, Link } from "@/components/kit";
 import { fmtSigned, fmtUsd, tone } from "@/components/ui";
 import { netWorth, usePortfolio } from "@/lib/portfolio";
 import { toggleMoney, useMoneyHidden } from "@/lib/privacy";
+import { colorVar } from "@/lib/os";
 import { upsert, useItem, useItems } from "@/lib/store";
 import { pnlSummary } from "./data";
 import { Sparkline } from "./parts";
@@ -15,6 +17,7 @@ export function HabitsToday({ today }: { today: string }) {
   const logs = useItems("hlog");
   const list = useHabits().filter((x) => x.streak.dueToday || x.streak.doneToday);
   const done = list.filter((x) => x.streak.doneToday).length;
+  const late = useLate();
   return (
     <Card
       title={tx("Hábitos de hoy")}
@@ -24,12 +27,13 @@ export function HabitsToday({ today }: { today: string }) {
         </Link>
       }
     >
+      <Saver className="mb-3" />
       {!list.length && <p className="text-sm text-muted">{tx("Hoy no toca ningún hábito.")}</p>}
       <ul className="-my-1.5">
         {list.map(({ habit: h, streak: s }) => {
           const values = valuesOf(logs, h.id);
           const value = values.get(today) ?? 0;
-          const warn = s.atRisk ? tx("Hoy, o se pierden {0} {1}", s.count, s.count === 1 ? tx("día") : tx("días")) : s.misses === 1 && s.count > 0 && !s.doneToday ? tx("No falles dos veces") : "";
+          const danger = late && s.atRisk;
           return (
             <li key={h.id} className="flex min-h-11 items-center gap-1.5">
               <span className="-ml-2">
@@ -37,8 +41,8 @@ export function HabitsToday({ today }: { today: string }) {
               </span>
               <Link to={`/habitos/${h.id}`} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
                 <span className={`block truncate text-sm ${s.doneToday ? "text-muted" : ""}`}>{h.name}</span>
-                {warn ? (
-                  <span className={`block text-xs ${s.atRisk ? "text-down" : "text-muted"}`}>{warn}</span>
+                {danger ? (
+                  <span className="block text-xs text-down">{atStake(s.count)}</span>
                 ) : (
                   goalOf(h) > 1 &&
                   !s.doneToday && (
@@ -49,7 +53,7 @@ export function HabitsToday({ today }: { today: string }) {
                 )}
               </Link>
               {s.count > 0 && (
-                <span className={`num flex shrink-0 items-center gap-1 text-xs ${s.atRisk ? "text-down" : "text-muted"}`} aria-label={tx("Racha de {0} días", s.count)}>
+                <span className={`num flex shrink-0 items-center gap-1 text-xs ${danger ? "text-down" : s.doneToday ? "" : "text-muted"}`} style={{ color: s.doneToday ? colorVar(h.color) : undefined }} aria-label={tx("Racha de {0} días", s.count)}>
                   <FlameIcon size={14} />
                   {s.count}
                 </span>

@@ -1,9 +1,10 @@
 import { toast } from "@/components/Toast";
 import { shortDate, WEEKDAYS_LONG, weekday } from "@/lib/dates";
 import { tx } from "@/lib/i18n";
+import { useNow } from "@/lib/now";
 import type { Habit, Item } from "@/lib/os";
 import { getItems, remove } from "@/lib/store";
-import { MILESTONES, setValue, streakOf, type Logs } from "@/lib/streak";
+import { MILESTONES, setValue, streakOf, type Logs, type Savers } from "@/lib/streak";
 
 /** Every logged day of one habit, "YYYY-MM-DD" -> amount. */
 export function valuesOf(logs: Logs, habitId: string) {
@@ -20,9 +21,9 @@ export const goalOf = (h: Habit) => h.target || 1;
 
 /** Saves a day and announces a milestone when this change reaches it. */
 export function logDay(h: Item<"habit">, date: string, value: number, now: string) {
-  const before = streakOf(h, getItems("hlog"), now).count;
+  const before = streakOf(h, getItems("hlog"), getItems("saver"), now).count;
   setValue(h.id, date, value);
-  const after = streakOf(h, getItems("hlog"), now).count;
+  const after = streakOf(h, getItems("hlog"), getItems("saver"), now).count;
   const hit = MILESTONES.filter((m) => m > before && m <= after).pop();
   if (hit) toast(tx("{0}: {1} días de racha", h.name, hit));
 }
@@ -42,10 +43,16 @@ export function longDate(date: string) {
 }
 
 /** What a day looks like for one habit, in words. */
-export function dayText(h: Habit, value: number, date: string, today: string) {
+export function dayText(h: Habit, value: number, date: string, today: string, savers: Savers = []) {
   if (date > today) return tx("todavía no llega");
-  if (goalOf(h) > 1 && value > 0) return tx("{0} de {1} {2}", value, h.target, h.unit ?? "").trim();
+  if (goalOf(h) > 1 && value > 0 && !savers.some((x) => x.day === date)) return tx("{0} de {1} {2}", value, h.target, h.unit ?? "").trim();
   if (value >= goalOf(h)) return tx("hecho");
   if (!h.days.includes(weekday(date))) return tx("no tocaba");
+  if (savers.some((x) => x.day === date)) return tx("salvado");
   return date === today ? tx("pendiente") : tx("sin hacer");
 }
+
+/** From this hour a pending streak is shown as in danger; earlier in the day it would only be noise. */
+const LATE = 18;
+export const useLate = () => new Date(useNow()).getHours() >= LATE;
+export const atStake = (count: number) => tx("Hoy, o se pierden {0} {1}", count, count === 1 ? tx("día") : tx("días"));

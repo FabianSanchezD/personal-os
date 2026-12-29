@@ -116,6 +116,7 @@ function useBadges() {
   const today = useToday();
   const habits = useItems("habit");
   const logs = useItems("hlog");
+  const savers = useItems("saver");
   const goals = useItems("goal");
   const learning = useItems("learn");
   const workouts = useItems("workout");
@@ -126,7 +127,7 @@ function useBadges() {
     const left = (n: number, one: string, many: string) => (n === 1 ? tx("Te falta 1 {0}", one) : tx("Te faltan {0} {1}", n, many));
 
     for (const h of habits) {
-      const s = streakOf(h, logs, today);
+      const s = streakOf(h, logs, savers, today);
       for (const r of s.reached) earned.push({ key: `s${h.id}${r.days}`, type: "streak", title: tx("{0}: {1} días", h.name, r.days), date: r.date, color: colorVar(h.color) });
       // Marks are earned once, so aim at the first one the best streak never got to.
       const next = MILESTONES.find((m) => m > s.best);
@@ -145,7 +146,7 @@ function useBadges() {
       earned: earned.sort((a, b) => b.date.localeCompare(a.date)),
       ahead: ahead.sort((a, b) => a.left - b.left).slice(0, 3),
     };
-  }, [habits, logs, goals, learning, workouts, today]);
+  }, [habits, logs, savers, goals, learning, workouts, today]);
 }
 
 function WinForm({ win, onClose }: { win: Item<"win"> | null; onClose: () => void }) {

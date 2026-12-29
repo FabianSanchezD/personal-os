@@ -29,7 +29,7 @@ Server variables: `OS_HOST` (public domain; turns the password on), `OS_PASSWORD
 
 ## Streaks
 
-Atomic Habits rules (`web/src/lib/streak.ts`): missing one day doesn't break the streak, the second warns and the third in a row ends it. Only scheduled days count.
+Missing one scheduled day ends the streak (`web/src/lib/streak.ts`). Each month there is one streak saver: it covers one missed day for every habit and can be used up to three days later. It is stored as the item `saver` with the month as its id.
 
 ## Google Calendar
 

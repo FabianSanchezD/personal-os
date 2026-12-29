@@ -5,7 +5,7 @@ import type { Habit, Item } from "../src/lib/os";
 import { parseQuick } from "../src/lib/quickadd";
 import { listReminders } from "../src/lib/reminders";
 import { nextDue, repeatText } from "../src/lib/repeat";
-import { dayScore, streakOf } from "../src/lib/streak";
+import { dayScore, rescueOf, streakOf } from "../src/lib/streak";
 import { chargeFrom, inTrial, perMonth } from "../src/lib/subs";
 import { parseWish } from "../src/lib/wishes";
 import { seriesOf, toLocal } from "../src/lib/calendar";
@@ -16,7 +16,7 @@ const habit = (h: Partial<Habit> = {}): Item<"habit"> => ({ id: "h", name: "Leer
 const logs = (s: string, value = 1) => [
   { id: "h:2026", ...Object.fromEntries([...s].flatMap((c, i) => (c === "1" ? [[addDays("2026-01-01", i).slice(5), value]] : []))) } as unknown as Item<"hlog">,
 ];
-const run = (s: string, h = habit()) => streakOf(h, logs(s), addDays("2026-01-01", s.length - 1));
+const run = (s: string, h = habit()) => streakOf(h, logs(s), [], addDays("2026-01-01", s.length - 1));
 
 test("dates", () => {
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
@@ -25,27 +25,38 @@ test("dates", () => {
   assert.equal(startOfWeek("2027-01-01"), "2026-12-28");
 });
 
-test("a streak survives one and two misses and ends on the third", () => {
+test("a missed day ends the streak, and today is still pending", () => {
   assert.equal(run("1111").count, 4);
-  assert.equal(run("1110").count, 3, "today still pending");
-  assert.equal(run("11101").count, 4);
-  assert.equal(run("111001").count, 4);
-  assert.equal(run("1110001").count, 1);
-  assert.deepEqual([run("11100").misses, run("11100").atRisk], [1, false]);
-  assert.deepEqual([run("111000").misses, run("111000").atRisk], [2, true]);
-  assert.deepEqual([run("1110000").count, run("1110000").atRisk, run("1110000").best], [0, false, 3]);
+  assert.deepEqual([run("1110").count, run("1110").atRisk], [3, true]);
+  assert.deepEqual([run("11100").count, run("11100").best, run("11100").atRisk], [0, 3, false]);
+  assert.equal(run("11101").count, 1);
+});
+
+test("the saver of the month covers one missed day, for every habit", () => {
+  const saver = (day: string) => ({ id: day.slice(0, 7), day });
+  const count = (s: string, savers: ReturnType<typeof saver>[]) => streakOf(habit(), logs(s), savers, addDays("2026-01-01", s.length - 1)).count;
+  assert.equal(count("11101", [saver("2026-01-04")]), 4);
+  assert.equal(count("111001", [saver("2026-01-04")]), 1, "a second miss still breaks it");
+  const rescue = (s: string, savers: ReturnType<typeof saver>[] = []) => rescueOf([habit(), habit({ id: "x", archived: true })], logs(s), savers, addDays("2026-01-01", s.length - 1));
+  assert.deepEqual(rescue("11100"), { day: "2026-01-04", habits: [{ id: "h", name: "Leer", count: 3 }] });
+  assert.deepEqual(rescue("111011")?.habits[0].count, 5);
+  assert.equal(rescue("11101111"), null, "too late");
+  assert.equal(rescue("1110"), null, "nothing lost yet");
+  assert.equal(rescue("111000"), null, "two misses in a row can't be saved");
+  assert.equal(rescue("11100", [saver("2026-01-02")]), null, "already spent this month");
+  assert.equal(rescue("11100", [{ id: "2025-12", day: "2025-12-20" }])?.day, "2026-01-04");
 });
 
 test("only scheduled days can be missed", () => {
   // Jan 1st 2026 is a Thursday; scheduled Thursdays only.
   const h = habit({ days: [3] });
   assert.equal(run("1000000" + "1000000" + "0", h).count, 2);
-  assert.equal(run("1000000" + "0000000" + "0000000" + "0", h).count, 1);
+  assert.equal(run("1000000" + "0000000" + "0", h).count, 0);
 });
 
 test("target, milestones and day score", () => {
   const h = habit({ target: 8 });
-  assert.equal(streakOf(h, logs("111", 7), "2026-01-03").count, 0);
+  assert.equal(streakOf(h, logs("111", 7), [], "2026-01-03").count, 0);
   assert.deepEqual(run("1111111").reached.map((r) => r.days), [3, 7]);
   assert.equal(run("1111111").reached[1].date, "2026-01-07");
   assert.equal(dayScore([habit()], logs("10"), "2026-01-02"), 0);
@@ -54,7 +65,7 @@ test("target, milestones and day score", () => {
 
 test("streaks cross the year", () => {
   const l = [{ id: "h:2025", "12-31": 1 }, { id: "h:2026", "01-01": 1 }] as unknown as Item<"hlog">[];
-  assert.equal(streakOf(habit({ created: "2025-12-31" }), l, "2026-01-01").count, 2);
+  assert.equal(streakOf(habit({ created: "2025-12-31" }), l, [], "2026-01-01").count, 2);
 });
 
 test("calendar times convert from their zone, also around daylight saving", () => {
@@ -64,13 +75,12 @@ test("calendar times convert from their zone, also around daylight saving", () =
   assert.equal(toLocal("2026-05-01T10:00", "UTC").toISOString(), "2026-05-01T10:00:00.000Z");
 });
 
-test("reminders warn about the second and third miss", () => {
-  const day = 86_400_000;
-  const list = listReminders({ notify: { morning: "", habits: false } }, [], [habit({ created: addDays(iso(), -5) })], recent([-3, -2, -1]), [], [], Date.now());
-  const titles = list.map((r) => [Math.round((r.at - Date.now()) / day), r.title]);
-  // Done until yesterday: if today and tomorrow are missed, tomorrow warns once and the day after is the last chance.
-  assert.deepEqual(titles.map((t) => t[1]), ["Don't miss twice", "Today, or the streak breaks"]);
-  assert.ok(list.every((r) => r.at > Date.now()));
+test("reminders warn on the day a streak would break and offer the saver on the next", () => {
+  const midnight = new Date().setHours(0, 0, 0, 0);
+  const list = (savers: Item<"saver">[]) =>
+    listReminders({ notify: { morning: "", habits: false } }, [], [habit({ created: addDays(iso(), -5) })], recent([-3, -2, -1]), savers, [], [], midnight).map((r) => r.title);
+  assert.deepEqual(list([]), ["Today, or the streak breaks", "You lost a streak"]);
+  assert.deepEqual(list([{ id: iso().slice(0, 7), day: addDays(iso(), -9) }]), ["Today, or the streak breaks"]);
 });
 
 test("subscriptions charge on their day, also after a short month", () => {
@@ -86,7 +96,7 @@ test("subscriptions charge on their day, also after a short month", () => {
 
 test("a subscription warns before its charge, unless it is canceled", () => {
   const sub = { id: "s", name: "iCloud+", amount: 2.99, every: "yearly", date: addDays(iso(), 5) } as const;
-  const list = (x: object) => listReminders({ notify: { morning: "" } }, [], [], [], [], [{ ...sub, ...x }], Date.now()).map((r) => r.body);
+  const list = (x: object) => listReminders({ notify: { morning: "" } }, [], [], [], [], [], [{ ...sub, ...x }], Date.now()).map((r) => r.body);
   assert.equal(list({}).length, 1);
   assert.match(list({})[0], /^Charged on .* · \$2\.99$/);
   assert.match(list({ trial: true })[0], /^Free trial ends on /);

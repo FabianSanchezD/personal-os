@@ -4,7 +4,8 @@ import { Button } from "@/components/ui";
 import { YearGrid, YearNav } from "@/components/YearGrid";
 import { addDays, shortDate, WEEKDAYS, WEEKDAYS_LONG, weekday } from "@/lib/dates";
 import { colorVar, type Item } from "@/lib/os";
-import { MILESTONES, MISSES_TO_BREAK, streakOf, type Logs } from "@/lib/streak";
+import { MILESTONES, SAVE_WITHIN, streakOf, type Logs } from "@/lib/streak";
+import { useItems } from "@/lib/store";
 import { Mark, Stepper } from "./controls";
 import { dayText, goalOf, logDay, longDate, valuesOf } from "./data";
 import { HabitForm } from "./HabitForm";
@@ -15,7 +16,8 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
   const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [picked, setPicked] = useState(today);
   const values = useMemo(() => valuesOf(logs, h.id), [logs, h.id]);
-  const s = useMemo(() => streakOf(h, logs, today), [h, logs, today]);
+  const savers = useItems("saver");
+  const s = useMemo(() => streakOf(h, logs, savers, today), [h, logs, savers, today]);
   const first = useMemo(() => [...values.keys()].reduce((a, b) => (b < a ? b : a), h.created), [values, h.created]);
   const color = colorVar(h.color);
   const target = goalOf(h);
@@ -27,7 +29,7 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
     },
     [values, target, first, h.days],
   );
-  const label = useCallback((date: string) => `${longDate(date)}: ${dayText(h, values.get(date) ?? 0, date, today)}`, [h, values, today]);
+  const label = useCallback((date: string) => `${longDate(date)}: ${dayText(h, values.get(date) ?? 0, date, today, savers)}`, [h, values, today, savers]);
   const toggle = useCallback((date: string) => logDay(h, date, (values.get(date) ?? 0) >= target ? 0 : target, today), [h, values, target, today]);
   const toggleLabel = useCallback((date: string) => ((values.get(date) ?? 0) >= target ? tx("Quitar") : tx("Marcar como hecho")), [values, target]);
 
@@ -139,7 +141,7 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
       <details className="text-xs text-muted">
         <summary className="cursor-pointer py-2 pointer-coarse:py-3.5">{tx("Cómo cuenta la racha")}</summary>
         <p className="max-w-prose leading-relaxed">
-          {tx("Suma los días cumplidos. Faltar una vez no la rompe, dos seguidas es un aviso y la falta número")} {MISSES_TO_BREAK} {tx("la termina. Solo se puede faltar en los días que elegiste; hacerlo en otro día también suma.")}
+          {tx("Suma los días cumplidos y vuelve a cero si faltas a uno de los días que elegiste; hacerlo en otro día también suma. Cada mes tienes un salvador: cubre un día para todos tus hábitos y puedes usarlo hasta {0} días después.", SAVE_WITHIN)}
         </p>
       </details>
 

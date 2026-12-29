@@ -2,6 +2,7 @@ import { Check } from "@/components/kit";
 import { toast } from "@/components/Toast";
 import { addDays, WEEKDAYS, weekday } from "@/lib/dates";
 import { colorVar, type Item } from "@/lib/os";
+import { useItems } from "@/lib/store";
 import { dayText, goalOf, logDay, longDate } from "./data";
 import { tx } from "@/lib/i18n";
 
@@ -78,6 +79,7 @@ export function Stepper({ h, values, today, date = today }: Props & { date?: str
 /** The last seven days; tap one to fix it. */
 export function WeekDots({ h, values, today }: Props) {
   const color = colorVar(h.color);
+  const savers = useItems("saver");
   return (
     <div className="flex" role="group" aria-label={tx("Últimos 7 días de {0}", h.name)}>
       {Array.from({ length: 7 }, (_, i) => {
@@ -85,7 +87,8 @@ export function WeekDots({ h, values, today }: Props) {
         const value = values.get(date) ?? 0;
         const done = value >= goalOf(h);
         const due = h.days.includes(weekday(date));
-        const text = `${longDate(date)}: ${dayText(h, value, date, today)}`;
+        const saved = due && !done && savers.some((x) => x.day === date);
+        const text = `${longDate(date)}: ${dayText(h, value, date, today, savers)}`;
         return (
           <button
             key={date}
@@ -102,6 +105,10 @@ export function WeekDots({ h, values, today }: Props) {
             <span className="flex h-3 w-3 items-center justify-center">
               {done ? (
                 <span className="h-3 w-3 rounded-[3px]" style={{ background: color }} />
+              ) : saved ? (
+                <span className="flex h-3 w-3 items-center justify-center rounded-[3px] border" style={{ borderColor: color }}>
+                  <span className="h-1 w-1" style={{ background: color }} />
+                </span>
               ) : due || value > 0 ? (
                 <span className="h-3 w-3 rounded-[3px] border" style={{ borderColor: value > 0 ? color : "var(--line-strong)", background: value > 0 ? `linear-gradient(to top, ${color} ${(value / goalOf(h)) * 100}%, transparent 0)` : undefined }} />
               ) : (
