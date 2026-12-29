@@ -89,6 +89,7 @@ export function Board({ project, tasks, onOpen }: { project: Item<"project">; ta
                     </span>
                     <button type="button" onClick={() => onOpen(t)} className="min-w-0 flex-1 text-left after:absolute after:inset-0 after:rounded-xl">
                       <span className="block text-sm leading-[1.35] break-words">{t.title}</span>
+                      {t.notes && <span className="mt-1 block truncate text-xs text-muted">{t.notes.split("\n")[0]}</span>}
                       <TaskMeta t={t} />
                     </button>
                   </div>
