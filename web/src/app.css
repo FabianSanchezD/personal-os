@@ -327,6 +327,16 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/*
+ * iOS opens an installed app one status bar shorter than the screen and draws nothing below that (WebKit bug 313800).
+ * A page as tall as the screen makes it use all of it. The inset keeps this from scrolling where the bug doesn't happen.
+ */
+@media (display-mode: standalone) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+  }
+}
+
 /* iOS zooms the page when a focused field has text under 16px. */
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]),
