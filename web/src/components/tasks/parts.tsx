@@ -3,11 +3,12 @@ import { inline, relDate } from "@/lib/dates";
 import { useToday } from "@/lib/now";
 import { colorVar, type Item, type Task } from "@/lib/os";
 import { parseQuick } from "@/lib/quickadd";
+import { repeatText } from "@/lib/repeat";
 import { create, getItems, nextOrder, useItems } from "@/lib/store";
 import { CheckIcon, ChevronIcon, PlusIcon, RefreshIcon } from "../icons";
 import { Check } from "../kit";
 import { toast } from "../Toast";
-import { complete, REPEAT } from "./actions";
+import { complete } from "./actions";
 import { tx } from "@/lib/i18n";
 
 export const PRIORITY = { 1: "var(--down)", 2: "var(--c-amber)", 3: "var(--c-blue)", 4: "var(--faint)" };
@@ -56,7 +57,7 @@ export function TaskMeta({ t, hideDay, project }: { t: Item<"task">; hideDay?: b
       {t.repeat && (
         <span className="flex items-center gap-1">
           <RefreshIcon size={12} />
-          {REPEAT[t.repeat]}
+          {repeatText(t.repeat)}
         </span>
       )}
       {project && (
@@ -147,7 +148,7 @@ export function QuickAdd({ defaults, placeholder = tx("Añadir tarea"), plain }:
             {q.due && relDate(q.due)} {q.time && <span className="num">{q.time}</span>}
           </span>
         )}
-        {q.repeat && <span className="pt-1.5">{REPEAT[q.repeat]}</span>}
+        {q.repeat && <span className="pt-1.5">{repeatText(q.repeat)}</span>}
         {q.priority && <span className="pt-1.5">{tx("Prioridad {0}", q.priority)}</span>}
         {target && <span className="pt-1.5">{target.name}</span>}
       </div>

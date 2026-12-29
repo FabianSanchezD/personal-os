@@ -1,15 +1,7 @@
-import { addDays, day, today, weekday, ymd } from "./dates";
-import type { Item, Task } from "./os";
+import { today, ymd } from "./dates";
+import type { Item } from "./os";
+import { nextDue } from "./repeat";
 import { patch, upsert } from "./store";
-
-function nextDue(from: string, repeat: NonNullable<Task["repeat"]>) {
-  if (repeat === "daily") return addDays(from, 1);
-  if (repeat === "weekly") return addDays(from, 7);
-  if (repeat === "weekdays") return addDays(from, weekday(from) >= 4 ? 7 - weekday(from) : 1);
-  const d = day(from);
-  const last = new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate();
-  return ymd(new Date(d.getFullYear(), d.getMonth() + 1, Math.min(d.getDate(), last)));
-}
 
 /** Completes a task, or reopens it. A repeating one moves to its next date after today instead. */
 export function toggleTask(t: Item<"task">) {

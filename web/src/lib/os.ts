@@ -13,6 +13,9 @@ export interface Project {
   archived?: boolean;
 }
 
+/** A plain period, every few of one ("2w" = two weeks) or some weekdays ("days:0,2", 0 = Monday). Read with lib/repeat.ts. */
+export type Repeat = "daily" | "weekdays" | "weekly" | "monthly" | "yearly" | `${number}${"d" | "w" | "m" | "y"}` | `days:${string}`;
+
 export interface Task {
   title: string;
   /** Missing = inbox. */
@@ -28,7 +31,7 @@ export interface Task {
   priority?: 1 | 2 | 3 | 4;
   steps?: { t: string; done?: boolean }[];
   /** Completing a repeating task moves `due` forward instead of finishing it. */
-  repeat?: "daily" | "weekdays" | "weekly" | "monthly";
+  repeat?: Repeat;
   /** ISO time it was completed. */
   done?: string;
   created: string;

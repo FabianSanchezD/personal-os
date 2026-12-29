@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { addDays, daysBetween, startOfWeek, weekday } from "../src/lib/dates";
 import type { Habit, Item } from "../src/lib/os";
 import { listReminders } from "../src/lib/reminders";
+import { nextDue, repeatText } from "../src/lib/repeat";
 import { dayScore, streakOf } from "../src/lib/streak";
 import { seriesOf, toLocal } from "../src/lib/calendar";
 
@@ -75,6 +76,17 @@ test("an event and its repetitions share a color id the server accepts", () => {
   assert.equal(id("1abc@google.com_2026-12-29"), "1abc");
   assert.equal(id("1abc_R20261222T143000@google.com_2026-12-29T08:30"), "1abc");
   assert.match(id(`${"x".repeat(200)}{é}@outlook.com_2026-12-29T08:30`), /^[A-Za-z0-9:_-]{1,80}$/);
+});
+
+test("repetitions move to the right day", () => {
+  assert.equal(nextDue("2026-12-28", "days:0,2,4"), "2026-12-30");
+  assert.equal(nextDue("2027-01-01", "days:0,2,4"), "2027-01-04");
+  assert.equal(nextDue("2026-12-28", "days:0"), "2027-01-04");
+  assert.equal(nextDue("2027-01-01", "weekdays"), "2027-01-04");
+  assert.equal(nextDue("2026-12-28", "2w"), "2027-01-11");
+  assert.equal(nextDue("2027-01-31", "monthly"), "2027-02-28");
+  assert.equal(nextDue("2028-02-29", "yearly"), "2029-02-28");
+  assert.deepEqual([repeatText("days:0,2"), repeatText("3m")], ["Every Mon, Wed", "Every 3 months"]);
 });
 
 const iso = () => {

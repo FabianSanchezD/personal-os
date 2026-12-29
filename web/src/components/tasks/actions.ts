@@ -8,8 +8,6 @@ import { tx } from "@/lib/i18n";
 type T = Item<"task">;
 type P = Item<"project">;
 
-export const REPEAT = { daily: tx("Cada día"), weekdays: tx("Entre semana"), weekly: tx("Cada semana"), monthly: tx("Cada mes") } as const;
-
 export const newColumns = (): Project["columns"] => [tx("Por hacer"), tx("En curso"), tx("Listo")].map((name) => ({ id: newId(), name }));
 
 /** Column the task shows in; one that no longer exists falls back to the first. */

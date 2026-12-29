@@ -5,8 +5,9 @@ import { create, getItems, nextOrder, patch, useItems } from "@/lib/store";
 import { CloseIcon, TrashIcon } from "../icons";
 import { Check } from "../kit";
 import { Button, Field, inputCls, Modal } from "../ui";
-import { columnOf, complete, deleteTask, REPEAT } from "./actions";
+import { columnOf, complete, deleteTask } from "./actions";
 import { PRIORITY } from "./parts";
+import { RepeatField } from "./RepeatField";
 import { tx } from "@/lib/i18n";
 
 /** What to edit: a task, or the starting fields of a new one (no id). */
@@ -104,16 +105,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
               })}
             </div>
           </div>
-          <Field label={tx("Se repite")}>
-            <select value={d.repeat ?? ""} onChange={(e) => set({ repeat: (e.target.value || undefined) as Task["repeat"] })} className={inputCls}>
-              <option value="">No</option>
-              {Object.entries(REPEAT).map(([k, label]) => (
-                <option key={k} value={k}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <RepeatField value={d.repeat} due={d.due} onChange={(repeat) => set({ repeat })} />
           <Field label={tx("Proyecto")}>
             <select
               value={project?.id ?? ""}
