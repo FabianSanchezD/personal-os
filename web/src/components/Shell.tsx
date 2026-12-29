@@ -214,7 +214,7 @@ function Brand() {
   return (
     <div className="drag flex h-13 shrink-0 items-center gap-2.5 px-4">
       <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#4a3fe6] text-white">
-        <Monogram size={17} />
+        <Monogram size={20} />
       </span>
       <span className="truncate text-[15px] font-semibold tracking-tight">Personal OS</span>
     </div>

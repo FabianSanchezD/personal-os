@@ -29,7 +29,7 @@ export function Login() {
         }}
       >
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#4a3fe6] text-white">
-          <Monogram size={27} />
+          <Monogram size={31} />
         </span>
         <h1 className="text-xl font-medium tracking-tight">Personal OS</h1>
         {/* Lets the password manager save the entry. */}
