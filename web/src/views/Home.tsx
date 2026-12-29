@@ -17,7 +17,7 @@ export function Home() {
   const habits = useItems("habit").some((h) => !h.archived);
   return (
     <div className="mx-auto w-full max-w-6xl">
-      <DitherScene subject="colosseum" className="block h-[150px] w-full rounded-2xl border border-line bg-surface md:h-[280px]" />
+      <DitherScene subject="colosseum" className="block h-[150px] w-full rounded-2xl border border-line bg-surface md:h-[220px]" />
       <Greeting />
       <div className="mt-5 grid gap-6 md:mt-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-8">
         <div className="space-y-6">
