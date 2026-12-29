@@ -1,20 +1,10 @@
+import { CELL, CLOUD, FLAG, SKY, STAR, STILL, WATER, type Picture } from "@/lib/dots";
+
 /**
- * The picture behind the garden: a lake at the hour it really is, with one plant per habit.
- * Everything is painted on a grid of cells first (color and ink per cell) and then dithered into dots,
+ * The picture of the banners: a lake at the hour it really is, with one plant per habit or with the stock exchange.
+ * Everything is painted on a grid of cells (color, ink and movement per cell) that lib/dots.ts turns into dots,
  * so the same data always gives the same picture.
  */
-export const CELL = 4;
-const BAYER = [
-  [0, 32, 8, 40, 2, 34, 10, 42],
-  [48, 16, 56, 24, 50, 18, 58, 26],
-  [12, 44, 4, 36, 14, 46, 6, 38],
-  [60, 28, 52, 20, 62, 30, 54, 22],
-  [3, 35, 11, 43, 1, 33, 9, 41],
-  [51, 19, 59, 27, 49, 17, 57, 25],
-  [15, 47, 7, 39, 13, 45, 5, 37],
-  [63, 31, 55, 23, 61, 29, 53, 21],
-];
-
 export interface Plant {
   id: string;
   /** Resolved CSS color of the habit. */
@@ -66,13 +56,37 @@ export const plantX = (i: number, n: number, w: number) => {
   return Math.round((w - span) / 2 + (span / n) * (i + 0.5));
 };
 
-export function paint(ctx: CanvasRenderingContext2D, width: number, height: number, hour: number, plants: Plant[], t: Tones) {
+/** The colors of the current theme, for a canvas. */
+export function readTones(dark: boolean) {
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  const tones: Tones = {
+    dark,
+    fg: v("--fg"),
+    faint: v("--faint"),
+    accent: v("--c-indigo"),
+    blue: v("--c-blue"),
+    green: v("--c-green"),
+    amber: v("--c-amber"),
+    orange: v("--c-orange"),
+    pink: v("--c-pink"),
+  };
+  return { tones, v };
+}
+
+export function paint(width: number, height: number, hour: number, subject: Plant[] | "exchange", t: Tones): Picture {
+  const exchange = subject === "exchange";
+  const plants = exchange ? [] : subject;
   const w = Math.ceil(width / CELL);
   const h = Math.ceil(height / CELL);
   const ink = new Float32Array(w * h);
   const color: string[] = Array.from({ length: w * h }, () => t.accent);
   /** Cells drawn by plants use a bigger dot and no dithering, so they stand out from the landscape. */
   const solid = new Uint8Array(w * h);
+  const motion = new Uint8Array(w * h);
+  const lift = new Float32Array(w * h);
+  /** Movement of the cells painted from here on. */
+  let moving = STILL;
 
   const put = (x: number, y: number, c: string, v: number) => {
     x = Math.round(x);
@@ -81,6 +95,8 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
     ink[y * w + x] = v;
     color[y * w + x] = c;
     solid[y * w + x] = 0;
+    motion[y * w + x] = moving;
+    lift[y * w + x] = 0;
   };
 
   // ---- landscape ----
@@ -97,7 +113,10 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
 
   const far = (x: number) => horizon - 2.5 - 4 * Math.sin(x * 0.031 + 2) - 2.2 * Math.sin(x * 0.083) - 7 * Math.abs(x / w - 0.5) ** 1.5 * 2;
   const sr = h * (low ? 0.135 : night ? 0.115 : 0.09);
-  const sx = Math.round(clamp(gaps.reduce((a, b) => (Math.abs(b - path) < Math.abs(a - path) ? b : a), plants.length ? gaps[0] - slot : path), sr + 1, w - sr - 2));
+  const front = Math.round(Math.min(h * 1.7, w * 0.5));
+  const left = Math.round(w - front - h * 0.3);
+  // Next to the exchange the sky has one free spot, between the figures and the facade.
+  const sx = exchange ? Math.round(left - sr - 5) : Math.round(clamp(gaps.reduce((a, b) => (Math.abs(b - path) < Math.abs(a - path) ? b : a), plants.length ? gaps[0] - slot : path), sr + 1, w - sr - 2));
   // A low sun sits half behind the hills.
   const sy = low ? far(sx) - 1.5 : h * (0.38 - 0.18 * Math.sin(Math.PI * p));
   const near = (x: number) => h * 0.77 + 1.8 * Math.sin(x * 0.035 + 0.6) + 0.9 * Math.sin(x * 0.11);
@@ -107,6 +126,7 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
       const up = y / horizon;
       const grain = (noise(x, y) - 0.5) * 0.08;
       const d = Math.hypot(x - sx, y - sy);
+      moving = y >= near(x) ? STILL : y >= horizon ? WATER : y >= far(x) ? STILL : SKY;
       if (y >= near(x)) {
         const depth = (y - near(x)) / (h * 0.23);
         put(x, y, land, y - near(x) < 1 ? 0.8 : 0.42 - depth * 0.22 + grain);
@@ -122,9 +142,11 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
         if (t.dark) {
           const star = noise(x, y) > 0.99 - (1 - up) * 0.006;
           const band = Math.exp(-(((y - h * (0.22 + 0.07 * Math.sin(x * 0.03 + 1))) / (h * 0.09)) ** 2));
+          if (star) moving = STAR;
           put(x, y, star ? t.fg : t.accent, star ? 1 : 0.02 + up ** 3 * 0.26 + band * 0.13 + grain);
         } else {
           const star = noise(x, y) > 0.988;
+          if (star) moving = STAR;
           put(x, y, star ? t.amber : t.accent, star ? 1 : 0.6 - up * 0.42 + grain);
         }
       } else if (low) {
@@ -132,6 +154,7 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
         put(x, y, up > 0.78 - noise(x, y) * 0.12 ? t.orange : up > 0.45 - noise(y, x) * 0.12 ? t.pink : t.accent, v + 0.03 + grain);
       } else put(x, y, t.blue, 0.2 - up * 0.17 + grain);
       if (y < far(x) && y < horizon) {
+        if (d < sr + 1.6) moving = STILL;
         if (d < sr) {
           const bite = night && t.dark && Math.hypot(x - sx - sr * 0.5, y - sy + sr * 0.35) < sr * 0.82;
           if (!bite) put(x, y, light, night && !t.dark ? 0 : 1);
@@ -141,6 +164,7 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
   }
 
   // Clouds by day, drawn as flat-bottomed puffs.
+  moving = CLOUD;
   if (!night) {
     for (let k = 0; k < Math.max(2, Math.round(w / 60)); k++) {
       const cx = ((k + 0.3 + noise(k, 5) * 0.5) * w) / Math.max(2, Math.round(w / 60));
@@ -155,6 +179,8 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
       }
     }
   }
+
+  moving = STILL;
 
   // Pines and a cabin on the far shore, with a clear edge around them.
   const shape = (x0: number, x1: number, y0: number, y1: number, at: (x: number, y: number) => [string, number] | null) => {
@@ -175,24 +201,92 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
     const x = Math.round(k * 9 + noise(k, 1) * 5);
     if (Math.abs(x / w - 0.5) > 0.27 && noise(k, 3) > 0.4) pine(x, 7 + Math.round(noise(k, 7) * 4));
   }
-  const hx = Math.round(w * 0.72);
-  const hy = Math.round(far(hx)) + 3;
   const warm = night || low;
-  shape(hx - 7, hx + 7, hy - 10, hy, (x, y) => {
-    const dx = Math.abs(x - hx);
-    if (y - hy > 0) return null;
-    if (y - hy < -4) return dx <= y - hy + 11 || (x === hx + 3 && y - hy > -11) ? [t.accent, 1] : null;
-    if (dx > 5) return null;
-    const lit = y - hy >= -3 && y - hy <= -2 && (dx === 2 || dx === 3);
-    return lit ? [t.amber, warm ? 1 : 0] : [t.accent, 0.3];
-  });
+  if (exchange) facade();
+  else cabin();
+
+  function cabin() {
+    const hx = Math.round(w * 0.72);
+    const hy = Math.round(far(hx)) + 3;
+    shape(hx - 7, hx + 7, hy - 10, hy, (x, y) => {
+      const dx = Math.abs(x - hx);
+      if (y - hy > 0) return null;
+      if (y - hy < -4) return dx <= y - hy + 11 || (x === hx + 3 && y - hy > -11) ? [t.accent, 1] : null;
+      if (dx > 5) return null;
+      const lit = y - hy >= -3 && y - hy <= -2 && (dx === 2 || dx === 3);
+      return lit ? [t.amber, warm ? 1 : 0] : [t.accent, 0.3];
+    });
+  }
+
+  /** The stock exchange: a pediment on eight columns, with the lights on when it gets dark and a flag on top. */
+  function facade() {
+    const top = Math.round(h * 0.26);
+    const eaves = Math.round(h * 0.42);
+    const capital = eaves + 4;
+    const floor = Math.round(h * 0.8);
+    const base = Math.round(h * 0.94);
+    const mid = left + front / 2;
+    const bay = front / 8;
+    const block = (x: number, y: number, c: string, v: number) => {
+      put(x, y, c, v);
+      if (x >= 0 && y >= 0 && x < w && y < h) solid[y * w + x] = v > 0 ? 1 : 0;
+    };
+    for (let y = top - 1; y <= base; y++) {
+      for (let x = left - 6; x <= left + front + 6; x++) {
+        const out = Math.abs(x + 0.5 - mid) - front / 2;
+        if (y < eaves) {
+          const slope = out + front / 2 - ((y - top) / (eaves - top)) * (front / 2 + 1);
+          if (slope < 0) block(x, y, t.accent, slope > -3.2 ? 1 : (x + y) % 2 ? 0.45 : 0);
+          else if (slope < 2.5) block(x, y, t.accent, 0);
+        } else if (y < capital) {
+          if (out < 1) block(x, y, t.accent, y === eaves + 1 ? 0 : 1);
+          else if (out < 2) block(x, y, t.accent, 0);
+        } else if (y < floor) {
+          if (out >= 0) {
+            if (out < 1) block(x, y, t.accent, 0);
+            continue;
+          }
+          const c = ((x - left + 0.5) / bay) % 1;
+          const wide = y < capital + 1 || y >= floor - 1 ? 0.36 : 0.26;
+          const side = Math.abs(c - 0.5);
+          if (side < wide) block(x, y, t.accent, c > 0.6 ? 0.6 : 1);
+          else {
+            // Between the columns, the light of the hall: brighter near the floor.
+            const glow = warm && y > capital + 2 && (x + y) % 2 === 0;
+            block(x, y, t.amber, glow ? ((y - capital) / (floor - capital) > 0.45 ? 0.8 : 0.4) : 0);
+          }
+        } else {
+          const step = Math.floor((y - floor) / 2);
+          if (out < 1 + step * 1.5) block(x, y, t.accent, (y - floor) % 2 ? 0 : 0.7);
+        }
+      }
+    }
+    const pole = Math.round(mid);
+    const tip = Math.max(1, top - 9);
+    for (let y = tip; y < top; y++) block(pole, y, t.accent, 1);
+    moving = FLAG;
+    for (let y = tip; y < tip + 5; y++) {
+      for (let k = 1; k <= 9; k++) {
+        block(pole + k, y, t.orange, 1);
+        if (y >= 0 && y < h && pole + k < w) lift[y * w + pole + k] = k / 9;
+      }
+    }
+    moving = STILL;
+  }
 
   // Grass blades, with a few seed heads.
   for (let x = 1; x < w; x++) {
     if (noise(x, 77) < 0.72) continue;
     const y0 = near(x) + 1 + noise(x, 13) * h * 0.18;
     const tall = 2 + Math.floor(noise(x, 21) * 2.6);
-    for (let k = 0; k < tall; k++) put(x + (k === tall - 1 && noise(x, 4) > 0.5 ? 1 : 0), y0 - k, land, 1);
+    for (let k = 0; k < tall; k++) {
+      const gx = x + (k === tall - 1 && noise(x, 4) > 0.5 ? 1 : 0);
+      const gy = Math.round(y0 - k);
+      // Not over the steps of the exchange.
+      if (gx >= w || gy >= h || solid[gy * w + gx]) continue;
+      put(gx, gy, land, 1);
+      lift[gy * w + gx] = k * 0.14;
+    }
   }
 
   // ---- plants ----
@@ -201,7 +295,7 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
   // The ones behind first.
   heads.sort((a, b) => Number(b.back) - Number(a.back));
   for (const { plant, x, back } of heads) grow(plant, x, Math.round(near(x) + (back ? 2 : h * 0.13)));
-  if (!plants.length) {
+  if (!plants.length && !exchange) {
     const x = Math.round(w / 2);
     grow({ id: "a", color: t.green, streak: 1, misses: 0 }, x, Math.round(near(x) + 4));
   }
@@ -371,20 +465,13 @@ export function paint(ctx: CanvasRenderingContext2D, width: number, height: numb
       ink[key] = v;
       color[key] = c;
       solid[key] = 1;
+      lift[key] = Math.max(0, y0 - (key - (key % w)) / w) / h;
     }
   }
 
-  ctx.clearRect(0, 0, width, height);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (!solid[i] && ink[i] <= (BAYER[y & 7][x & 7] + 0.5) / 64) continue;
-      ctx.fillStyle = color[i];
-      if (solid[i]) {
-        ctx.globalAlpha = ink[i] < 0.5 ? 0.4 : ink[i] < 0.9 ? 0.7 : 1;
-        ctx.fillRect(x * CELL, y * CELL, 3, 3);
-        ctx.globalAlpha = 1;
-      } else ctx.fillRect(x * CELL, y * CELL, 2, 2);
-    }
+  // The figures of the portfolio sit on the left of the exchange, so the picture fades out there.
+  if (exchange) {
+    for (let i = 0; i < ink.length; i++) if (!solid[i]) ink[i] *= clamp(((i % w) / w - 0.2) / 0.3);
   }
+  return { w, h, ink, color, solid, motion, lift };
 }

@@ -4,7 +4,8 @@ import type { Item } from "@/lib/os";
 import { useItems } from "@/lib/store";
 import { streakOf, type Streak } from "@/lib/streak";
 import { useDark } from "@/lib/theme";
-import { paint, plantX, CELL, type Tones } from "./home/scene";
+import { CELL, play } from "@/lib/dots";
+import { paint, plantX, readTones } from "./home/scene";
 import { Link } from "./kit";
 import { tx } from "@/lib/i18n";
 
@@ -39,37 +40,16 @@ export function Garden({ className = "" }: { className?: string }) {
   // Only what the picture depends on, so unrelated changes don't repaint it.
   const key = JSON.stringify(list.map(({ habit: h, streak: s }) => [h.id, h.color ?? "indigo", s.count, s.count ? s.misses : 0]));
 
-  useEffect(() => {
-    const c = canvas.current!;
-    const draw = () => {
-      const { width, height } = c.getBoundingClientRect();
-      const ctx = c.getContext("2d");
-      if (!width || !height || !ctx) return;
-      setWidth(width);
-      const dpr = window.devicePixelRatio || 1;
-      c.width = Math.round(width * dpr);
-      c.height = Math.round(height * dpr);
-      ctx.scale(dpr, dpr);
-      const css = getComputedStyle(document.documentElement);
-      const v = (name: string) => css.getPropertyValue(name).trim();
-      const tones: Tones = {
-        dark,
-        fg: v("--fg"),
-        faint: v("--faint"),
-        accent: v("--c-indigo"),
-        blue: v("--c-blue"),
-        green: v("--c-green"),
-        amber: v("--c-amber"),
-        orange: v("--c-orange"),
-        pink: v("--c-pink"),
-      };
-      const plants = (JSON.parse(key) as [string, string, number, number][]).map(([id, color, streak, misses]) => ({ id, color: v(`--c-${color}`), streak, misses }));
-      paint(ctx, width, height, hour, plants, tones);
-    };
-    const ro = new ResizeObserver(draw);
-    ro.observe(c);
-    return () => ro.disconnect();
-  }, [key, hour, dark]);
+  useEffect(
+    () =>
+      play(canvas.current!, (width, height) => {
+        setWidth(width);
+        const { tones, v } = readTones(dark);
+        const plants = (JSON.parse(key) as [string, string, number, number][]).map(([id, color, streak, misses]) => ({ id, color: v(`--c-${color}`), streak, misses }));
+        return paint(width, height, hour, plants, tones);
+      }),
+    [key, hour, dark],
+  );
 
   const cells = Math.ceil(width / CELL);
   const slot = cells ? (Math.min(cells * 0.94, list.length * 40) / list.length) * CELL : 0;

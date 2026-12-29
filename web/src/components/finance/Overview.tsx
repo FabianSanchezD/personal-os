@@ -22,7 +22,7 @@ export function Overview({ title, totals, closes, onCash }: { title: string; tot
   return (
     <>
       <header className="relative overflow-hidden rounded-2xl border border-line bg-surface">
-        <DitherScene className="absolute inset-0 h-full w-full max-sm:opacity-40" />
+        <DitherScene className="absolute inset-0 h-full w-full max-sm:opacity-25" />
         <div className="relative flex min-h-52 flex-col justify-between gap-6 p-5 md:p-6">
           <h2 className="text-sm text-muted">{title}</h2>
           <div>
