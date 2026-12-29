@@ -25,7 +25,7 @@ export function Focus() {
     <Card
       title={tx("Enfoque de hoy")}
       action={
-        <Link to={`/tareas/${MAIN}`} className="-m-2 rounded-md p-2 hover:text-fg pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
+        <Link to="/tareas" className="-m-2 rounded-md p-2 hover:text-fg pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
           {rest ? tx("{0} más en Hoy", rest) : tx("Ver tablero")}
         </Link>
       }
