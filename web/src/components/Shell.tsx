@@ -1,9 +1,10 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useLocked } from "@/lib/api";
 import { daysBetween, yearProgress, ymd } from "@/lib/dates";
 import { useNow } from "@/lib/now";
 import { useReminders } from "@/lib/reminders";
 import { useRoute } from "@/lib/route";
+import { toggleSidebar, useRail, wide } from "@/lib/sidebar";
 import { useSync } from "@/lib/store";
 import { useMainBoard } from "@/lib/tasks";
 import { setTheme, useDark } from "@/lib/theme";
@@ -38,6 +39,7 @@ import {
   PlannerIcon,
   SearchIcon,
   SettingsIcon,
+  SidebarIcon,
   SubsIcon,
   SunIcon,
   TasksIcon,
@@ -101,6 +103,7 @@ function Main() {
   const menu = menuAt === at;
   const section = ALL.find((s) => s.path === at) ?? ALL[0];
   const View = section.view;
+  const rail = useRail();
   useReminders();
   useMainBoard();
 
@@ -110,9 +113,16 @@ function Main() {
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === "k") {
         e.preventDefault();
         setSearching((v) => !v);
+      } else if (key === "b" && !e.shiftKey && !e.altKey && !e.repeat && wide.matches) {
+        // In a field, Ctrl+B belongs to the text: on a Mac it moves the cursor back.
+        if (!e.metaKey && (e.target as Element).closest?.("input, textarea")) return;
+        e.preventDefault();
+        toggleSidebar();
       }
     };
     window.addEventListener("keydown", h);
@@ -121,21 +131,30 @@ function Main() {
 
   return (
     <div className="flex h-dvh overflow-hidden">
-      <aside className="mac-inset hidden w-56 shrink-0 flex-col border-r border-line md:flex">
-        <Brand />
-        <nav aria-label={tx("Principal")} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-2.5 py-3">
-          {NAV.map((g) => (
-            <div key={g.group}>
-              <div className="mb-1 px-2.5 text-xs text-faint">{g.group}</div>
+      {/* The Mac app's window buttons take about 70px of the top left corner, so its rail is wider. */}
+      <aside id="sidebar" className={`mac-inset hidden shrink-0 flex-col border-r border-line md:flex ${rail ? "w-16 in-[.mac-app]:w-19" : "w-56"}`}>
+        <Brand rail={rail} />
+        <nav aria-label={tx("Principal")} className={`min-h-0 flex-1 space-y-5 overflow-y-auto px-2.5 py-3 ${rail ? "[scrollbar-width:none]" : ""}`}>
+          {NAV.map((g, i) => (
+            <div key={g.group} role="group" aria-label={g.group}>
+              {/* Same height in both states, so no icon moves up or down. */}
+              <div aria-hidden className="mb-1 flex h-4 items-center text-xs whitespace-nowrap text-faint">
+                {!rail ? <span className="px-2.5">{g.group}</span> : i > 0 && <span className="mx-auto w-5 border-t border-line-strong" />}
+              </div>
               {g.items.map((s) => (
-                <NavItem key={s.path} s={s} active={s === section} />
+                <NavItem key={s.path} s={s} active={s === section} rail={rail} />
               ))}
             </div>
           ))}
         </nav>
         <div className="space-y-3 px-2.5 pb-4">
-          <NavItem s={SETTINGS} active={section === SETTINGS} />
-          <YearBar />
+          <div className={rail ? "space-y-1" : "flex items-center gap-1"}>
+            <div className="min-w-0 flex-1">
+              <NavItem s={SETTINGS} active={section === SETTINGS} rail={rail} />
+            </div>
+            <SidebarButton rail={rail} />
+          </div>
+          <YearBar rail={rail} />
         </div>
       </aside>
 
@@ -213,32 +232,120 @@ function Main() {
   );
 }
 
-function Brand() {
+function Brand({ rail }: { rail: boolean }) {
   return (
-    <div className="drag flex h-13 shrink-0 items-center gap-2.5 px-4">
-      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#4a3fe6] text-white">
+    <div className={`drag flex h-13 shrink-0 items-center gap-2.5 ${rail ? "justify-center" : "px-4"}`}>
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#4a3fe6] text-white">
         <Monogram size={20} />
       </span>
-      <span className="truncate text-[15px] font-semibold tracking-tight">Personal OS</span>
+      <span className={rail ? "sr-only" : "truncate text-[15px] font-semibold tracking-tight"}>Personal OS</span>
     </div>
   );
 }
 
-function NavItem({ s, active }: { s: Section; active: boolean }) {
+/**
+ * The label of a control of the rail, beside it on hover and on keyboard focus. It is fixed to the window so the
+ * scrolling nav doesn't clip it. The control carries its own accessible name; this is only what is seen.
+ */
+function Tip({ text, on, children }: { text: ReactNode; on: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const open = on && (hover || focus);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = box.current!.getBoundingClientRect();
+      const t = tip.current!;
+      t.style.left = `${r.right + 10}px`;
+      t.style.top = `${Math.max(4, Math.min(innerHeight - t.offsetHeight - 4, r.top + (r.height - t.offsetHeight) / 2))}px`;
+    };
+    const dismiss = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setHover(false);
+      setFocus(false);
+    };
+    place();
+    // Capture, to follow the nav when it scrolls to the focused item.
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    window.addEventListener("keydown", dismiss);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("keydown", dismiss);
+    };
+  }, [open, text]);
+
   return (
-    <Link
-      to={`/${s.path}`}
-      aria-current={active ? "page" : undefined}
-      className={`flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-sm ${active ? "bg-active text-fg" : "text-muted hover:bg-hover hover:text-fg"}`}
+    <div
+      ref={box}
+      onPointerEnter={(e) => e.pointerType !== "touch" && setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={(e) => setFocus(e.target.matches(":focus-visible"))}
+      onBlur={() => setFocus(false)}
     >
-      <s.icon size={17} />
-      {s.label}
-    </Link>
+      {children}
+      {open && (
+        <div
+          ref={tip}
+          aria-hidden
+          className="pointer-events-none fixed z-50 rounded-md border border-line-strong bg-surface-2 px-2 py-1 text-xs whitespace-nowrap text-fg shadow-[0_4px_12px_-4px_var(--glass-shadow)]"
+        >
+          {text}
+        </div>
+      )}
+    </div>
   );
 }
 
-/** The year so far. Hovering shows the days left; a click keeps them there. */
-function YearBar() {
+function NavItem({ s, active, rail }: { s: Section; active: boolean; rail: boolean }) {
+  return (
+    <Tip text={s.label} on={rail}>
+      <Link
+        to={`/${s.path}`}
+        aria-current={active ? "page" : undefined}
+        aria-label={rail ? s.label : undefined}
+        className={`flex h-8 items-center gap-2.5 rounded-lg text-sm whitespace-nowrap ${rail ? "justify-center" : "px-2.5"} ${active ? "bg-active text-fg" : "text-muted hover:bg-hover hover:text-fg"}`}
+      >
+        <s.icon size={17} />
+        {!rail && s.label}
+      </Link>
+    </Tip>
+  );
+}
+
+function SidebarButton({ rail }: { rail: boolean }) {
+  const label = rail ? tx("Expandir barra lateral") : tx("Comprimir barra lateral");
+  return (
+    <Tip
+      on={rail}
+      text={
+        <>
+          {label} <kbd className="num ml-1 text-faint">⌘B</kbd>
+        </>
+      }
+    >
+      <button
+        type="button"
+        onClick={toggleSidebar}
+        aria-label={label}
+        aria-expanded={!rail}
+        aria-controls="sidebar"
+        aria-keyshortcuts="Meta+B Control+B"
+        title={rail ? undefined : `${label} (⌘B)`}
+        className={`flex h-8 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg ${rail ? "w-full" : "w-8"}`}
+      >
+        <SidebarIcon size={17} />
+      </button>
+    </Tip>
+  );
+}
+
+/** The year so far. Hovering shows the days left; a click keeps them there. On the rail both are in its tooltip. */
+function YearBar({ rail }: { rail: boolean }) {
   const now = new Date(useNow());
   const [over, setOver] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -246,25 +353,26 @@ function YearBar() {
   const year = now.getFullYear();
   const total = daysBetween(`${year}-01-01`, `${year + 1}-01-01`);
   const left = daysBetween(ymd(now), `${year}-12-31`);
+  const pct = `${(p * 100).toFixed(1)}%`;
+  const remaining = left === 0 ? tx("Último día del año") : left === 1 ? tx("Queda 1 día de {0}", total) : tx("Quedan {0} días de {1}", left, total);
   return (
-    <button
-      type="button"
-      aria-pressed={pinned}
-      onClick={() => setPinned(!pinned)}
-      onPointerEnter={() => setOver(true)}
-      onPointerLeave={() => setOver(false)}
-      className="group block w-full rounded-lg px-2.5 py-1.5"
-    >
-      <span className="mb-1.5 flex justify-between text-xs whitespace-nowrap text-faint group-hover:text-fg">
-        {over || pinned ? (
-          <span className="tabular-nums">{left === 0 ? tx("Último día del año") : left === 1 ? tx("Queda 1 día de {0}", total) : tx("Quedan {0} días de {1}", left, total)}</span>
-        ) : (
-          <span className="num">{year}</span>
-        )}
-        <span className="num">{(p * 100).toFixed(1)}%</span>
-      </span>
-      <Progress value={p} />
-    </button>
+    <Tip text={`${year}: ${remaining}`} on={rail}>
+      <button
+        type="button"
+        aria-label={rail ? `${year}, ${pct}. ${remaining}` : undefined}
+        aria-pressed={rail ? undefined : pinned}
+        onClick={() => !rail && setPinned(!pinned)}
+        onPointerEnter={() => setOver(true)}
+        onPointerLeave={() => setOver(false)}
+        className={`group block w-full rounded-lg py-1.5 ${rail ? "" : "px-2.5"}`}
+      >
+        <span className={`mb-1.5 flex text-faint group-hover:text-fg ${rail ? "justify-center text-[11px]" : "justify-between text-xs whitespace-nowrap"}`}>
+          {!rail && (over || pinned ? <span className="tabular-nums">{remaining}</span> : <span className="num">{year}</span>)}
+          <span className="num">{pct}</span>
+        </span>
+        <Progress value={p} />
+      </button>
+    </Tip>
   );
 }
 

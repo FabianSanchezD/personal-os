@@ -8,6 +8,7 @@ import type { Item } from "@/lib/os";
 import { usePortfolio } from "@/lib/portfolio";
 import { parseQuick } from "@/lib/quickadd";
 import { go } from "@/lib/route";
+import { toggleSidebar, useRail, wide } from "@/lib/sidebar";
 import { useItems } from "@/lib/store";
 import { setTheme, useDark, useTheme } from "@/lib/theme";
 import { chargeFrom } from "@/lib/subs";
@@ -27,6 +28,7 @@ import {
   PlusIcon,
   SearchIcon,
   SettingsIcon,
+  SidebarIcon,
   SubsIcon,
   SunIcon,
   TasksIcon,
@@ -257,6 +259,7 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
   const today = useToday();
   const dark = useDark();
   const theme = useTheme();
+  const rail = useRail();
   const tasks = useItems("task");
   const projects = useItems("project");
   const habits = useItems("habit");
@@ -290,6 +293,13 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
     add(tx("Acciones rápidas"), FitnessIcon, "a:workout", training ? tx("Continuar entreno") : tx("Empezar entreno"), to(training ? "/fitness/entreno" : "/fitness"), { also: "iniciar entrenar workout gym" });
     add(tx("Acciones rápidas"), dark ? SunIcon : MoonIcon, "a:theme", dark ? tx("Cambiar a modo claro") : tx("Cambiar a modo oscuro"), theming(dark ? "light" : "dark"), { also: "tema apariencia oscuro claro" });
     if (theme !== "system") add(tx("Acciones rápidas"), SettingsIcon, "a:system", tx("Usar el tema del sistema"), theming("system"), { also: "automatico apariencia" });
+    if (wide.matches) {
+      const run = () => {
+        toggleSidebar();
+        onClose();
+      };
+      add(tx("Acciones rápidas"), SidebarIcon, "a:sidebar", rail ? tx("Expandir barra lateral") : tx("Comprimir barra lateral"), run, { also: "menu lateral sidebar iconos" });
+    }
 
     for (const s of NAV.flatMap((g) => g.items)) add(tx("Secciones"), s.icon, `s:${s.path}`, s.label, to(`/${s.path}`));
     add(tx("Secciones"), SettingsIcon, "s:ajustes", tx("Ajustes"), to("/ajustes"), { also: "configuracion notificaciones calendario contrasena respaldo" });
@@ -320,5 +330,5 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
     for (const w of wins) add(tx("Logros"), WinsIcon, w.id, w.title, to("/logros"), { sub: shortDate(w.date), also: w.note });
 
     return out.map((entry) => ({ entry, group: entry.group, title: plain(entry.title), rest: plain(entry.also ?? "") }));
-  }, [today, dark, theme, training, tasks, projects, habits, goals, learning, wins, countdowns, subs, wishes, routines, workouts, exercises, portfolio, events, onClose, openTask]);
+  }, [today, dark, theme, rail, training, tasks, projects, habits, goals, learning, wins, countdowns, subs, wishes, routines, workouts, exercises, portfolio, events, onClose, openTask]);
 }

@@ -93,6 +93,12 @@ export const SubsIcon = icon(
   </>,
 );
 export const WishesIcon = icon(<path d="M4.5 7h11l.8 10H3.7zM7.2 9V6a2.8 2.8 0 0 1 5.6 0v3" />);
+export const SidebarIcon = icon(
+  <>
+    <rect x="3" y="4" width="14" height="12" rx="1.5" />
+    <path d="M8 4v12" />
+  </>,
+);
 export const SettingsIcon = icon(
   <>
     <path d="M3 6h8M15 6h2M3 14h2M9 14h8" />

@@ -105,6 +105,8 @@ export const EN = {
   "Cuentas regresivas": "Countdowns",
   "Ajustes": "Settings",
   "Principal": "Main",
+  "Comprimir barra lateral": "Collapse sidebar",
+  "Expandir barra lateral": "Expand sidebar",
   "Más secciones": "More sections",
   "Sin conexión. Se guarda aquí.": "Offline. Saved here.",
   "Modo claro": "Light mode",
