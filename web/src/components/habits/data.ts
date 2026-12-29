@@ -1,10 +1,20 @@
+import { useMemo } from "react";
 import { toast } from "@/components/Toast";
 import { shortDate, WEEKDAYS_LONG, weekday } from "@/lib/dates";
 import { tx } from "@/lib/i18n";
-import { useNow } from "@/lib/now";
+import { useNow, useToday } from "@/lib/now";
 import type { Habit, Item } from "@/lib/os";
-import { getItems, remove } from "@/lib/store";
-import { MILESTONES, setValue, streakOf, type Logs, type Savers } from "@/lib/streak";
+import { getItems, remove, useItems } from "@/lib/store";
+import { MILESTONES, setValue, streakOf, type Logs, type Savers, type Streak } from "@/lib/streak";
+
+/** Habits in use with their streak. */
+export function useHabits(): { habit: Item<"habit">; streak: Streak }[] {
+  const habits = useItems("habit");
+  const logs = useItems("hlog");
+  const savers = useItems("saver");
+  const today = useToday();
+  return useMemo(() => habits.filter((h) => !h.archived).map((habit) => ({ habit, streak: streakOf(habit, logs, savers, today) })), [habits, logs, savers, today]);
+}
 
 /** Every logged day of one habit, "YYYY-MM-DD" -> amount. */
 export function valuesOf(logs: Logs, habitId: string) {

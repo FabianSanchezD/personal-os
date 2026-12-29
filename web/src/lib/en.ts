@@ -153,7 +153,7 @@ export const EN = {
   "Quedan {0} días de {1}": "{0} of {1} days left",
   "Primeros pasos": "First steps",
   "Crea tu primer hábito": "Create your first habit",
-  "Será una planta del jardín y crecerá con tu racha.": "It becomes a plant in the garden and grows with your streak.",
+  "Márcalo cada día y mira crecer tu racha.": "Check it off every day and watch your streak grow.",
   "Conecta Google Calendar": "Connect Google Calendar",
   "Tus eventos aparecerán junto a tus tareas.": "Your events will show up next to your tasks.",
   "Define una meta": "Set a goal",
@@ -308,8 +308,6 @@ export const EN = {
   "Añadida para {0}": "Added for {0}",
 
   // ---- habits ----
-  "sin racha": "no streak",
-  "perdió {0}, el salvador la recupera": "lost {0}, the saver brings it back",
   "Salvador de racha": "Streak saver",
   "Perdiste la racha de {0}": "You lost your streak: {0}",
   "Faltaste {0}. Tu salvador del mes la recupera.": "You missed {0}. This month's saver brings it back.",
@@ -319,8 +317,6 @@ export const EN = {
   "Salvador de racha usado para el {0}. Vuelve el 1 {1}.": "Streak saver used for {0}. Back on 1 {1}.",
   "salvado": "saved",
   "Suma los días cumplidos y vuelve a cero si faltas a uno de los días que elegiste; hacerlo en otro día también suma. Cada mes tienes un salvador: cubre un día para todos tus hábitos y puedes usarlo hasta {0} días después.": "It adds up the days you did it and goes back to zero if you miss one of the days you chose; doing it on any other day counts too. Each month you get one saver: it covers one day for all your habits, and you can use it up to {0} days later.",
-  "Jardín de hábitos": "Habit garden",
-  "Todavía no hay hábitos. Cada hábito que agregues será una planta.": "No habits yet. Each habit you add becomes a plant.",
   "Racha actual": "Current streak",
   "Mejor racha": "Best streak",
   "Últimos 30 días": "Last 30 days",

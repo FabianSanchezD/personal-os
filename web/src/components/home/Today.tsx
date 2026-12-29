@@ -1,6 +1,5 @@
-import { useHabits } from "@/components/Garden";
 import { Mark } from "@/components/habits/controls";
-import { atStake, goalOf, useLate, valuesOf } from "@/components/habits/data";
+import { atStake, goalOf, useHabits, useLate, valuesOf } from "@/components/habits/data";
 import { Saver } from "@/components/habits/Saver";
 import { EyeIcon, EyeOffIcon, FlameIcon } from "@/components/icons";
 import { Card, Link } from "@/components/kit";

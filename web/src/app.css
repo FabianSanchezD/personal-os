@@ -42,8 +42,6 @@
   --on-accent: var(--bg);
   --logo: #4a3fe6;
   --on-logo: #ffffff;
-  /* Land and sky of the dotted pictures. */
-  --scene: var(--c-indigo);
   --selection: rgba(109, 99, 255, 0.45);
   --kind-crypto: #5b50f0;
   --kind-stock: #b85c14;
@@ -83,7 +81,6 @@
   --on-accent: var(--bg);
   --logo: #4a3fe6;
   --on-logo: #ffffff;
-  --scene: var(--c-indigo);
   --selection: rgba(109, 99, 255, 0.45);
   /* Asset classes; validated together for color-blind separation on --surface. */
   --kind-crypto: #6d63ff;
@@ -288,7 +285,6 @@
 [data-accent] {
   --logo: var(--accent);
   --on-logo: var(--on-accent);
-  --scene: var(--accent);
   --selection: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 [data-theme="light"]:is([data-palette], [data-accent]) {
