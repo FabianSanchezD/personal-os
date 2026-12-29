@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { today } from "@/lib/dates";
 import type { Item, Task } from "@/lib/os";
+import { parseQuick } from "@/lib/quickadd";
 import { create, getItems, nextOrder, patch, useItems } from "@/lib/store";
 import { CloseIcon, TrashIcon } from "../icons";
 import { Check } from "../kit";
 import { Button, Field, inputCls, Modal } from "../ui";
 import { columnOf, complete, deleteTask } from "./actions";
-import { PRIORITY } from "./parts";
+import { PRIORITY, Understood } from "./parts";
 import { RepeatField } from "./RepeatField";
 import { tx } from "@/lib/i18n";
 
@@ -22,12 +23,19 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
   const all = useItems("project");
   const projects = all.filter((p) => !p.archived || p.id === task.project);
   const project = projects.find((p) => p.id === d.project);
+  // The title of a new task also takes "next thursday p1"; an existing one stays as it was written.
+  const read = task.id ? null : parseQuick(d.title ?? "", today(), projects);
   const set = (x: Editing) => setD({ ...d, ...x });
   const steps = d.steps ?? [];
   const setSteps = (s: NonNullable<Task["steps"]>) => set({ steps: s.length ? s : undefined });
 
   function result(): Editing {
     const next = { ...d, title: d.title?.trim() || task.title, notes: d.notes?.trim() || undefined };
+    if (read) {
+      const target = projects.find((p) => p.id === read.project);
+      Object.assign(next, Object.fromEntries(Object.entries(read).filter(([, v]) => v !== undefined)));
+      if (target && target.id !== d.project) next.column = target.columns[0]?.id;
+    }
     if (step.trim()) next.steps = [...steps, { t: step.trim() }];
     // A time or a repetition needs a day.
     if (next.time || next.repeat) next.due ||= today();
@@ -71,11 +79,13 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
             autoFocus={!task.id}
             value={d.title ?? ""}
             onChange={(e) => set({ title: e.target.value })}
-            placeholder={tx("Qué hay que hacer")}
+            placeholder={task.id ? tx("Qué hay que hacer") : tx("Ej. Pagar la renta el próximo jueves p1")}
             aria-label={tx("Título")}
             className={inputCls}
           />
         </div>
+
+        {read && <Understood q={read} project={projects.find((p) => p.id === read.project)?.name} />}
 
         <div className="grid grid-cols-2 gap-3">
           <Field label={tx("Fecha")}>
@@ -202,7 +212,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
           ) : (
             <span />
           )}
-          <Button type="submit" disabled={!d.title?.trim()} className="max-md:h-11">
+          <Button type="submit" disabled={read ? !read.title : !d.title?.trim()} className="max-md:h-11">
             {task.id ? tx("Guardar") : tx("Crear tarea")}
           </Button>
         </div>

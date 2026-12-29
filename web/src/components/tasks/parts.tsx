@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { inline, relDate } from "@/lib/dates";
+import { inline, relDate, shortDate } from "@/lib/dates";
 import { useToday } from "@/lib/now";
 import { colorVar, type Item, type Task } from "@/lib/os";
-import { parseQuick } from "@/lib/quickadd";
+import { parseQuick, type Quick } from "@/lib/quickadd";
 import { repeatText } from "@/lib/repeat";
 import { create, getItems, nextOrder, useItems } from "@/lib/store";
 import { CheckIcon, ChevronIcon, PlusIcon, RefreshIcon } from "../icons";
@@ -102,6 +102,29 @@ export function Fold({ label, children }: { label: string; children: ReactNode }
   );
 }
 
+/** What was read from the text of a task. */
+export function Understood({ q, project }: { q: Quick; project?: string }) {
+  return (
+    <div role="status" className="flex flex-wrap gap-x-3 px-3 text-xs text-accent-ink">
+      {(q.due || q.time) && (
+        <span className="pt-1.5">
+          {q.due && fullDate(q.due)} {q.time && <span className="num">{q.time}</span>}
+        </span>
+      )}
+      {q.repeat && <span className="pt-1.5">{repeatText(q.repeat)}</span>}
+      {q.priority && (
+        <span className="num pt-1.5" style={{ color: PRIORITY[q.priority] }}>
+          P{q.priority}
+        </span>
+      )}
+      {project && <span className="pt-1.5">{project}</span>}
+    </div>
+  );
+}
+
+/** "Thursday, 31 Dec": the name alone would leave the week in doubt. */
+const fullDate = (d: string) => (relDate(d) === shortDate(d) ? shortDate(d) : `${relDate(d)}, ${shortDate(d)}`);
+
 /** Adds tasks from one line of text and shows what it understood. `defaults` fill what the text doesn't say. */
 export function QuickAdd({ defaults, placeholder = tx("Añadir tarea"), plain }: { defaults?: Partial<Task>; placeholder?: string; plain?: boolean }) {
   const [text, setText] = useState("");
@@ -142,16 +165,7 @@ export function QuickAdd({ defaults, placeholder = tx("Añadir tarea"), plain }:
           className="h-full min-w-0 flex-1 bg-transparent text-sm text-fg placeholder:text-faint"
         />
       </label>
-      <div role="status" className="flex flex-wrap gap-x-3 px-3 text-xs text-accent-ink">
-        {(q.due || q.time) && (
-          <span className="pt-1.5">
-            {q.due && relDate(q.due)} {q.time && <span className="num">{q.time}</span>}
-          </span>
-        )}
-        {q.repeat && <span className="pt-1.5">{repeatText(q.repeat)}</span>}
-        {q.priority && <span className="pt-1.5">{tx("Prioridad {0}", q.priority)}</span>}
-        {target && <span className="pt-1.5">{target.name}</span>}
-      </div>
+      <Understood q={q} project={target?.name} />
     </form>
   );
 }
