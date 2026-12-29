@@ -7,6 +7,8 @@ import UserNotifications
 import WebKit
 
 let defaults = UserDefaults.standard
+/// The web sends the language chosen in Settings; English until then.
+func tx(_ es: String, _ en: String) -> String { defaults.string(forKey: "lang") == "es" ? es : en }
 let localPort = defaults.object(forKey: "localPort") == nil ? 48620 : defaults.integer(forKey: "localPort")
 let loopback: Set<String> = ["localhost", "127.0.0.1"]
 
@@ -128,13 +130,13 @@ final class ErrorView: NSView {
 
     init(target: AnyObject, retry: Selector, server: Selector) {
         super.init(frame: .zero)
-        let title = NSTextField(labelWithString: "No se pudo abrir Fabian OS")
+        let title = NSTextField(labelWithString: tx("No se pudo abrir Fabian OS", "Couldn't open Fabian OS"))
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         detail.alignment = .center
         detail.textColor = .secondaryLabelColor
-        let button = NSButton(title: "Reintentar", target: target, action: retry)
+        let button = NSButton(title: tx("Reintentar", "Try again"), target: target, action: retry)
         button.keyEquivalent = "\r"
-        let other = NSButton(title: "Servidor...", target: target, action: server)
+        let other = NSButton(title: tx("Servidor...", "Server..."), target: target, action: server)
         other.isBordered = false
         other.contentTintColor = .secondaryLabelColor
         let stack = NSStackView(views: [title, detail, button, other])
@@ -320,7 +322,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             if up {
                 load(sameOrigin(lastURL) ?? url)
             } else {
-                fail("El servidor de esta Mac no responde.")
+                fail(tx("El servidor de esta Mac no responde.", "This Mac's server isn't responding."))
             }
         }
     }
@@ -444,7 +446,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         // Cancelled, or turned into a download.
         if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return }
         if e.domain == "WebKitErrorDomain" && e.code == 102 { return }
-        fail("Revisa tu conexión y que el servidor esté encendido.")
+        fail(tx("Revisa tu conexión y que el servidor esté encendido.", "Check your connection and that the server is on."))
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -483,7 +485,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         if attachment || !response.canShowMIMEType { return decisionHandler(.download) }
         if response.isForMainFrame, let status = http?.statusCode, (502...504).contains(status) {
             decisionHandler(.cancel)
-            return fail("El servidor no está disponible (\(status)).")
+            return fail(tx("El servidor no está disponible (\(status)).", "The server is unavailable (\(status))."))
         }
         decisionHandler(.allow)
     }
@@ -525,7 +527,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         downloads[ObjectIdentifier(download)] = nil
         let alert = NSAlert()
-        alert.messageText = "No se pudo descargar el archivo"
+        alert.messageText = tx("No se pudo descargar el archivo", "Couldn't download the file")
         alert.informativeText = error.localizedDescription
         alert.beginSheetModal(for: window)
     }
@@ -535,8 +537,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private func dialog(_ message: String, cancel: Bool, field: NSTextField? = nil, done: @escaping (Bool) -> Void) {
         let alert = NSAlert()
         alert.messageText = message
-        alert.addButton(withTitle: "Aceptar")
-        if cancel { alert.addButton(withTitle: "Cancelar").keyEquivalent = "\u{1b}" }
+        alert.addButton(withTitle: tx("Aceptar", "OK"))
+        if cancel { alert.addButton(withTitle: tx("Cancelar", "Cancel")).keyEquivalent = "\u{1b}" }
         alert.accessoryView = field
         alert.beginSheetModal(for: window) { done($0 == .alertFirstButtonReturn) }
         if let field { alert.window.makeFirstResponder(field) }
@@ -612,6 +614,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         case "theme":
             defaults.set(body["dark"] as? Bool ?? false, forKey: "dark")
             applyTheme()
+        case "lang":
+            guard let lang = body["lang"] as? String, ["en", "es"].contains(lang) else { return replyHandler(nil, "bad message") }
+            if lang != defaults.string(forKey: "lang") {
+                defaults.set(lang, forKey: "lang")
+                defaults.set([lang], forKey: "AppleLanguages")  // system panels, from the next launch
+                buildMenu()
+            }
         case "notifyPermission":
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
                 DispatchQueue.main.async { replyHandler(granted ? "granted" : "denied", nil) }
@@ -692,10 +701,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         showWindow()
         guard window.attachedSheet == nil else { return }
         let alert = NSAlert()
-        alert.messageText = "Servidor"
-        alert.informativeText = error ?? "Dónde viven tus datos."
-        let here = NSButton(radioButtonWithTitle: "Esta Mac", target: self, action: #selector(picked))
-        let there = NSButton(radioButtonWithTitle: "Otro servidor (https)", target: self, action: #selector(picked))
+        alert.messageText = tx("Servidor", "Server")
+        alert.informativeText = error ?? tx("Dónde viven tus datos.", "Where your data lives.")
+        let here = NSButton(radioButtonWithTitle: tx("Esta Mac", "This Mac"), target: self, action: #selector(picked))
+        let there = NSButton(radioButtonWithTitle: tx("Otro servidor (https)", "Another server (https)"), target: self, action: #selector(picked))
         radios = [here, there]
         serverField = NSTextField(string: text)
         serverField.placeholderString = "https://ejemplo.up.railway.app"
@@ -708,8 +717,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         serverField.frame = NSRect(x: 0, y: 0, width: 300, height: 24)
         [here, there, serverField].forEach(box.addSubview)
         alert.accessoryView = box
-        alert.addButton(withTitle: "Guardar")
-        alert.addButton(withTitle: "Cancelar").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: tx("Guardar", "Save"))
+        alert.addButton(withTitle: tx("Cancelar", "Cancel")).keyEquivalent = "\u{1b}"
         alert.beginSheetModal(for: window) { [weak self] response in
             guard let self, response == .alertFirstButtonReturn else { return }
             let typed = serverField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -718,7 +727,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             } else if let url = serverAddress(typed.contains("://") ? typed : "https://" + typed) {
                 use(server: url)
             } else {
-                DispatchQueue.main.async { self.serverSheet(text: typed, error: "Escribe una dirección https válida.") }
+                DispatchQueue.main.async { self.serverSheet(text: typed, error: tx("Escribe una dirección https válida.", "Enter a valid https address.")) }
             }
         }
     }
@@ -783,43 +792,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             return item
         }
         _ = menu("Fabian OS", [
-            item("Acerca de Fabian OS", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            item(tx("Acerca de Fabian OS", "About Fabian OS"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
             .separator(),
-            item("Servidor...", #selector(chooseServer), ",", own: true),
+            item(tx("Servidor...", "Server..."), #selector(chooseServer), ",", own: true),
             .separator(),
-            item("Ocultar Fabian OS", #selector(NSApplication.hide(_:)), "h"),
-            item("Ocultar otros", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
-            item("Mostrar todo", #selector(NSApplication.unhideAllApplications(_:))),
+            item(tx("Ocultar Fabian OS", "Hide Fabian OS"), #selector(NSApplication.hide(_:)), "h"),
+            item(tx("Ocultar otros", "Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
+            item(tx("Mostrar todo", "Show All"), #selector(NSApplication.unhideAllApplications(_:))),
             .separator(),
-            item("Salir de Fabian OS", #selector(NSApplication.terminate(_:)), "q"),
+            item(tx("Salir de Fabian OS", "Quit Fabian OS"), #selector(NSApplication.terminate(_:)), "q"),
         ])
-        _ = menu("Edición", [
-            item("Deshacer", Selector(("undo:")), "z"),
-            item("Rehacer", Selector(("redo:")), "z", [.command, .shift]),
+        _ = menu(tx("Edición", "Edit"), [
+            item(tx("Deshacer", "Undo"), Selector(("undo:")), "z"),
+            item(tx("Rehacer", "Redo"), Selector(("redo:")), "z", [.command, .shift]),
             .separator(),
-            item("Cortar", #selector(NSText.cut(_:)), "x"),
-            item("Copiar", #selector(NSText.copy(_:)), "c"),
-            item("Pegar", #selector(NSText.paste(_:)), "v"),
-            item("Pegar con el mismo estilo", #selector(NSTextView.pasteAsPlainText(_:)), "v", [.command, .option, .shift]),
-            item("Seleccionar todo", #selector(NSText.selectAll(_:)), "a"),
+            item(tx("Cortar", "Cut"), #selector(NSText.cut(_:)), "x"),
+            item(tx("Copiar", "Copy"), #selector(NSText.copy(_:)), "c"),
+            item(tx("Pegar", "Paste"), #selector(NSText.paste(_:)), "v"),
+            item(tx("Pegar con el mismo estilo", "Paste and Match Style"), #selector(NSTextView.pasteAsPlainText(_:)), "v", [.command, .option, .shift]),
+            item(tx("Seleccionar todo", "Select All"), #selector(NSText.selectAll(_:)), "a"),
         ])
-        let bigger = item("Acercar", #selector(zoomIn), "+", own: true)
-        let unshifted = item("Acercar", #selector(zoomIn), "=", own: true)  // cmd+= without shift
+        let bigger = item(tx("Acercar", "Zoom In"), #selector(zoomIn), "+", own: true)
+        let unshifted = item(tx("Acercar", "Zoom In"), #selector(zoomIn), "=", own: true)  // cmd+= without shift
         unshifted.isHidden = true
         unshifted.allowsKeyEquivalentWhenHidden = true
-        _ = menu("Visualización", [
-            item("Recargar", #selector(reload), "r", own: true),
+        _ = menu(tx("Visualización", "View"), [
+            item(tx("Recargar", "Reload"), #selector(reload), "r", own: true),
             .separator(),
             bigger, unshifted,
-            item("Alejar", #selector(zoomOut), "-", own: true),
-            item("Tamaño real", #selector(zoomReset), "0", own: true),
+            item(tx("Alejar", "Zoom Out"), #selector(zoomOut), "-", own: true),
+            item(tx("Tamaño real", "Actual Size"), #selector(zoomReset), "0", own: true),
             .separator(),
-            item("Pantalla completa", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
+            item(tx("Pantalla completa", "Full Screen"), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
         ])
-        NSApp.windowsMenu = menu("Ventana", [
-            item("Minimizar", #selector(NSWindow.performMiniaturize(_:)), "m"),
+        NSApp.windowsMenu = menu(tx("Ventana", "Window"), [
+            item(tx("Minimizar", "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"),
             item("Zoom", #selector(NSWindow.performZoom(_:))),
-            item("Cerrar", #selector(NSWindow.performClose(_:)), "w"),
+            item(tx("Cerrar", "Close"), #selector(NSWindow.performClose(_:)), "w"),
         ])
         NSApp.mainMenu = main
     }

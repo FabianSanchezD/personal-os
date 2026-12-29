@@ -8,7 +8,7 @@ server="${SERVER_BIN:-../fabian-os}"
 
 app="build/Fabian OS.app"
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/es.lproj"  # es.lproj: system panels in Spanish
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/en.lproj" "$app/Contents/Resources/es.lproj"  # system panels in both languages
 swiftc -O -target arm64-apple-macos14.0 main.swift -o "$app/Contents/MacOS/Fabian OS"
 strip -x "$app/Contents/MacOS/Fabian OS"
 cp Info.plist "$app/Contents/Info.plist"
