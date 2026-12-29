@@ -1,0 +1,25 @@
+# Personal OS on your own server, with HTTPS from Caddy. Reads .env (see .env.example).
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      OS_HOST: ${OS_HOST:?Set OS_HOST in .env}
+      OS_PASSWORD: ${OS_PASSWORD:?Set OS_PASSWORD in .env}
+      PORT: "8080"
+    volumes:
+      - data:/data
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${OS_HOST} --to app:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      - app
+volumes:
+  data:
+  caddy:
