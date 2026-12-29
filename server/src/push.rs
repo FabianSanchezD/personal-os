@@ -285,7 +285,8 @@ fn subscribe(c: &Connection, sub: &Value) -> Result<(), Fail> {
 
 pub fn act(a: &Value) -> Result<(), Fail> {
     if a["test"] == true {
-        let payload = json!({ "title": "Fabian OS", "body": "Las notificaciones funcionan.", "tag": "test", "url": "/" });
+        let body = if a["lang"] == "es" { "Las notificaciones funcionan." } else { "Notifications work." };
+        let payload = json!({ "title": "Fabian OS", "body": body, "tag": "test", "url": "/" });
         return match broadcast(&payload) {
             Ok(0) => Err(Fail::Bad("No hay dispositivos suscritos")),
             Ok(_) => Ok(()),

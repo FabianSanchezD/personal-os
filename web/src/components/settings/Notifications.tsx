@@ -7,7 +7,7 @@ import { upsert, useItem } from "@/lib/store";
 import { toast } from "../Toast";
 import { Button, inputCls } from "../ui";
 import { message, Row, Switch } from "./parts";
-import { tx } from "@/lib/i18n";
+import { lang, tx } from "@/lib/i18n";
 
 type Notify = NonNullable<Prefs["notify"]>;
 
@@ -137,7 +137,7 @@ function Push() {
 
   const test = () =>
     run(async () => {
-      await api("/api/push", { test: true });
+      await api("/api/push", { test: true, lang });
       toast(tx("Prueba enviada"));
     });
 
