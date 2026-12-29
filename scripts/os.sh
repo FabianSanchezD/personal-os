@@ -4,7 +4,7 @@
 #   scripts/os.sh put routine empuje '{"name":"Empuje","order":1,"exercises":[...]}'    creates or merges
 #   scripts/os.sh del routine empuje
 #   scripts/os.sh import data.json        creates or merges many at once: [{"k":"routine","i":"empuje","d":{...}}, ...]
-#   scripts/os.sh backup copia.db
+#   scripts/os.sh backup backup.db
 set -e
 base=${OS_URL:-$(defaults read local.fabian.os serverURL 2>/dev/null || true)}
 base=${base:-http://localhost:48620}
@@ -32,7 +32,7 @@ case $1 in
       const { OP, K, I, D } = process.env;
       console.log(JSON.stringify({ since: 0, ops: [OP === "del" ? { k: K, i: I, x: true } : { k: K, i: I, d: JSON.parse(D), n: true }] }));' |
       call -H 'Content-Type: application/json' --data-binary @- -o /dev/null "$base/api/os"
-    echo "listo"
+    echo "done"
     ;;
   import)
     node -e '
