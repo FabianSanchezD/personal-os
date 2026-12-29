@@ -3,7 +3,7 @@ import { Link, Page, Progress } from "@/components/kit";
 import { Button } from "@/components/ui";
 import { YearGrid, YearNav } from "@/components/YearGrid";
 import { addDays, shortDate, WEEKDAYS, WEEKDAYS_LONG, weekday } from "@/lib/dates";
-import { colorVar, type Item } from "@/lib/os";
+import { colorVar, habitColor, type Item } from "@/lib/os";
 import { MILESTONES, SAVE_WITHIN, streakOf, type Logs } from "@/lib/streak";
 import { useItems } from "@/lib/store";
 import { Mark, Stepper } from "./controls";
@@ -19,7 +19,7 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
   const savers = useItems("saver");
   const s = useMemo(() => streakOf(h, logs, savers, today), [h, logs, savers, today]);
   const first = useMemo(() => [...values.keys()].reduce((a, b) => (b < a ? b : a), h.created), [values, h.created]);
-  const color = colorVar(h.color);
+  const color = colorVar(habitColor(h.color));
   const target = goalOf(h);
 
   const level = useCallback(

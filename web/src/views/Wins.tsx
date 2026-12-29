@@ -7,7 +7,7 @@ import { Button, Field, inputCls, Modal } from "@/components/ui";
 import { day, MONTHS, shortDate } from "@/lib/dates";
 import { tx } from "@/lib/i18n";
 import { useToday } from "@/lib/now";
-import { colorVar, type Color, type Item } from "@/lib/os";
+import { colorVar, habitColor, type Color, type Item } from "@/lib/os";
 import { create, patch, remove, useItems } from "@/lib/store";
 import { MILESTONES, streakOf } from "@/lib/streak";
 
@@ -128,7 +128,7 @@ function useBadges() {
 
     for (const h of habits) {
       const s = streakOf(h, logs, savers, today);
-      for (const r of s.reached) earned.push({ key: `s${h.id}${r.days}`, type: "streak", title: tx("{0}: {1} días", h.name, r.days), date: r.date, color: colorVar(h.color) });
+      for (const r of s.reached) earned.push({ key: `s${h.id}${r.days}`, type: "streak", title: tx("{0}: {1} días", h.name, r.days), date: r.date, color: colorVar(habitColor(h.color)) });
       // Marks are earned once, so aim at the first one the best streak never got to.
       const next = MILESTONES.find((m) => m > s.best);
       if (next && s.count && !h.archived)

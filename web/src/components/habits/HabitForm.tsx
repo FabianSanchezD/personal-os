@@ -3,7 +3,7 @@ import { ColorPicker } from "@/components/kit";
 import { Button, Field, inputCls, Modal, Segmented } from "@/components/ui";
 import { toast } from "@/components/Toast";
 import { today, WEEKDAYS, WEEKDAYS_LONG } from "@/lib/dates";
-import type { Color, Item } from "@/lib/os";
+import { HABIT_COLORS, habitColor, type Color, type Item } from "@/lib/os";
 import { go } from "@/lib/route";
 import { create, getItems, nextOrder, patch } from "@/lib/store";
 import { deleteHabit } from "./data";
@@ -15,7 +15,7 @@ const WORK = [0, 1, 2, 3, 4];
 /** Create (habit null) or edit. Mount it only while open, so it starts from the habit's values. */
 export function HabitForm({ habit, onClose }: { habit: Item<"habit"> | null; onClose: () => void }) {
   const [name, setName] = useState(habit?.name ?? "");
-  const [color, setColor] = useState<Color>(habit?.color ?? "indigo");
+  const [color, setColor] = useState<Color>(habitColor(habit?.color));
   const [days, setDays] = useState(habit?.days ?? ALL);
   const [type, setType] = useState<"check" | "count">((habit?.target ?? 1) > 1 || habit?.unit ? "count" : "check");
   const [target, setTarget] = useState(String(habit && habit.target > 1 ? habit.target : 8));
@@ -55,7 +55,7 @@ export function HabitForm({ habit, onClose }: { habit: Item<"habit"> | null; onC
         <Field label={tx("Nombre")}>
           <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={tx("Leer")} autoFocus={!habit} />
         </Field>
-        <ColorPicker value={color} onChange={setColor} />
+        <ColorPicker value={color} onChange={setColor} colors={HABIT_COLORS} />
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
             <span className="text-muted">{tx("Días")}</span>

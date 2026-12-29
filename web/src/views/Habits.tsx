@@ -9,7 +9,7 @@ import { Empty, Link, Page } from "@/components/kit";
 import { Button } from "@/components/ui";
 import { tx } from "@/lib/i18n";
 import { useToday } from "@/lib/now";
-import { colorVar, type Item } from "@/lib/os";
+import { colorVar, habitColor, type Item } from "@/lib/os";
 import { useRoute } from "@/lib/route";
 import { patch, patchMany, useItems } from "@/lib/store";
 import { streakOf, type Logs, type Streak } from "@/lib/streak";
@@ -148,7 +148,7 @@ function Row({ today, sort, ...e }: Entry & { today: string; sort?: { up?: () =>
           <div className="col-span-2 col-start-2 row-start-2 md:col-span-1 md:col-start-3 md:row-start-1">
             <WeekDots h={h} values={values} today={today} />
           </div>
-          <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 md:col-start-4" style={{ color: s.count && (s.doneToday || !s.dueToday) ? colorVar(h.color) : "var(--faint)" }} title={tx("Racha de {0}", s.count)}>
+          <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 md:col-start-4" style={{ color: s.count && (s.doneToday || !s.dueToday) ? colorVar(habitColor(h.color)) : "var(--faint)" }} title={tx("Racha de {0}", s.count)}>
             <FlameIcon size={16} />
             <span className={`num text-sm ${s.count ? "text-fg" : ""}`}>{s.count}</span>
             <span className="sr-only">{tx("de racha")}</span>

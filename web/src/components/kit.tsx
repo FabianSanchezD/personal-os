@@ -93,10 +93,10 @@ export function Check({ on, color, label, size = 20, onClick }: { on: boolean; c
   );
 }
 
-export function ColorPicker({ value, onChange }: { value: Color; onChange: (c: Color) => void }) {
+export function ColorPicker({ value, onChange, colors = COLORS }: { value: Color; onChange: (c: Color) => void; colors?: readonly Color[] }) {
   return (
     <div className="flex gap-1" role="radiogroup" aria-label="Color">
-      {COLORS.map((c) => (
+      {colors.map((c) => (
         <button
           key={c}
           type="button"

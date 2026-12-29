@@ -5,7 +5,7 @@ import { YearGrid, YearNav } from "@/components/YearGrid";
 import { inline, MONTHS, weekday, ymd } from "@/lib/dates";
 import { tx } from "@/lib/i18n";
 import { useToday } from "@/lib/now";
-import { colorVar, type Item } from "@/lib/os";
+import { colorVar, habitColor, type Item } from "@/lib/os";
 import { upsert, useItems } from "@/lib/store";
 import { dayScore, type Logs } from "@/lib/streak";
 import { tasksDone } from "@/lib/tasks";
@@ -28,7 +28,7 @@ function habitSource(h: Item<"habit">, logs: Logs, today: string): Source {
   const target = goalOf(h);
   const first = [...values.keys()].reduce((a, b) => (b < a ? b : a), h.created);
   return {
-    color: colorVar(h.color),
+    color: colorVar(habitColor(h.color)),
     level: (d) => {
       const v = values.get(d) ?? 0;
       return v > 0 ? v / target : d < first || !h.days.includes(weekday(d)) ? null : 0;

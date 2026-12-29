@@ -1,7 +1,7 @@
 import { Check } from "@/components/kit";
 import { toast } from "@/components/Toast";
 import { addDays, WEEKDAYS, weekday } from "@/lib/dates";
-import { colorVar, type Item } from "@/lib/os";
+import { colorVar, habitColor, type Item } from "@/lib/os";
 import { useItems } from "@/lib/store";
 import { dayText, goalOf, logDay, longDate } from "./data";
 import { tx } from "@/lib/i18n";
@@ -20,7 +20,7 @@ export function Mark({ h, values, today, date = today }: Props & { date?: string
   if (target === 1 || done)
     return (
       <span className="flex h-11 w-11 shrink-0 items-center justify-center">
-        <Check on={done} color={colorVar(h.color)} size={28} label={`${h.name}, ${longDate(date)}`} onClick={toggle} />
+        <Check on={done} color={colorVar(habitColor(h.color))} size={28} label={`${h.name}, ${longDate(date)}`} onClick={toggle} />
       </span>
     );
   return (
@@ -33,8 +33,8 @@ export function Mark({ h, values, today, date = today }: Props & { date?: string
       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
     >
       <svg width="28" height="28" viewBox="0 0 28 28" fill="none" strokeWidth="3" aria-hidden>
-        <circle cx="14" cy="14" r="12" stroke={colorVar(h.color)} strokeOpacity="0.3" />
-        {value > 0 && <circle cx="14" cy="14" r="12" stroke={colorVar(h.color)} pathLength="100" strokeDasharray={`${(value / target) * 100} 100`} transform="rotate(-90 14 14)" />}
+        <circle cx="14" cy="14" r="12" stroke={colorVar(habitColor(h.color))} strokeOpacity="0.3" />
+        {value > 0 && <circle cx="14" cy="14" r="12" stroke={colorVar(habitColor(h.color))} pathLength="100" strokeDasharray={`${(value / target) * 100} 100`} transform="rotate(-90 14 14)" />}
       </svg>
     </button>
   );
@@ -78,7 +78,7 @@ export function Stepper({ h, values, today, date = today }: Props & { date?: str
 
 /** The last seven days; tap one to fix it. */
 export function WeekDots({ h, values, today }: Props) {
-  const color = colorVar(h.color);
+  const color = colorVar(habitColor(h.color));
   const savers = useItems("saver");
   return (
     <div className="flex" role="group" aria-label={tx("Últimos 7 días de {0}", h.name)}>

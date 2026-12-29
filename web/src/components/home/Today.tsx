@@ -6,7 +6,7 @@ import { Card, Link } from "@/components/kit";
 import { fmtSigned, fmtUsd, tone } from "@/components/ui";
 import { netWorth, usePortfolio } from "@/lib/portfolio";
 import { toggleMoney, useMoneyHidden } from "@/lib/privacy";
-import { colorVar } from "@/lib/os";
+import { colorVar, habitColor } from "@/lib/os";
 import { upsert, useItem, useItems } from "@/lib/store";
 import { pnlSummary } from "./data";
 import { Sparkline } from "./parts";
@@ -52,7 +52,7 @@ export function HabitsToday({ today }: { today: string }) {
                 )}
               </Link>
               {s.count > 0 && (
-                <span className={`num flex shrink-0 items-center gap-1 text-xs ${danger ? "text-down" : s.doneToday ? "" : "text-muted"}`} style={{ color: s.doneToday ? colorVar(h.color) : undefined }} aria-label={tx("Racha de {0} días", s.count)}>
+                <span className={`num flex shrink-0 items-center gap-1 text-xs ${danger ? "text-down" : s.doneToday ? "" : "text-muted"}`} style={{ color: s.doneToday ? colorVar(habitColor(h.color)) : undefined }} aria-label={tx("Racha de {0} días", s.count)}>
                   <FlameIcon size={14} />
                   {s.count}
                 </span>

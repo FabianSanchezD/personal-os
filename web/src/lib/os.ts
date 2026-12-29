@@ -4,6 +4,11 @@ export const COLORS = ["indigo", "blue", "teal", "green", "amber", "orange", "re
 export type Color = (typeof COLORS)[number];
 export const colorVar = (c: Color | undefined) => `var(--c-${c ?? "indigo"})`;
 
+/** Habits don't use the purplish colors. The ones saved with them are shown in another. */
+const HABIT_SWAPS: Partial<Record<Color, Color>> = { indigo: "blue", purple: "teal", pink: "orange" };
+export const HABIT_COLORS = COLORS.filter((c) => !HABIT_SWAPS[c]);
+export const habitColor = (c: Color = "indigo"): Color => HABIT_SWAPS[c] ?? c;
+
 export interface Project {
   name: string;
   color: Color;
