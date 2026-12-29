@@ -6,6 +6,7 @@ import { CloseIcon } from "./icons";
 import { LineChart } from "./LineChart";
 import { NewsRow } from "./News";
 import { Button, fmtNative, fmtPct, fmtPrice, fmtQty, fmtSigned, fmtUsd, RangeTabs, tone } from "./ui";
+import { locale, tr, tx } from "@/lib/i18n";
 
 const RANGES: ChartRange[] = ["1D", "1S", "1M", "3M", "1A"];
 
@@ -33,7 +34,7 @@ function PriceChart({ p }: { p: PositionView }) {
         <div>
           <div className="num text-2xl tracking-tight">${fmtPrice(p.price)}</div>
           <div className={`num text-xs ${change === null || loading ? "text-faint" : tone(change)}`}>
-            {change === null || loading ? "--" : `${fmtPct(change)} en ${range}`}
+            {change === null || loading ? "--" : tx("{0} en {1}", fmtPct(change), tr(range))}
           </div>
         </div>
         <div className="pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:min-w-11">
@@ -46,23 +47,23 @@ function PriceChart({ p }: { p: PositionView }) {
             points={points}
             height={240}
             baseline={p.entry}
-            baselineLabel={`Tu entrada ${fmtPrice(p.entry)}`}
-            label={`Precio de ${p.symbol} en ${range}`}
+            baselineLabel={tx("Tu entrada {0}", fmtPrice(p.entry))}
+            label={tx("Precio de {0} en {1}", p.symbol, tr(range))}
             formatAxis={(v) => (v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : fmtPrice(v))}
             formatTime={(t) =>
-              new Date(t).toLocaleString("es", data!.range === "1D" ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" })
+              new Date(t).toLocaleString(locale, data!.range === "1D" ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" })
             }
             tooltip={(i) => (
               <>
                 <div className="num text-fg">${fmtPrice(points[i].v)}</div>
-                <div className="text-faint">{new Date(points[i].t).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" })}</div>
+                <div className="text-faint">{new Date(points[i].t).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</div>
               </>
             )}
           />
         </div>
       ) : (
         <div className="flex h-[240px] items-center justify-center text-xs text-faint">
-          {loading ? "Cargando gráfico" : `No hay historial de precio para ${p.symbol}.`}
+          {loading ? tx("Cargando gráfico") : tx("No hay historial de precio para {0}.", p.symbol)}
         </div>
       )}
     </div>
@@ -95,12 +96,12 @@ export function AssetDrawer({
   }, [onDismiss]);
 
   const stats: [string, string, string?][] = [
-    ["Cantidad", `${fmtQty(p.qty)}${p.inverse ? " USD" : ""}`],
-    ["Entrada", `$${fmtPrice(p.entry)}`],
-    ["Valor", fmtUsd(p.value_usd)],
+    [tx("Cantidad"), `${fmtQty(p.qty)}${p.inverse ? " USD" : ""}`],
+    [tx("Entrada"), `$${fmtPrice(p.entry)}`],
+    [tx("Valor"), fmtUsd(p.value_usd)],
     ["PnL", `${p.inverse ? fmtNative(p.pnl_native, p.pnl_currency) : fmtSigned(p.pnl_usd)} (${fmtPct(p.roe)})`, tone(p.pnl_usd)],
-    ...(p.liq_price ? ([["Liquidación aprox.", `$${fmtPrice(p.liq_price)}`]] as [string, string][]) : []),
-    ["Abierta", new Date(p.opened_at).toLocaleDateString("es", { dateStyle: "medium" })],
+    ...(p.liq_price ? ([[tx("Liquidación aprox."), `$${fmtPrice(p.liq_price)}`]] as [string, string][]) : []),
+    [tx("Abierta"), new Date(p.opened_at).toLocaleDateString(locale, { dateStyle: "medium" })],
   ];
 
   return (
@@ -120,7 +121,7 @@ export function AssetDrawer({
             </h2>
             <div className="text-xs text-muted">{portfolioName}</div>
           </div>
-          <button onClick={onDismiss} autoFocus aria-label="Cerrar panel" className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg">
+          <button onClick={onDismiss} autoFocus aria-label={tx("Cerrar panel")} className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg">
             <CloseIcon />
           </button>
         </div>
@@ -140,25 +141,25 @@ export function AssetDrawer({
 
         <div className="flex gap-2 max-md:[&_button]:min-h-11">
           <Button className="flex-1" onClick={onIncrease}>
-            Añadir
+            {tx("Añadir")}
           </Button>
           <Button variant="ghost" className="flex-1" onClick={onClose}>
-            Cerrar posición
+            {tx("Cerrar posición")}
           </Button>
         </div>
 
         <button onClick={onDelete} className="!mt-2 min-h-11 text-xs text-muted hover:text-down">
-          Eliminar sin guardar PnL
+          {tx("Eliminar sin guardar PnL")}
         </button>
 
         <section>
-          <h3 className="mb-1.5 text-sm font-medium">News de {p.symbol}</h3>
+          <h3 className="mb-1.5 text-sm font-medium">{tx("News de")} {p.symbol}</h3>
           <div className="-mx-3">
             {news.slice(0, 8).map((n) => (
               <NewsRow key={n.id} item={n} onRead={onRead} />
             ))}
           </div>
-          {!news.length && <p className="text-xs text-faint">Nada relevante en los últimos días.</p>}
+          {!news.length && <p className="text-xs text-faint">{tx("Nada relevante en los últimos días.")}</p>}
         </section>
       </div>
     </div>

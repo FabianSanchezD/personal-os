@@ -11,6 +11,7 @@ import { AddPositionModal, ClosePositionModal, IncreasePositionModal, type NewPo
 import { toast } from "@/components/Toast";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
+import { locale, tx } from "@/lib/i18n";
 import { loadPortfolio, portfolioAction, usePortfolio } from "@/lib/portfolio";
 import { useMoneyHidden } from "@/lib/privacy";
 import { go } from "@/lib/route";
@@ -73,8 +74,8 @@ export function Finance() {
 
   if (!data) {
     return (
-      <Page title="Finanzas" wide>
-        <p className="text-sm text-faint">Cargando el portafolio</p>
+      <Page title={tx("Finanzas")} wide>
+        <p className="text-sm text-faint">{tx("Cargando el portafolio")}</p>
       </Page>
     );
   }
@@ -107,11 +108,11 @@ export function Finance() {
   async function deleteNamed() {
     if (!nameDialog || !data) return false;
     if (nameDialog.mode === "renameProfile") {
-      if (!confirm(`¿Eliminar el perfil "${nameDialog.name}" con todos sus subportafolios y PnL?`)) return false;
+      if (!confirm(tx("¿Eliminar el perfil \"{0}\" con todos sus subportafolios y PnL?", nameDialog.name))) return false;
       await action({ type: "deleteProfile", id: nameDialog.id });
       switchProfile(nameDialog.id === data.profileId ? null : data.profileId);
     } else if (nameDialog.mode === "renamePortfolio") {
-      if (!confirm(`¿Eliminar "${nameDialog.name}" con sus posiciones y PnL guardado?`)) return false;
+      if (!confirm(tx("¿Eliminar \"{0}\" con sus posiciones y PnL guardado?", nameDialog.name))) return false;
       await portfolioAction({ type: "deletePortfolio", id: nameDialog.id });
       setPicked("all");
     }
@@ -119,18 +120,18 @@ export function Finance() {
   }
 
   async function deletePosition(p: PositionView) {
-    if (!confirm(`¿Eliminar ${p.symbol} sin registrar PnL? Usa "Cerrar" para guardar el resultado.`)) return;
+    if (!confirm(tx("¿Eliminar {0} sin registrar PnL? Usa \"Cerrar\" para guardar el resultado.", p.symbol))) return;
     setDetailId(null);
     await portfolioAction({ type: "deletePosition", id: p.id }).catch(report);
   }
 
   const canDelete = nameDialog?.mode === "renamePortfolio" || (nameDialog?.mode === "renameProfile" && data.profiles.length > 1);
-  const time = new Date(data.pricesAt).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+  const time = new Date(data.pricesAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
     <Page
-      title="Finanzas"
-      sub={`Precios de las ${time}`}
+      title={tx("Finanzas")}
+      sub={tx("Precios de las {0}", time)}
       wide
       actions={
         <>
@@ -142,7 +143,7 @@ export function Finance() {
             onNew={() => setNameDialog({ mode: "newProfile" })}
           />
           <Button className="max-md:min-h-11" onClick={() => setAdding(true)}>
-            Nueva posición
+            {tx("Nueva posición")}
           </Button>
         </>
       }
@@ -150,7 +151,7 @@ export function Finance() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_22.5rem]">
         <div className="min-w-0 space-y-4">
           <Overview
-            title={selected === "all" ? "Todos los subportafolios" : pfName(selected)}
+            title={selected === "all" ? tx("Todos los subportafolios") : pfName(selected)}
             totals={totals}
             closes={events.length}
             onCash={() => setEditingCash(true)}
@@ -158,7 +159,7 @@ export function Finance() {
 
           {data.missingPrices.length > 0 && (
             <div className="rounded-lg border border-down/30 px-3 py-2 text-xs text-down">
-              Sin precio para {data.missingPrices.join(", ")}. Se usa el precio de entrada y no se guarda snapshot.
+              {tx("Sin precio para")} {data.missingPrices.join(", ")}{tx(". Se usa el precio de entrada y no se guarda snapshot.")}
             </div>
           )}
 
@@ -187,7 +188,7 @@ export function Finance() {
             onIncrease={setIncreasing}
             onDelete={deletePosition}
             onDeleteEvent={(id) => {
-              if (confirm("¿Eliminar este registro de PnL?")) portfolioAction({ type: "deleteEvent", id }).catch(report);
+              if (confirm(tx("¿Eliminar este registro de PnL?"))) portfolioAction({ type: "deleteEvent", id }).catch(report);
             }}
             onAdd={() => setAdding(true)}
           />

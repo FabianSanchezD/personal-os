@@ -9,6 +9,7 @@ import { toggleMoney, useMoneyHidden } from "@/lib/privacy";
 import { upsert, useItem, useItems } from "@/lib/store";
 import { pnlSummary } from "./data";
 import { Sparkline } from "./parts";
+import { tx } from "@/lib/i18n";
 
 export function HabitsToday({ today }: { today: string }) {
   const logs = useItems("hlog");
@@ -16,19 +17,19 @@ export function HabitsToday({ today }: { today: string }) {
   const done = list.filter((x) => x.streak.doneToday).length;
   return (
     <Card
-      title="Hábitos de hoy"
+      title={tx("Hábitos de hoy")}
       action={
         <Link to="/habitos" className="-m-2 rounded-md tabular-nums p-2 hover:text-fg pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
-          {done} de {list.length}
+          {done} {tx("de")} {list.length}
         </Link>
       }
     >
-      {!list.length && <p className="text-sm text-muted">Hoy no toca ningún hábito.</p>}
+      {!list.length && <p className="text-sm text-muted">{tx("Hoy no toca ningún hábito.")}</p>}
       <ul className="-my-1.5">
         {list.map(({ habit: h, streak: s }) => {
           const values = valuesOf(logs, h.id);
           const value = values.get(today) ?? 0;
-          const warn = s.atRisk ? `Hoy, o se pierden ${s.count} ${s.count === 1 ? "día" : "días"}` : s.misses === 1 && s.count > 0 && !s.doneToday ? "No falles dos veces" : "";
+          const warn = s.atRisk ? tx("Hoy, o se pierden {0} {1}", s.count, s.count === 1 ? tx("día") : tx("días")) : s.misses === 1 && s.count > 0 && !s.doneToday ? tx("No falles dos veces") : "";
           return (
             <li key={h.id} className="flex min-h-11 items-center gap-1.5">
               <span className="-ml-2">
@@ -42,13 +43,13 @@ export function HabitsToday({ today }: { today: string }) {
                   goalOf(h) > 1 &&
                   !s.doneToday && (
                     <span className="block text-xs text-muted">
-                      <span className="num">{value}</span> de <span className="num">{h.target}</span> {h.unit}
+                      <span className="num">{value}</span> {tx("de")} <span className="num">{h.target}</span> {h.unit}
                     </span>
                   )
                 )}
               </Link>
               {s.count > 0 && (
-                <span className={`num flex shrink-0 items-center gap-1 text-xs ${s.atRisk ? "text-down" : "text-muted"}`} aria-label={`Racha de ${s.count} días`}>
+                <span className={`num flex shrink-0 items-center gap-1 text-xs ${s.atRisk ? "text-down" : "text-muted"}`} aria-label={tx("Racha de {0} días", s.count)}>
                   <FlameIcon size={14} />
                   {s.count}
                 </span>
@@ -64,22 +65,22 @@ export function HabitsToday({ today }: { today: string }) {
 export function Money({ today }: { today: string }) {
   const data = usePortfolio();
   const hidden = useMoneyHidden();
-  const eye = hidden ? "Mostrar montos" : "Ocultar montos";
+  const eye = hidden ? tx("Mostrar montos") : tx("Ocultar montos");
   if (!data) return null;
   const worth = netWorth(data);
   const pnl = pnlSummary(data, today);
   const empty = !worth && !data.positions.length;
   return (
     <Card
-      title="Portafolio"
+      title={tx("Portafolio")}
       action={
         <Link to="/finanzas" className="-m-2 rounded-md p-2 hover:text-fg pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
-          {empty ? "Agregar posiciones" : "Finanzas"}
+          {empty ? tx("Agregar posiciones") : tx("Finanzas")}
         </Link>
       }
     >
       {empty ? (
-        <p className="text-sm text-muted">Tu patrimonio y tu PnL del día aparecen aquí cuando registres una posición o efectivo.</p>
+        <p className="text-sm text-muted">{tx("Tu patrimonio y tu PnL del día aparecen aquí cuando registres una posición o efectivo.")}</p>
       ) : (
         <>
           <div className="flex items-center gap-1">
@@ -91,19 +92,19 @@ export function Money({ today }: { today: string }) {
           <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             {pnl.today !== null && (
               <div className="flex gap-1.5">
-                <dt>Hoy</dt>
+                <dt>{tx("Hoy")}</dt>
                 <dd className={`num ${tone(pnl.today)}`}>{fmtSigned(pnl.today)}</dd>
               </div>
             )}
             <div className="flex gap-1.5">
-              <dt>PnL total</dt>
+              <dt>{tx("PnL total")}</dt>
               <dd className={`num ${tone(pnl.total)}`}>{fmtSigned(pnl.total)}</dd>
             </div>
           </dl>
           {pnl.points.length > 1 && (
             <div className="mt-3">
-              <Sparkline values={pnl.points} label="PnL de los últimos 30 días" />
-              <p className="mt-1 text-xs text-faint">PnL, últimos 30 días</p>
+              <Sparkline values={pnl.points} label={tx("PnL de los últimos 30 días")} />
+              <p className="mt-1 text-xs text-faint">{tx("PnL, últimos 30 días")}</p>
             </div>
           )}
         </>
@@ -112,14 +113,14 @@ export function Money({ today }: { today: string }) {
   );
 }
 
-const MOODS = ["Difícil", "Bajo", "Normal", "Bueno", "Excelente"];
+const MOODS = [tx("Difícil"), tx("Bajo"), "Normal", tx("Bueno"), tx("Excelente")];
 
 export function Mood({ today }: { today: string }) {
   const mood = useItem("day", today)?.mood;
   return (
-    <section aria-label="Ánimo" className="px-1">
-      <h2 className="mb-2 text-sm font-medium">¿Cómo va el día?</h2>
-      <div className="grid grid-cols-5 gap-1" role="group" aria-label="Ánimo de hoy">
+    <section aria-label={tx("Ánimo")} className="px-1">
+      <h2 className="mb-2 text-sm font-medium">{tx("¿Cómo va el día?")}</h2>
+      <div className="grid grid-cols-5 gap-1" role="group" aria-label={tx("Ánimo de hoy")}>
         {MOODS.map((label, i) => {
           const on = mood === i + 1;
           return (

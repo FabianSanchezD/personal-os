@@ -1,15 +1,16 @@
-import { relDate, today } from "@/lib/dates";
+import { inline, relDate, today } from "@/lib/dates";
 import type { Item, Project, Task } from "@/lib/os";
 import { getItems, newId, nextOrder, patch, patchMany, remove, upsert } from "@/lib/store";
 import { toggleTask } from "@/lib/tasks";
 import { toast } from "../Toast";
+import { tx } from "@/lib/i18n";
 
 type T = Item<"task">;
 type P = Item<"project">;
 
-export const REPEAT = { daily: "Cada día", weekdays: "Entre semana", weekly: "Cada semana", monthly: "Cada mes" } as const;
+export const REPEAT = { daily: tx("Cada día"), weekdays: tx("Entre semana"), weekly: tx("Cada semana"), monthly: tx("Cada mes") } as const;
 
-export const newColumns = (): Project["columns"] => ["Por hacer", "En curso", "Listo"].map((name) => ({ id: newId(), name }));
+export const newColumns = (): Project["columns"] => [tx("Por hacer"), tx("En curso"), tx("Listo")].map((name) => ({ id: newId(), name }));
 
 /** Column the task shows in; one that no longer exists falls back to the first. */
 export const columnOf = (t: Pick<Task, "column">, p: P) => p.columns.find((c) => c.id === t.column)?.id ?? p.columns[0]?.id;
@@ -20,14 +21,14 @@ export function complete(t: T) {
   if (t.done) return;
   const on = today();
   const due = t.repeat && getItems("task").find((x) => x.id === t.id)?.due;
-  const day = due && relDate(due).toLowerCase();
-  toast(day ? `Hecha. Vuelve ${day === "mañana" ? day : `el ${day}`}` : "Tarea completada", () => {
+  const day = due && inline(relDate(due));
+  toast(day ? day === tx("mañana") ? tx("Hecha. Vuelve {0}", day) : tx("Hecha. Vuelve el {0}", day) : tx("Tarea completada"), () => {
     patch("task", t.id, { done: null, due: t.due, steps: t.steps });
     upsert("day", on, { [`t:${t.id}` as const]: null });
   });
 }
 
-export const deleteTask = (id: string) => toast("Tarea borrada", remove("task", id));
+export const deleteTask = (id: string) => toast(tx("Tarea borrada"), remove("task", id));
 
 /** Puts a task in a column at `index` of `siblings`, the column's open tasks without it. */
 export function moveTask(id: string, project: string, column: string, siblings: T[], index: number) {
@@ -55,7 +56,7 @@ export function deleteProject(p: P, keepTasks: boolean) {
     restore = () => undos.forEach((f) => f());
   }
   const undo = remove("project", p.id);
-  toast("Proyecto borrado", () => {
+  toast(tx("Proyecto borrado"), () => {
     undo();
     restore();
   });
@@ -74,7 +75,7 @@ export function deleteColumn(p: P, column: string) {
   const start = nextOrder(all);
   patchMany("task", mine.map((t, n) => ({ id: t.id, d: { column: to.id, order: start + n } })));
   patch("project", p.id, { columns: p.columns.filter((c) => c.id !== column) });
-  toast("Columna borrada", () => {
+  toast(tx("Columna borrada"), () => {
     patch("project", p.id, { columns: p.columns });
     patchMany("task", mine.map((t) => ({ id: t.id, d: { column: t.column, order: t.order } })));
   });

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Exercise, Muscle } from "./os";
+import { lang, locale, tx } from "./i18n";
 import { useItems } from "./store";
 
 export interface Ex extends Exercise {
@@ -129,6 +130,11 @@ kettlebell-swing|Swing con kettlebell|w|kettlebell swing, kb swing, swing con pe
 paseo-granjero|Paseo del granjero|w|farmer walk, farmers carry, caminata del granjero`,
 };
 
+const ENGLISH: Record<string, string> = {
+  "rack-pull": "Rack pull", "face-pull": "Face pull", "dead-bug": "Dead bug", "hip-thrust": "Hip thrust",
+  "curl-barra-z": "EZ bar curl", "remo-t": "T-bar row", "peck-deck": "Pec deck", dominadas: "Pull-ups", flexiones: "Push-ups",
+}; // prettier-ignore
+
 const TYPES = { w: "weight", b: "body", t: "time" } as const;
 
 export const EXERCISES: Ex[] = Object.entries(CATALOG).flatMap(([muscle, rows]) =>
@@ -136,8 +142,12 @@ export const EXERCISES: Ex[] = Object.entries(CATALOG).flatMap(([muscle, rows]) 
     .trim()
     .split("\n")
     .map((row) => {
-      const [id, name, type, aliases] = row.split("|");
-      return { id, name, muscle: muscle as Muscle, type: TYPES[type as "w"], aliases: aliases.split(", ") };
+      const [id, es, type, rest] = row.split("|");
+      const aliases = rest.split(", ");
+      if (lang === "es") return { id, name: es, muscle: muscle as Muscle, type: TYPES[type as "w"], aliases };
+      // The first alias is the English name, except for the few already written in English.
+      const name = ENGLISH[id] ?? aliases[0][0].toUpperCase() + aliases[0].slice(1);
+      return { id, name, muscle: muscle as Muscle, type: TYPES[type as "w"], aliases: [es, ...aliases] };
     }),
 );
 
@@ -145,9 +155,9 @@ export const EXERCISES: Ex[] = Object.entries(CATALOG).flatMap(([muscle, rows]) 
 export function useExercises() {
   const custom = useItems("exercise");
   return useMemo(() => {
-    const list = [...EXERCISES, ...custom.map((c) => ({ ...c, aliases: [] }))].sort((a, b) => a.name.localeCompare(b.name, "es"));
+    const list = [...EXERCISES, ...custom.map((c) => ({ ...c, aliases: [] }))].sort((a, b) => a.name.localeCompare(b.name, locale));
     const byId = new Map(list.map((e) => [e.id, e]));
-    const find = (id: string): Ex => byId.get(id) ?? { id, name: "Ejercicio borrado", muscle: "otro", type: "weight", aliases: [] };
+    const find = (id: string): Ex => byId.get(id) ?? { id, name: tx("Ejercicio borrado"), muscle: "otro", type: "weight", aliases: [] };
     return { list, find };
   }, [custom]);
 }

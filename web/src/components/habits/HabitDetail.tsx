@@ -8,6 +8,7 @@ import { MILESTONES, MISSES_TO_BREAK, streakOf, type Logs } from "@/lib/streak";
 import { Mark, Stepper } from "./controls";
 import { dayText, goalOf, logDay, longDate, valuesOf } from "./data";
 import { HabitForm } from "./HabitForm";
+import { tx } from "@/lib/i18n";
 
 export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; today: string }) {
   const [editing, setEditing] = useState(false);
@@ -28,7 +29,7 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
   );
   const label = useCallback((date: string) => `${longDate(date)}: ${dayText(h, values.get(date) ?? 0, date, today)}`, [h, values, today]);
   const toggle = useCallback((date: string) => logDay(h, date, (values.get(date) ?? 0) >= target ? 0 : target, today), [h, values, target, today]);
-  const toggleLabel = useCallback((date: string) => ((values.get(date) ?? 0) >= target ? "Quitar" : "Marcar como hecho"), [values, target]);
+  const toggleLabel = useCallback((date: string) => ((values.get(date) ?? 0) >= target ? tx("Quitar") : tx("Marcar como hecho")), [values, target]);
 
   // Share done per weekday over the last year; only worth showing with a few weeks of history.
   const week = useMemo(() => {
@@ -46,9 +47,9 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
   }, [first, today, h.days, values, target]);
 
   const figures = [
-    ["Racha actual", `${s.count}`, s.count === 1 ? "día" : "días"],
-    ["Mejor racha", `${s.best}`, s.best === 1 ? "día" : "días"],
-    ["Últimos 30 días", `${Math.round(s.rate * 100)}%`, ""],
+    [tx("Racha actual"), `${s.count}`, s.count === 1 ? tx("día") : tx("días")],
+    [tx("Mejor racha"), `${s.best}`, s.best === 1 ? tx("día") : tx("días")],
+    [tx("Últimos 30 días"), `${Math.round(s.rate * 100)}%`, ""],
   ];
   const previous = [...MILESTONES].reverse().find((m) => m <= s.count) ?? 0;
   const past = picked <= today && picked.startsWith(`${year}-`);
@@ -56,21 +57,21 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
   return (
     <Page
       title={h.name}
-      sub={[h.cue, h.tiny && `Versión de 2 minutos: ${h.tiny}`].filter(Boolean).map((t) => <span key={String(t)} className="block">{t}</span>)}
+      sub={[h.cue, h.tiny && tx("Versión de 2 minutos: {0}", h.tiny)].filter(Boolean).map((t) => <span key={String(t)} className="block">{t}</span>)}
       actions={
         <>
           <Link to="/habitos" className="rounded-lg px-2 py-2 text-xs text-muted hover:text-fg pointer-coarse:py-3.5">
-            Todos los hábitos
+            {tx("Todos los hábitos")}
           </Link>
           <Button variant="ghost" className="pointer-coarse:h-11" onClick={() => setEditing(true)}>
-            Editar
+            {tx("Editar")}
           </Button>
         </>
       }
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-line py-2">
         <Mark h={h} values={values} today={today} />
-        <span className="text-sm">Hoy</span>
+        <span className="text-sm">{tx("Hoy")}</span>
         {target > 1 ? <Stepper h={h} values={values} today={today} /> : <span className="text-xs text-muted">{dayText(h, values.get(today) ?? 0, today, today)}</span>}
       </div>
 
@@ -85,11 +86,11 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
         ))}
         {s.next && (
           <div className="col-span-3 md:col-span-1">
-            <dt className="text-xs text-muted">Siguiente marca: {s.next} días</dt>
+            <dt className="text-xs text-muted">{tx("Siguiente marca:")} {s.next} {tx("días")}</dt>
             <dd className="mt-2.5 space-y-2">
               <Progress value={(s.count - previous) / (s.next - previous)} color={color} />
               <span className="block text-xs text-faint">
-                {s.next - s.count === 1 ? "Falta 1 día" : `Faltan ${s.next - s.count} días`}
+                {s.next - s.count === 1 ? tx("Falta 1 día") : tx("Faltan {0} días", s.next - s.count)}
               </span>
             </dd>
           </div>
@@ -98,7 +99,7 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
 
       <section>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-medium">Tu año</h2>
+          <h2 className="text-sm font-medium">{tx("Tu año")}</h2>
           <YearNav year={year} onChange={setYear} min={Number(first.slice(0, 4)) - 1} />
         </div>
         <YearGrid
@@ -120,10 +121,10 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
 
       {week && (
         <section className="max-w-md">
-          <h2 className="mb-3 text-sm font-medium">Por día de la semana</h2>
+          <h2 className="mb-3 text-sm font-medium">{tx("Por día de la semana")}</h2>
           <ul className="flex gap-2">
             {week.map((v, i) => (
-              <li key={i} className="flex flex-1 flex-col items-center gap-1.5" aria-label={`${WEEKDAYS_LONG[i]}: ${v === null ? "no toca" : `${Math.round(v * 100)}%`}`}>
+              <li key={i} className="flex flex-1 flex-col items-center gap-1.5" aria-label={`${WEEKDAYS_LONG[i]}: ${v === null ? tx("no toca") : `${Math.round(v * 100)}%`}`}>
                 <span className="flex h-16 w-full items-end">
                   {v !== null && <span className="w-full rounded-sm" style={{ height: `${Math.max(3, v * 100)}%`, background: color }} />}
                 </span>
@@ -136,10 +137,9 @@ export function HabitDetail({ h, logs, today }: { h: Item<"habit">; logs: Logs; 
       )}
 
       <details className="text-xs text-muted">
-        <summary className="cursor-pointer py-2 pointer-coarse:py-3.5">Cómo cuenta la racha</summary>
+        <summary className="cursor-pointer py-2 pointer-coarse:py-3.5">{tx("Cómo cuenta la racha")}</summary>
         <p className="max-w-prose leading-relaxed">
-          Suma los días cumplidos. Faltar una vez no la rompe, dos seguidas es un aviso y la falta número {MISSES_TO_BREAK} la termina. Solo se puede
-          faltar en los días que elegiste; hacerlo en otro día también suma.
+          {tx("Suma los días cumplidos. Faltar una vez no la rompe, dos seguidas es un aviso y la falta número")} {MISSES_TO_BREAK} {tx("la termina. Solo se puede faltar en los días que elegiste; hacerlo en otro día también suma.")}
         </p>
       </details>
 

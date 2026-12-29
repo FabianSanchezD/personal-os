@@ -33,6 +33,7 @@ import {
 import { NAV } from "./Shell";
 import { TaskEditor } from "./tasks/TaskEditor";
 import { timeAgo } from "./ui";
+import { tr, tx } from "@/lib/i18n";
 
 interface Entry {
   id: string;
@@ -97,7 +98,7 @@ export function Search({ onClose }: { onClose: () => void }) {
   }, [newsQuery]);
 
   const groups = useMemo(() => {
-    if (!q) return ["Acciones", "Secciones"].map((name) => ({ name, items: entries.filter((e) => e.group === name).map((e) => e.entry) }));
+    if (!q) return [tx("Acciones"), tx("Secciones")].map((name) => ({ name, items: entries.filter((e) => e.group === name).map((e) => e.entry) }));
     const words = q.split(" ");
     const found = new Map<string, { best: number; items: { e: Entry; s: number }[] }>();
     for (const { entry: e, group, title, rest } of entries) {
@@ -119,12 +120,12 @@ export function Search({ onClose }: { onClose: () => void }) {
     const project = projects.find((p) => p.id === parsed.project)?.name;
     const when = [parsed.due && relDate(parsed.due), parsed.time].filter(Boolean).join(" ");
     shown.push({
-      name: "Crear",
+      name: tx("Crear"),
       items: [
         {
           id: "new-task",
-          group: "Crear",
-          title: `Nueva tarea: ${parsed.title}`,
+          group: tx("Crear"),
+          title: tx("Nueva tarea: {0}", parsed.title),
           sub: [when, project].filter(Boolean).join(", ") || undefined,
           icon: PlusIcon,
           run: () => {
@@ -171,7 +172,7 @@ export function Search({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-modal
-        aria-label="Buscar"
+        aria-label={tx("Buscar")}
         className="pt-safe flex h-dvh w-full flex-col bg-surface md:h-auto md:max-h-[70vh] md:max-w-xl md:overflow-hidden md:rounded-2xl md:border md:border-line-strong md:shadow-2xl"
       >
         <div className="flex shrink-0 items-center gap-2.5 border-b border-line px-4 text-muted">
@@ -183,8 +184,8 @@ export function Search({ onClose }: { onClose: () => void }) {
             aria-controls="search-results"
             aria-autocomplete="list"
             aria-activedescendant={active && domId(active)}
-            aria-label="Buscar en todo"
-            placeholder="Buscar o crear una tarea"
+            aria-label={tx("Buscar en todo")}
+            placeholder={tx("Buscar o crear una tarea")}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -210,10 +211,10 @@ export function Search({ onClose }: { onClose: () => void }) {
             className="h-14 min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-faint md:h-12 md:text-sm"
           />
           <button onClick={onClose} className="-mr-2 h-11 px-2 text-sm hover:text-fg md:hidden">
-            Cancelar
+            {tx("Cancelar")}
           </button>
         </div>
-        <div ref={list} id="search-results" role="listbox" aria-label="Resultados" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div ref={list} id="search-results" role="listbox" aria-label={tx("Resultados")} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           {shown.map((g) =>
             g.items.length ? (
               <div key={g.name} role="group" aria-label={g.name} className="mb-1.5">
@@ -241,7 +242,7 @@ export function Search({ onClose }: { onClose: () => void }) {
               </div>
             ) : null,
           )}
-          {!flat.length && <p className="px-3 py-8 text-center text-sm text-muted">Sin resultados</p>}
+          {!flat.length && <p className="px-3 py-8 text-center text-sm text-muted">{tx("Sin resultados")}</p>}
         </div>
       </div>
     </div>
@@ -281,35 +282,35 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
     const add = (group: string, icon: Entry["icon"], id: string, title: string, run: () => void, x: Pick<Entry, "sub" | "also" | "old"> = {}) =>
       out.push({ group, icon, id, title, run, ...x });
 
-    add("Acciones", FitnessIcon, "a:workout", training ? "Continuar entreno" : "Empezar entreno", to(training ? "/fitness/entreno" : "/fitness"), { also: "iniciar entrenar workout gym" });
-    add("Acciones", dark ? SunIcon : MoonIcon, "a:theme", dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro", theming(dark ? "light" : "dark"), { also: "tema apariencia oscuro claro" });
-    if (theme !== "system") add("Acciones", SettingsIcon, "a:system", "Usar el tema del sistema", theming("system"), { also: "automatico apariencia" });
+    add(tx("Acciones rápidas"), FitnessIcon, "a:workout", training ? tx("Continuar entreno") : tx("Empezar entreno"), to(training ? "/fitness/entreno" : "/fitness"), { also: "iniciar entrenar workout gym" });
+    add(tx("Acciones rápidas"), dark ? SunIcon : MoonIcon, "a:theme", dark ? tx("Cambiar a modo claro") : tx("Cambiar a modo oscuro"), theming(dark ? "light" : "dark"), { also: "tema apariencia oscuro claro" });
+    if (theme !== "system") add(tx("Acciones rápidas"), SettingsIcon, "a:system", tx("Usar el tema del sistema"), theming("system"), { also: "automatico apariencia" });
 
-    for (const s of NAV.flatMap((g) => g.items)) add("Secciones", s.icon, `s:${s.path}`, s.label, to(`/${s.path}`));
-    add("Secciones", SettingsIcon, "s:ajustes", "Ajustes", to("/ajustes"), { also: "configuracion notificaciones calendario contrasena respaldo" });
+    for (const s of NAV.flatMap((g) => g.items)) add(tx("Secciones"), s.icon, `s:${s.path}`, s.label, to(`/${s.path}`));
+    add(tx("Secciones"), SettingsIcon, "s:ajustes", tx("Ajustes"), to("/ajustes"), { also: "configuracion notificaciones calendario contrasena respaldo" });
 
     const project = new Map(projects.map((p) => [p.id, p.name]));
     for (const t of tasks) {
       const place = t.project && project.get(t.project);
-      add("Tareas", TasksIcon, t.id, t.title, () => openTask(t), { sub: t.done ? "Hecha" : t.due ? relDate(t.due) : place, also: `${place ?? ""} ${t.notes ?? ""}`, old: !!t.done });
+      add(tx("Tareas"), TasksIcon, t.id, t.title, () => openTask(t), { sub: t.done ? tx("Hecha") : t.due ? relDate(t.due) : place, also: `${place ?? ""} ${t.notes ?? ""}`, old: !!t.done });
     }
-    for (const p of projects) add("Proyectos", TasksIcon, `p:${p.id}`, p.name, to(`/tareas/${p.id}`), { sub: p.archived ? "Archivado" : undefined, old: p.archived });
-    for (const h of habits) add("Hábitos", HabitsIcon, h.id, h.name, to(`/habitos/${h.id}`), { sub: h.archived ? "Archivado" : undefined, old: h.archived });
-    for (const g of goals) add("Metas", GoalsIcon, g.id, g.name, to(`/metas/${g.id}`), { sub: g.done ? "Lograda" : g.due && shortDate(g.due), also: g.why, old: !!g.done });
-    for (const l of learning) add("Aprendizaje", LearnIcon, l.id, l.title, to("/aprendizaje"), { sub: l.type[0].toUpperCase() + l.type.slice(1), also: `${l.type} ${l.notes ?? ""}`, old: l.status === "done" });
-    for (const e of events) add("Calendario", PlannerIcon, `e:${e.id}:${+e.start}`, e.title, to("/planner"), { sub: `${relDate(ymd(e.start))}${e.allDay ? "" : ` ${hhmm(e.start)}`}`, also: e.location ?? "" });
+    for (const p of projects) add(tx("Proyectos"), TasksIcon, `p:${p.id}`, p.name, to(`/tareas/${p.id}`), { sub: p.archived ? tx("Archivado") : undefined, old: p.archived });
+    for (const h of habits) add(tx("Hábitos"), HabitsIcon, h.id, h.name, to(`/habitos/${h.id}`), { sub: h.archived ? tx("Archivado") : undefined, old: h.archived });
+    for (const g of goals) add(tx("Metas"), GoalsIcon, g.id, g.name, to(`/metas/${g.id}`), { sub: g.done ? tx("Lograda") : g.due && shortDate(g.due), also: g.why, old: !!g.done });
+    for (const l of learning) add(tx("Aprendizaje"), LearnIcon, l.id, l.title, to("/aprendizaje"), { sub: tr(l.type)[0].toUpperCase() + tr(l.type).slice(1), also: `${l.type} ${tr(l.type)} ${l.notes ?? ""}`, old: l.status === "done" });
+    for (const e of events) add(tx("Calendario"), PlannerIcon, `e:${e.id}:${+e.start}`, e.title, to("/planner"), { sub: `${relDate(ymd(e.start))}${e.allDay ? "" : ` ${hhmm(e.start)}`}`, also: e.location ?? "" });
     for (const p of portfolio?.positions ?? []) {
-      const kind = { crypto: "Crypto", stock: "Acción", perp: "Perpetuo" }[p.kind];
-      add("Portafolio", FinanceIcon, `f:${p.id}`, p.symbol, to("/finanzas"), { sub: p.status === "open" ? kind : "Cerrada", also: kind, old: p.status !== "open" });
+      const kind = { crypto: "Crypto", stock: tx("Acción"), perp: tx("Perpetuo") }[p.kind];
+      add(tx("Portafolio"), FinanceIcon, `f:${p.id}`, p.symbol, to("/finanzas"), { sub: p.status === "open" ? kind : tx("Cerrada"), also: kind, old: p.status !== "open" });
     }
-    for (const r of routines) add("Rutinas", FitnessIcon, r.id, r.name, to(`/fitness/rutina/${r.id}`), { also: "rutina" });
-    for (const w of workouts.toSorted((a, b) => b.day.localeCompare(a.day))) add("Entrenos", FitnessIcon, w.id, w.name, to(`/fitness/historial/${w.id}`), { sub: shortDate(w.day), also: w.note });
-    for (const e of exercises) add("Ejercicios", FitnessIcon, `x:${e.id}`, e.name, to(`/fitness/ejercicio/${e.id}`), { sub: e.muscle[0].toUpperCase() + e.muscle.slice(1), also: `${e.muscle} ${e.aliases.join(" ")}` });
+    for (const r of routines) add(tx("Rutinas"), FitnessIcon, r.id, r.name, to(`/fitness/rutina/${r.id}`), { also: tx("rutina") });
+    for (const w of workouts.toSorted((a, b) => b.day.localeCompare(a.day))) add(tx("Entrenos"), FitnessIcon, w.id, w.name, to(`/fitness/historial/${w.id}`), { sub: shortDate(w.day), also: w.note });
+    for (const e of exercises) add(tx("Ejercicios"), FitnessIcon, `x:${e.id}`, e.name, to(`/fitness/ejercicio/${e.id}`), { sub: tr(e.muscle)[0].toUpperCase() + tr(e.muscle).slice(1), also: `${e.muscle} ${tr(e.muscle)} ${e.aliases.join(" ")}` });
     for (const c of countdowns) {
       const next = nextOf(c, today);
-      add("Cuentas regresivas", CountdownIcon, c.id, c.title, to("/cuentas"), { sub: next ? inDays(daysBetween(today, next)) : "Ya pasó", old: !next });
+      add(tx("Cuentas regresivas"), CountdownIcon, c.id, c.title, to("/cuentas"), { sub: next ? inDays(daysBetween(today, next)) : tx("Ya pasó"), old: !next });
     }
-    for (const w of wins) add("Logros", WinsIcon, w.id, w.title, to("/logros"), { sub: shortDate(w.date), also: w.note });
+    for (const w of wins) add(tx("Logros"), WinsIcon, w.id, w.title, to("/logros"), { sub: shortDate(w.date), also: w.note });
 
     return out.map((entry) => ({ entry, group: entry.group, title: plain(entry.title), rest: plain(entry.also ?? "") }));
   }, [today, dark, theme, training, tasks, projects, habits, goals, learning, wins, countdowns, routines, workouts, exercises, portfolio, events, onClose, openTask]);

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { Snapshot } from "@/lib/types";
 import { LineChart } from "./LineChart";
 import { fmtSigned, fmtUsd, fmtUsdCompact, RangeTabs, tone } from "./ui";
+import { locale, tr, tx } from "@/lib/i18n";
 
 type Range = "24H" | "7D" | "30D" | "90D" | "1A";
 const RANGE_HOURS: Record<Range, number> = { "24H": 24, "7D": 168, "30D": 720, "90D": 2160, "1A": 8760 };
@@ -44,36 +45,36 @@ export function PnlChart({ snapshots }: { snapshots: Snapshot[] }) {
   const last = points.at(-1);
   const delta = points.length > 1 ? last!.v - points[0].v : 0;
   const time = (t: number) =>
-    new Date(t).toLocaleString("es", range === "24H" ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" });
+    new Date(t).toLocaleString(locale, range === "24H" ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" });
 
   return (
     <section className="rounded-2xl border border-line bg-surface p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xs text-muted">Historial de PnL</h2>
+          <h2 className="text-xs text-muted">{tx("Historial de PnL")}</h2>
           <div className={`num mt-1 text-lg ${tone(last?.v ?? 0)}`}>{fmtSigned(last?.v ?? 0)}</div>
-          <div className="num text-xs text-faint">{last ? `${fmtSigned(delta)} en ${range}` : "Sin datos aún"}</div>
+          <div className="num text-xs text-faint">{last ? tx("{0} en {1}", fmtSigned(delta), tr(range)) : tx("Sin datos aún")}</div>
         </div>
         <RangeTabs value={range} options={RANGES} onChange={setRange} />
       </div>
       {points.length === 0 ? (
         <div className="flex h-[200px] items-center justify-center text-xs text-faint">
-          Se guarda un punto cada hora mientras la app está corriendo.
+          {tx("Se guarda un punto cada hora mientras la app está corriendo.")}
         </div>
       ) : (
         <LineChart
           points={points}
           baseline={0}
           fromBaseline
-          label={`Historial de PnL en ${range}, último valor ${fmtSigned(last!.v)}`}
+          label={tx("Historial de PnL en {0}, último valor {1}", tr(range), fmtSigned(last!.v))}
           formatAxis={fmtUsdCompact}
           formatTime={time}
           tooltip={(i) => (
             <>
               <div className="num text-fg">{fmtSigned(points[i].v)}</div>
-              <div className="num text-muted">Valor {fmtUsd(points[i].value)}</div>
+              <div className="num text-muted">{tx("Valor")} {fmtUsd(points[i].value)}</div>
               <div className="text-faint">
-                {new Date(points[i].t).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" })}
+                {new Date(points[i].t).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}
               </div>
             </>
           )}

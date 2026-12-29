@@ -3,6 +3,7 @@ import { api } from "@/lib/api";
 import { averageEntry, liquidationPrice, marginNative, pnlNative, settlementCurrency, toUsd } from "@/lib/pnl";
 import type { Kind, Portfolio, Position, PositionView, Side } from "@/lib/types";
 import { Button, Field, fmtPrice, inputCls, Modal, plainNative, plainQty, plainSigned, Segmented, tone } from "./ui";
+import { tx } from "@/lib/i18n";
 
 async function fetchPrice(kind: string, symbol: string): Promise<number | null> {
   if (!symbol.trim()) return null;
@@ -37,7 +38,7 @@ interface AddProps {
 
 export function AddPositionModal({ open, ...props }: AddProps & { open: boolean }) {
   return (
-    <Modal open={open} onClose={props.onClose} title="Nueva posición">
+    <Modal open={open} onClose={props.onClose} title={tx("Nueva posición")}>
       <AddPositionForm {...props} />
     </Modal>
   );
@@ -80,12 +81,12 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
 
   const qtyLabel =
     kind === "stock"
-      ? "Acciones"
+      ? tx("Acciones")
       : kind === "crypto"
-        ? `Cantidad${sym ? ` (${sym})` : ""}`
+        ? tx("Cantidad{0}", sym ? ` (${sym})` : "")
         : inverse
-          ? "Tamaño (contratos en USD)"
-          : `Tamaño${sym ? ` (${sym})` : ""}`;
+          ? tx("Tamaño (contratos en USD)")
+          : tx("Tamaño{0}", sym ? ` (${sym})` : "");
 
   async function useCurrent() {
     setLoadingPrice(true);
@@ -98,7 +99,7 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
         if (p) setKind("stock");
       }
       if (p) setEntry(String(p));
-      else setError(`No se encontró precio para ${sym}`);
+      else setError(tx("No se encontró precio para {0}", sym));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -114,7 +115,7 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
     try {
       if (kind === "crypto" && !(await fetchPrice("crypto", sym)) && (await fetchPrice("stock", sym))) {
         setKind("stock");
-        throw new Error(`${sym} es una acción: se cambió el tipo a "Acción". Revisa y vuelve a agregar.`);
+        throw new Error(tx("{0} es una acción: se cambió el tipo a \"Acción\". Revisa y vuelve a agregar.", sym));
       }
       await onSubmit({
         portfolioId,
@@ -148,13 +149,13 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
           onChange={setKind}
           options={[
             { value: "crypto", label: "Crypto" },
-            { value: "stock", label: "Acción" },
-            { value: "perp", label: "Perpetuo" },
+            { value: "stock", label: tx("Acción") },
+            { value: "perp", label: tx("Perpetuo") },
           ]}
         />
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Subportafolio">
+          <Field label={tx("Subportafolio")}>
             <select className={inputCls} value={portfolioId} onChange={(e) => setPortfolioId(e.target.value)}>
               {portfolios.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -163,7 +164,7 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
               ))}
             </select>
           </Field>
-          <Field label={kind === "stock" ? "Ticker" : "Activo"}>
+          <Field label={kind === "stock" ? "Ticker" : tx("Activo")}>
             <input
               className={`${inputCls} uppercase`}
               placeholder={kind === "stock" ? "AAPL" : "BTC"}
@@ -177,7 +178,7 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
         {kind === "perp" && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Par / margen">
+              <Field label={tx("Par / margen")}>
                 <Segmented
                   value={margin}
                   onChange={setMargin}
@@ -188,7 +189,7 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
                   ]}
                 />
               </Field>
-              <Field label="Dirección">
+              <Field label={tx("Dirección")}>
                 <Segmented
                   value={side}
                   onChange={setSide}
@@ -236,10 +237,10 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
             />
           </Field>
           <Field
-            label="Precio de entrada"
+            label={tx("Precio de entrada")}
             hint={
               <button type="button" onClick={useCurrent} className="hover:text-fg" disabled={!sym || loadingPrice}>
-                {loadingPrice ? "buscando" : "usar actual"}
+                {loadingPrice ? tx("buscando") : tx("usar actual")}
               </button>
             }
           >
@@ -256,7 +257,7 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Fecha">
+          <Field label={tx("Fecha")}>
             <input
               type="datetime-local"
               className={`${inputCls} num`}
@@ -264,8 +265,8 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
               onChange={(e) => setOpenedAt(e.target.value)}
             />
           </Field>
-          <Field label="Nota">
-            <input className={inputCls} placeholder="Opcional" value={note} onChange={(e) => setNote(e.target.value)} />
+          <Field label={tx("Nota")}>
+            <input className={inputCls} placeholder={tx("Opcional")} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
         </div>
 
@@ -273,20 +274,20 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
           <div className="num grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-xs">
             {kind === "perp" ? (
               <>
-                <span className="text-muted">Nocional</span>
+                <span className="text-muted">{tx("Nocional")}</span>
                 <span className="text-right">
                   {inverse ? `${fmtPrice(draft.qty)} USD` : `${fmtPrice(draft.qty * draft.entry)} ${quote}`}
                 </span>
-                <span className="text-muted">Margen</span>
+                <span className="text-muted">{tx("Margen")}</span>
                 <span className="text-right">
                   {fmtPrice(marginNative(draft))} {settlementCurrency(draft)}
                 </span>
-                <span className="text-muted">Liquidación aprox.</span>
+                <span className="text-muted">{tx("Liquidación aprox.")}</span>
                 <span className="text-right text-down">{fmtPrice(liquidationPrice(draft))}</span>
               </>
             ) : (
               <>
-                <span className="text-muted">Costo</span>
+                <span className="text-muted">{tx("Costo")}</span>
                 <span className="text-right">${fmtPrice(draft.qty * draft.entry)}</span>
               </>
             )}
@@ -297,10 +298,10 @@ function AddPositionForm({ onClose, portfolios, defaultPortfolioId, onSubmit }: 
 
         <div className="flex justify-end gap-2 pt-1 max-md:[&_button]:min-h-11">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button type="submit" disabled={!valid || busy}>
-            {busy ? "Guardando" : "Agregar"}
+            {busy ? tx("Guardando") : tx("Agregar")}
           </Button>
         </div>
       </form>
@@ -367,9 +368,9 @@ function ClosePositionForm({ position, onClose, onSubmit }: CloseProps & { posit
   }
 
   return (
-    <Modal open onClose={onClose} title={`Cerrar ${position.symbol}${position.kind === "perp" ? `/${position.quote}` : ""}`}>
+    <Modal open onClose={onClose} title={tx("Cerrar {0}{1}", position.symbol, position.kind === "perp" ? `/${position.quote}` : "")}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label={`Cantidad a cerrar (${unit})`} hint={`de ${plainQty(position.qty)}`}>
+        <Field label={tx("Cantidad a cerrar ({0})", unit)} hint={tx("de {0}", plainQty(position.qty))}>
           <input
             type="number"
             step="any"
@@ -398,17 +399,17 @@ function ClosePositionForm({ position, onClose, onSubmit }: CloseProps & { posit
         {preview && (
           <p className={`text-xs ${tooMuch ? "text-down" : "text-muted"}`}>
             {tooMuch
-              ? `Solo tienes ${plainQty(position.qty)} ${unit}.`
+              ? tx("Solo tienes {0} {1}.", plainQty(position.qty), unit)
               : partial
-                ? `Quedan abiertos ${plainQty(left)} ${unit} (${+((left / position.qty) * 100).toFixed(2)}%).`
-                : "Se cierra la posición completa."}
+                ? tx("Quedan abiertos {0} {1} ({2}%).", plainQty(left), unit, +((left / position.qty) * 100).toFixed(2))
+                : tx("Se cierra la posición completa.")}
           </p>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Precio de salida">
+          <Field label={tx("Precio de salida")}>
             <input type="number" step="any" className={`${inputCls} num`} value={price} onChange={(e) => setPrice(e.target.value)} />
           </Field>
-          <Field label="Comisiones (USD)">
+          <Field label={tx("Comisiones (USD)")}>
             <input
               type="number"
               step="any"
@@ -420,13 +421,13 @@ function ClosePositionForm({ position, onClose, onSubmit }: CloseProps & { posit
             />
           </Field>
         </div>
-        <Field label="Fecha">
+        <Field label={tx("Fecha")}>
           <input type="datetime-local" className={`${inputCls} num`} value={closedAt} onChange={(e) => setClosedAt(e.target.value)} />
         </Field>
 
         {preview && (
           <div className="num flex items-center justify-between rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-xs">
-            <span className="text-muted">PnL realizado</span>
+            <span className="text-muted">{tx("PnL realizado")}</span>
             <span className={tone(preview.usd)}>
               {position.inverse ? `${plainNative(preview.native, position.pnl_currency)} · ` : ""}
               {plainSigned(preview.usd)}
@@ -436,10 +437,10 @@ function ClosePositionForm({ position, onClose, onSubmit }: CloseProps & { posit
         {error && <p className="text-xs text-down">{error}</p>}
         <div className="flex justify-end gap-2 pt-1 max-md:[&_button]:min-h-11">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button type="submit" disabled={!preview || tooMuch || busy}>
-            {busy ? "Guardando" : partial ? "Cerrar parte y guardar PnL" : "Cerrar y guardar PnL"}
+            {busy ? tx("Guardando") : partial ? tx("Cerrar parte y guardar PnL") : tx("Cerrar y guardar PnL")}
           </Button>
         </div>
       </form>
@@ -486,10 +487,10 @@ function IncreasePositionForm({ position, onClose, onSubmit }: IncreaseProps & {
   }
 
   return (
-    <Modal open onClose={onClose} title={`Añadir a ${position.symbol}${position.kind === "perp" ? `/${position.quote}` : ""}`}>
+    <Modal open onClose={onClose} title={tx("Añadir a {0}{1}", position.symbol, position.kind === "perp" ? `/${position.quote}` : "")}>
       <form onSubmit={submit} className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
-          <Field label={`Cantidad a añadir (${unit})`} hint={`tienes ${plainQty(position.qty)}`}>
+          <Field label={tx("Cantidad a añadir ({0})", unit)} hint={tx("tienes {0}", plainQty(position.qty))}>
             <input
               type="number"
               step="any"
@@ -501,27 +502,27 @@ function IncreasePositionForm({ position, onClose, onSubmit }: IncreaseProps & {
               onChange={(e) => setQty(e.target.value)}
             />
           </Field>
-          <Field label="Precio de compra">
+          <Field label={tx("Precio de compra")}>
             <input type="number" step="any" min="0" className={`${inputCls} num`} value={price} onChange={(e) => setPrice(e.target.value)} />
           </Field>
         </div>
         {preview && (
           <div className="num grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-xs">
-            <span className="text-muted">Entrada actual</span>
+            <span className="text-muted">{tx("Entrada actual")}</span>
             <span className="text-right">{fmtPrice(position.entry)}</span>
-            <span className="text-muted">Nueva entrada promedio</span>
+            <span className="text-muted">{tx("Nueva entrada promedio")}</span>
             <span className="text-right">{fmtPrice(preview.entry)}</span>
-            <span className="text-muted">Nueva cantidad</span>
+            <span className="text-muted">{tx("Nueva cantidad")}</span>
             <span className="text-right">{plainQty(preview.qty)}</span>
           </div>
         )}
         {error && <p className="text-xs text-down">{error}</p>}
         <div className="flex justify-end gap-2 pt-1 max-md:[&_button]:min-h-11">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button type="submit" disabled={!preview || busy}>
-            {busy ? "Guardando" : "Añadir a la posición"}
+            {busy ? tx("Guardando") : tx("Añadir a la posición")}
           </Button>
         </div>
       </form>

@@ -7,6 +7,7 @@ import type { Color, Item } from "@/lib/os";
 import { go } from "@/lib/route";
 import { create, getItems, nextOrder, patch } from "@/lib/store";
 import { deleteHabit } from "./data";
+import { tx } from "@/lib/i18n";
 
 const ALL = [0, 1, 2, 3, 4, 5, 6];
 const WORK = [0, 1, 2, 3, 4];
@@ -49,18 +50,18 @@ export function HabitForm({ habit, onClose }: { habit: Item<"habit"> | null; onC
   );
 
   return (
-    <Modal open onClose={onClose} title={habit ? "Editar hábito" : "Nuevo hábito"}>
+    <Modal open onClose={onClose} title={habit ? tx("Editar hábito") : tx("Nuevo hábito")}>
       <form onSubmit={save} className="space-y-4">
-        <Field label="Nombre">
-          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Leer" autoFocus={!habit} />
+        <Field label={tx("Nombre")}>
+          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={tx("Leer")} autoFocus={!habit} />
         </Field>
         <ColorPicker value={color} onChange={setColor} />
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-            <span className="text-muted">Días</span>
+            <span className="text-muted">{tx("Días")}</span>
             <span className="flex gap-3">
-              {preset("Todos", ALL)}
-              {preset("Entre semana", WORK)}
+              {preset(tx("Todos"), ALL)}
+              {preset(tx("Entre semana"), WORK)}
             </span>
           </div>
           <div className="flex gap-1">
@@ -82,27 +83,27 @@ export function HabitForm({ habit, onClose }: { habit: Item<"habit"> | null; onC
           value={type}
           onChange={setType}
           options={[
-            { value: "check", label: "Sí o no" },
-            { value: "count", label: "Cantidad" },
+            { value: "check", label: tx("Sí o no") },
+            { value: "count", label: tx("Cantidad") },
           ]}
         />
         {type === "count" && (
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Meta por día">
+            <Field label={tx("Meta por día")}>
               <input className={`${inputCls} num`} type="number" inputMode="decimal" min="0" step="any" value={target} onChange={(e) => setTarget(e.target.value)} />
             </Field>
-            <Field label="Unidad">
-              <input className={inputCls} value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="páginas" />
+            <Field label={tx("Unidad")}>
+              <input className={inputCls} value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={tx("páginas")} />
             </Field>
           </div>
         )}
-        <Field label="Después de..." hint="Únelo a algo que ya haces">
-          <input className={inputCls} value={cue} onChange={(e) => setCue(e.target.value)} placeholder="Después de cenar" />
+        <Field label={tx("Después de...")} hint={tx("Únelo a algo que ya haces")}>
+          <input className={inputCls} value={cue} onChange={(e) => setCue(e.target.value)} placeholder={tx("Después de cenar")} />
         </Field>
-        <Field label="Versión de 2 minutos" hint="Para los días difíciles">
-          <input className={inputCls} value={tiny} onChange={(e) => setTiny(e.target.value)} placeholder="Leer una página" />
+        <Field label={tx("Versión de 2 minutos")} hint={tx("Para los días difíciles")}>
+          <input className={inputCls} value={tiny} onChange={(e) => setTiny(e.target.value)} placeholder={tx("Leer una página")} />
         </Field>
-        <Field label="Recordatorio" hint="Opcional">
+        <Field label={tx("Recordatorio")} hint={tx("Opcional")}>
           <input className={`${inputCls} num`} type="time" value={remind} onChange={(e) => setRemind(e.target.value)} />
         </Field>
         <div className="flex gap-2 pt-1">
@@ -118,7 +119,7 @@ export function HabitForm({ habit, onClose }: { habit: Item<"habit"> | null; onC
                   deleteHabit(habit.id);
                 }}
               >
-                Borrar
+                {tx("Borrar")}
               </Button>
               <Button
                 type="button"
@@ -127,16 +128,16 @@ export function HabitForm({ habit, onClose }: { habit: Item<"habit"> | null; onC
                 onClick={() => {
                   const archived = !habit.archived;
                   patch("habit", habit.id, { archived: archived || null });
-                  toast(archived ? "Hábito archivado" : "Hábito restaurado", () => patch("habit", habit.id, { archived: !archived || null }));
+                  toast(archived ? tx("Hábito archivado") : tx("Hábito restaurado"), () => patch("habit", habit.id, { archived: !archived || null }));
                   onClose();
                 }}
               >
-                {habit.archived ? "Restaurar" : "Archivar"}
+                {habit.archived ? tx("Restaurar") : tx("Archivar")}
               </Button>
             </>
           )}
           <Button type="submit" className="ml-auto pointer-coarse:h-11" disabled={!valid}>
-            Guardar
+            {tx("Guardar")}
           </Button>
         </div>
       </form>

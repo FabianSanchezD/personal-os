@@ -8,6 +8,7 @@ import { DAY_MIN, lanes, toMin, toTime, type Entry } from "./agenda";
 import { startDrag, useDragging } from "./drag";
 import { TaskCheck } from "./parts";
 import type { Editing } from "./TaskEditor";
+import { tx } from "@/lib/i18n";
 
 const HOUR = 48;
 const px = (min: number) => (min / 60) * HOUR;
@@ -117,7 +118,7 @@ export function WeekGrid({ days, today, colorOf, onEvent, onTask }: Props) {
                 {Number(date.slice(8))}
               </span>
               {habits && (
-                <span className="num ml-auto text-[11px] text-faint" title={`${habits.done} de ${habits.total} hábitos`} aria-label={`${habits.done} de ${habits.total} hábitos`}>
+                <span className="num ml-auto text-[11px] text-faint" title={tx("{0} de {1} hábitos", habits.done, habits.total)} aria-label={tx("{0} de {1} hábitos", habits.done, habits.total)}>
                   {habits.done}/{habits.total}
                 </span>
               )}
@@ -125,7 +126,7 @@ export function WeekGrid({ days, today, colorOf, onEvent, onTask }: Props) {
           ))}
         </div>
         <div className={`${COLS} max-h-36 overflow-y-auto border-t border-line`}>
-          <span className="px-2 py-1.5 text-[11px] leading-tight text-faint">Todo el día</span>
+          <span className="px-2 py-1.5 text-[11px] leading-tight text-faint">{tx("Todo el día")}</span>
           {days.map(({ date, entries }) => (
             <div
               key={date}

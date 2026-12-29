@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, Field, inputCls, Modal } from "../ui";
+import { tx } from "@/lib/i18n";
 
 /** Asks for one number: the new value of a goal or of a learning item. */
 export function NumberModal({
@@ -34,10 +35,10 @@ export function NumberModal({
         </Field>
         <div className="flex justify-end gap-2 max-md:[&_button]:min-h-11">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button type="submit" disabled={!valid}>
-            Guardar
+            {tx("Guardar")}
           </Button>
         </div>
       </form>

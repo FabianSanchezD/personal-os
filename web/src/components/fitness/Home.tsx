@@ -14,6 +14,7 @@ import { Elapsed } from "./Active";
 import { setDraft, startWorkout, useDraft } from "./draft";
 import { big, iconBtn, Picker } from "./Picker";
 import { MenuItem } from "./Sets";
+import { tx } from "@/lib/i18n";
 
 type RoutineItem = Item<"routine">;
 
@@ -44,7 +45,7 @@ export function FitnessHome() {
       title="Fitness"
       actions={
         <Button variant="ghost" className={big} onClick={() => setPicking(true)}>
-          Ejercicios
+          {tx("Ejercicios")}
         </Button>
       }
     >
@@ -56,7 +57,7 @@ export function FitnessHome() {
               <Elapsed start={draft.start} />
             </span>
           </span>
-          <span className="rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg">Continuar</span>
+          <span className="rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg">{tx("Continuar")}</span>
         </Link>
       )}
 
@@ -64,14 +65,14 @@ export function FitnessHome() {
         <div className="space-y-6">
           <section>
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium">Rutinas</h2>
+              <h2 className="text-sm font-medium">{tx("Rutinas")}</h2>
               <div className="flex">
                 <Link to="/fitness/pegar" className="flex items-center px-3 text-xs text-muted hover:text-fg max-md:h-11 md:h-8">
-                  Pegar rutina
+                  {tx("Pegar rutina")}
                 </Link>
                 <Link to="/fitness/rutina/nueva" className="-mr-2 flex items-center gap-1 px-2 text-xs text-muted hover:text-fg max-md:h-11 md:h-8">
                   <PlusIcon size={14} />
-                  Nueva
+                  {tx("Nueva")}
                 </Link>
               </div>
             </div>
@@ -83,13 +84,13 @@ export function FitnessHome() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-3">
                         <span className="truncate text-sm font-medium">{r.name}</span>
-                        <span className="shrink-0 text-xs text-faint">{lastDone.has(r.id) ? relDate(lastDone.get(r.id)!) : "Sin hacer"}</span>
+                        <span className="shrink-0 text-xs text-faint">{lastDone.has(r.id) ? relDate(lastDone.get(r.id)!) : tx("Sin hacer")}</span>
                       </span>
                       <span className="mt-0.5 block truncate text-xs text-muted">{r.exercises.map((e) => find(e.ex).name).join(", ")}</span>
                     </span>
-                    <span className="shrink-0 rounded-lg border border-line-strong px-3 py-2 text-xs font-medium">Empezar</span>
+                    <span className="shrink-0 rounded-lg border border-line-strong px-3 py-2 text-xs font-medium">{tx("Empezar")}</span>
                   </button>
-                  <button className={`${iconBtn} -mr-2`} aria-label={`Opciones de ${r.name}`} onClick={() => setMenu(r)}>
+                  <button className={`${iconBtn} -mr-2`} aria-label={tx("Opciones de {0}", r.name)} onClick={() => setMenu(r)}>
                     <MoreIcon />
                   </button>
                 </li>
@@ -99,26 +100,26 @@ export function FitnessHome() {
               <Empty
                 action={
                   <Button className={big} onClick={() => go("/fitness/pegar")}>
-                    Pegar mis rutinas
+                    {tx("Pegar mis rutinas")}
                   </Button>
                 }
               >
-                Aquí van tus rutinas, listas para empezar con un toque. Pégalas como texto o crea una nueva.
+                {tx("Aquí van tus rutinas, listas para empezar con un toque. Pégalas como texto o crea una nueva.")}
               </Empty>
             )}
             <Button variant="ghost" className="mt-4 h-11 w-full !text-sm" onClick={() => start()}>
-              Entreno libre
+              {tx("Entreno libre")}
             </Button>
           </section>
         </div>
 
         <div className="space-y-6">
-          <Card title="Esta semana">
+          <Card title={tx("Esta semana")}>
             <dl className="grid grid-cols-[1fr_1fr_1.6fr] gap-3">
               {[
-                ["Entrenos", String(week.length)],
-                ["Series", fmtNum(week.reduce((n, w) => n + setCount(w), 0))],
-                ["Volumen", fmtVolume(week.reduce((n, w) => n + volume(w), 0))],
+                [tx("Entrenos"), String(week.length)],
+                [tx("Series"), fmtNum(week.reduce((n, w) => n + setCount(w), 0))],
+                [tx("Volumen"), fmtVolume(week.reduce((n, w) => n + volume(w), 0))],
               ].map(([k, v]) => (
                 <div key={k}>
                   <dt className="text-xs text-muted">{k}</dt>
@@ -131,9 +132,9 @@ export function FitnessHome() {
           {recent.length > 0 && (
             <section>
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-medium">Últimos entrenos</h2>
+                <h2 className="text-sm font-medium">{tx("Últimos entrenos")}</h2>
                 <Link to="/fitness/historial" className="-mr-2 flex items-center px-2 text-xs text-muted hover:text-fg max-md:h-11 md:h-8">
-                  Ver historial
+                  {tx("Ver historial")}
                 </Link>
               </div>
               <ul className="mt-1 border-t border-line">
@@ -149,46 +150,46 @@ export function FitnessHome() {
       {menu && (
         <Modal open onClose={() => setMenu(null)} title={menu.name}>
           <div className="-mx-2 flex flex-col text-sm">
-            <MenuItem onClick={() => go(`/fitness/rutina/${menu.id}`)}>Editar</MenuItem>
+            <MenuItem onClick={() => go(`/fitness/rutina/${menu.id}`)}>{tx("Editar")}</MenuItem>
             <MenuItem
               onClick={() => {
                 const { id: _, ...data } = menu;
-                const id = create("routine", { ...data, name: `${menu.name} (copia)`, order: nextOrder(getItems("routine")) });
-                toast("Rutina duplicada", () => remove("routine", id));
+                const id = create("routine", { ...data, name: tx("{0} (copia)", menu.name), order: nextOrder(getItems("routine")) });
+                toast(tx("Rutina duplicada"), () => remove("routine", id));
                 setMenu(null);
               }}
             >
-              Duplicar
+              {tx("Duplicar")}
             </MenuItem>
             <MenuItem
               danger
               onClick={() => {
-                toast("Rutina borrada", remove("routine", menu.id));
+                toast(tx("Rutina borrada"), remove("routine", menu.id));
                 setMenu(null);
               }}
             >
-              Borrar
+              {tx("Borrar")}
             </MenuItem>
           </div>
         </Modal>
       )}
-      {picking && <Picker title="Ejercicios" onClose={() => setPicking(false)} onPick={([id]) => go(`/fitness/ejercicio/${id}`)} />}
+      {picking && <Picker title={tx("Ejercicios")} onClose={() => setPicking(false)} onPick={([id]) => go(`/fitness/ejercicio/${id}`)} />}
       {pending && draft && (
-        <Modal open onClose={() => setPending(null)} title="Ya tienes un entreno en curso">
-          <p className="text-sm text-muted">Puedes seguir con {draft.name} o descartarlo y empezar {pending.routine?.name ?? "uno libre"}.</p>
+        <Modal open onClose={() => setPending(null)} title={tx("Ya tienes un entreno en curso")}>
+          <p className="text-sm text-muted">{tx("Puedes seguir con")} {draft.name} {tx("o descartarlo y empezar")} {pending.routine?.name ?? tx("uno libre")}.</p>
           <div className="mt-5 flex gap-2">
             <Button
               variant="danger"
               className="h-11 flex-1 !text-sm"
               onClick={() => {
                 startWorkout(pending.routine);
-                toast("Entreno anterior descartado", () => setDraft(draft));
+                toast(tx("Entreno anterior descartado"), () => setDraft(draft));
               }}
             >
-              Descartar y empezar
+              {tx("Descartar y empezar")}
             </Button>
             <Button className="h-11 flex-1 !text-sm" onClick={() => go("/fitness/entreno")}>
-              Continuar
+              {tx("Continuar")}
             </Button>
           </div>
         </Modal>
@@ -209,7 +210,7 @@ export function WorkoutRow({ w }: { w: Item<"workout"> }) {
           </span>
         </span>
         <span className="num shrink-0 text-right text-xs text-muted">
-          <span className="block text-fg">{count(setCount(w), "serie")}</span>
+          <span className="block text-fg">{count(setCount(w), tx("serie"))}</span>
           {v > 0 && fmtVolume(v)}
         </span>
       </Link>
@@ -226,10 +227,10 @@ function Frequency({ workouts, today }: { workouts: Item<"workout">[]; today: st
   for (const w of workouts) if (w.day >= first && w.day <= today) days.set(w.day, (days.get(w.day) ?? 0) + 1);
   const total = [...days.values()].reduce((a, b) => a + b, 0);
   return (
-    <Card title="Últimas 12 semanas" action={total > 0 ? `${fmtNum(total / WEEKS, 1)} por semana` : undefined}>
-      <div className="grid grid-cols-[1rem_repeat(12,minmax(0,1fr))] gap-1" role="img" aria-label={`${count(total, "entreno")} en 12 semanas`}>
+    <Card title={tx("Últimas 12 semanas")} action={total > 0 ? tx("{0} por semana", fmtNum(total / WEEKS, 1)) : undefined}>
+      <div className="grid grid-cols-[1rem_repeat(12,minmax(0,1fr))] gap-1" role="img" aria-label={tx("{0} en 12 semanas", count(total, tx("entreno")))}>
         {WEEKDAYS.map((label, d) => [
-          <span key={label} className="self-center text-[11px] leading-none text-faint">
+          <span key={`l${d}`} className="self-center text-[11px] leading-none text-faint">
             {d % 2 ? "" : label}
           </span>,
           ...Array.from({ length: WEEKS }, (_, w) => {
@@ -238,7 +239,7 @@ function Frequency({ workouts, today }: { workouts: Item<"workout">[]; today: st
             return (
               <span
                 key={day}
-                title={`${shortDate(day)}: ${n ? count(n, "entreno") : "sin entreno"}`}
+                title={`${shortDate(day)}: ${n ? count(n, tx("entreno")) : tx("sin entreno")}`}
                 className={`h-4 rounded-sm ${day > today ? "opacity-40" : ""} ${day === today ? "outline outline-1 outline-(--faint)" : ""}`}
                 style={{ background: pixel("var(--accent)", n) }}
               />
@@ -248,7 +249,7 @@ function Frequency({ workouts, today }: { workouts: Item<"workout">[]; today: st
       </div>
       <div className="mt-2 flex justify-between pl-5 text-[11px] text-faint">
         <span>{shortDate(first)}</span>
-        <span>Esta semana</span>
+        <span>{tx("Esta semana")}</span>
       </div>
     </Card>
   );

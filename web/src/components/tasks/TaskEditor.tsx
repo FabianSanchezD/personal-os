@@ -7,6 +7,7 @@ import { Check } from "../kit";
 import { Button, Field, inputCls, Modal } from "../ui";
 import { columnOf, complete, deleteTask, REPEAT } from "./actions";
 import { PRIORITY } from "./parts";
+import { tx } from "@/lib/i18n";
 
 /** What to edit: a task, or the starting fields of a new one (no id). */
 export type Editing = Partial<Item<"task">>;
@@ -46,7 +47,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
   }
 
   return (
-    <Modal open onClose={task.id ? save : onClose} title={task.id ? "Tarea" : "Nueva tarea"}>
+    <Modal open onClose={task.id ? save : onClose} title={task.id ? tx("Tarea") : tx("Nueva tarea")}>
       <form
         className="space-y-4"
         onSubmit={(e) => {
@@ -58,7 +59,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
           {task.id && (
             <Check
               on={!!task.done}
-              label={task.done ? "Reabrir tarea" : "Completar tarea"}
+              label={task.done ? tx("Reabrir tarea") : tx("Completar tarea")}
               onClick={() => {
                 save();
                 complete({ ...task, ...result() } as Item<"task">);
@@ -69,22 +70,22 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
             autoFocus={!task.id}
             value={d.title ?? ""}
             onChange={(e) => set({ title: e.target.value })}
-            placeholder="Qué hay que hacer"
-            aria-label="Título"
+            placeholder={tx("Qué hay que hacer")}
+            aria-label={tx("Título")}
             className={inputCls}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Fecha">
+          <Field label={tx("Fecha")}>
             <input type="date" value={d.due ?? ""} onChange={(e) => set({ due: e.target.value || undefined })} className={inputCls} />
           </Field>
-          <Field label="Hora">
+          <Field label={tx("Hora")}>
             <input type="time" value={d.time ?? ""} onChange={(e) => set({ time: e.target.value || undefined })} className={inputCls} />
           </Field>
           <div className="col-span-2">
-            <div className="mb-1 text-xs text-muted">Prioridad</div>
-            <div role="group" aria-label="Prioridad" className="grid grid-cols-4 gap-2">
+            <div className="mb-1 text-xs text-muted">{tx("Prioridad")}</div>
+            <div role="group" aria-label={tx("Prioridad")} className="grid grid-cols-4 gap-2">
               {([1, 2, 3, 4] as const).map((p) => {
                 const on = (d.priority ?? 4) === p;
                 return (
@@ -92,7 +93,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
                     key={p}
                     type="button"
                     aria-pressed={on}
-                    aria-label={`Prioridad ${p}`}
+                    aria-label={tx("Prioridad {0}", p)}
                     onClick={() => set({ priority: p === 4 ? undefined : p })}
                     className={`flex h-9 items-center justify-center gap-2 rounded-lg border text-sm max-md:h-11 ${on ? "border-line-strong bg-active text-fg" : "border-line text-muted hover:text-fg"}`}
                   >
@@ -103,7 +104,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
               })}
             </div>
           </div>
-          <Field label="Se repite">
+          <Field label={tx("Se repite")}>
             <select value={d.repeat ?? ""} onChange={(e) => set({ repeat: (e.target.value || undefined) as Task["repeat"] })} className={inputCls}>
               <option value="">No</option>
               {Object.entries(REPEAT).map(([k, label]) => (
@@ -113,7 +114,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
               ))}
             </select>
           </Field>
-          <Field label="Proyecto">
+          <Field label={tx("Proyecto")}>
             <select
               value={project?.id ?? ""}
               onChange={(e) => {
@@ -122,7 +123,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
               }}
               className={inputCls}
             >
-              <option value="">Bandeja</option>
+              <option value="">{tx("Bandeja")}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -131,7 +132,7 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
             </select>
           </Field>
           {project && (
-            <Field label={task.id ? "Mover a" : "Columna"}>
+            <Field label={task.id ? tx("Mover a") : tx("Columna")}>
               <select
                 value={columnOf(d, project)}
                 onChange={(e) => set({ column: e.target.value, order: nextOrder(getItems("task")) })}
@@ -147,12 +148,12 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
           )}
         </div>
 
-        <Field label="Notas">
+        <Field label={tx("Notas")}>
           <textarea rows={3} value={d.notes ?? ""} onChange={(e) => set({ notes: e.target.value })} className={`${inputCls} block resize-y`} />
         </Field>
 
         <div>
-          <div className="mb-1 text-xs text-muted">Pasos</div>
+          <div className="mb-1 text-xs text-muted">{tx("Pasos")}</div>
           {steps.map((s, i) => (
             <div key={i} className="flex h-11 items-center gap-3 border-b border-line md:h-9">
               <Check
@@ -163,13 +164,13 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
               />
               <input
                 value={s.t}
-                aria-label={`Paso ${i + 1}`}
+                aria-label={tx("Paso {0}", i + 1)}
                 onChange={(e) => setSteps(steps.map((x, n) => (n === i ? { ...x, t: e.target.value } : x)))}
                 className={`h-full min-w-0 flex-1 bg-transparent text-sm ${s.done ? "text-faint line-through" : ""}`}
               />
               <button
                 type="button"
-                aria-label={`Quitar paso: ${s.t}`}
+                aria-label={tx("Quitar paso: {0}", s.t)}
                 onClick={() => setSteps(steps.filter((_, n) => n !== i))}
                 className="-mr-2 flex h-full w-9 items-center justify-center text-faint hover:text-fg"
               >
@@ -186,8 +187,8 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
               setSteps([...steps, { t: step.trim() }]);
               setStep("");
             }}
-            placeholder="Añadir paso"
-            aria-label="Añadir paso"
+            placeholder={tx("Añadir paso")}
+            aria-label={tx("Añadir paso")}
             className="h-11 w-full bg-transparent text-sm placeholder:text-faint md:h-9"
           />
         </div>
@@ -204,13 +205,13 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
               }}
             >
               <TrashIcon size={14} />
-              Borrar
+              {tx("Borrar")}
             </Button>
           ) : (
             <span />
           )}
           <Button type="submit" disabled={!d.title?.trim()} className="max-md:h-11">
-            {task.id ? "Guardar" : "Crear tarea"}
+            {task.id ? tx("Guardar") : tx("Crear tarea")}
           </Button>
         </div>
       </form>

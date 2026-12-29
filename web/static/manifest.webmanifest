@@ -5,7 +5,7 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "lang": "es",
+  "lang": "en",
   "background_color": "#0b0b0c",
   "theme_color": "#0b0b0c",
   "icons": [
@@ -14,8 +14,8 @@
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Entrenar", "url": "/fitness" },
-    { "name": "Hábitos", "url": "/habitos" },
-    { "name": "Tareas", "url": "/tareas" }
+    { "name": "Work out", "url": "/fitness" },
+    { "name": "Habits", "url": "/habitos" },
+    { "name": "Tasks", "url": "/tareas" }
   ]
 }

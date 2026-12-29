@@ -7,16 +7,17 @@ import { useExercises, type Ex } from "@/lib/exercises";
 import { clock, setText, type Session } from "@/lib/fitness";
 import { ghostsOf, newExercise, newSet, readSet, toText, unitOf, type DraftExercise, type DraftSet, type Ghost } from "./draft";
 import { big, iconBtn, moveTo, Picker, Reorder } from "./Picker";
+import { tx } from "@/lib/i18n";
 
 const RESTS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 
 export function RestSelect({ value, onChange, className = "" }: { value: number; onChange: (secs: number) => void; className?: string }) {
   const options = RESTS.includes(value) ? RESTS : [...RESTS, value].sort((a, b) => a - b);
   return (
-    <select aria-label="Descanso" className={`${inputCls} ${className}`} value={value} onChange={(e) => onChange(+e.target.value)}>
+    <select aria-label={tx("Descanso")} className={`${inputCls} ${className}`} value={value} onChange={(e) => onChange(+e.target.value)}>
       {options.map((s) => (
         <option key={s} value={s}>
-          {s ? clock(s) : "Sin"}
+          {s ? clock(s) : tx("Sin")}
         </option>
       ))}
     </select>
@@ -55,13 +56,13 @@ export function SetsEditor({
   const drop = (x: DraftExercise) => {
     const at = exercises.indexOf(x);
     onChange((l) => l.filter((y) => y.key !== x.key));
-    toast("Ejercicio quitado", () => onChange((l) => (l.some((y) => y.key === x.key) ? l : l.toSpliced(at, 0, x))));
+    toast(tx("Ejercicio quitado"), () => onChange((l) => (l.some((y) => y.key === x.key) ? l : l.toSpliced(at, 0, x))));
     close();
   };
 
   return (
     <div>
-      {exercises.length === 0 && <Empty>Agrega el primer ejercicio y anota tus series.</Empty>}
+      {exercises.length === 0 && <Empty>{tx("Agrega el primer ejercicio y anota tus series.")}</Empty>}
       {exercises.map((x) => (
         <Block
           key={x.key}
@@ -77,14 +78,14 @@ export function SetsEditor({
       ))}
       <Button variant="ghost" className="mt-4 flex h-11 w-full items-center justify-center gap-2 text-sm" onClick={() => setOpen({ what: "add" })}>
         <PlusIcon size={16} />
-        Agregar ejercicio
+        {tx("Agregar ejercicio")}
       </Button>
 
       {menu && (
         <Modal open onClose={close} title={find(menu.ex).name}>
           {onCheck && (
             <label className="mb-2 flex items-center justify-between gap-4 text-sm">
-              Descanso entre series
+              {tx("Descanso entre series")}
               <RestSelect value={menu.rest} onChange={(rest) => edit(menu.key, { rest })} className="h-11 !w-28" />
             </label>
           )}
@@ -95,22 +96,22 @@ export function SetsEditor({
                 close();
               }}
             >
-              {menu.note ? "Editar nota" : "Agregar nota"}
+              {menu.note ? tx("Editar nota") : tx("Agregar nota")}
             </MenuItem>
-            <MenuItem onClick={() => setOpen({ what: "replace", key: menu.key })}>Reemplazar ejercicio</MenuItem>
-            {exercises.length > 1 && <MenuItem onClick={() => setOpen({ what: "order" })}>Cambiar el orden</MenuItem>}
+            <MenuItem onClick={() => setOpen({ what: "replace", key: menu.key })}>{tx("Reemplazar ejercicio")}</MenuItem>
+            {exercises.length > 1 && <MenuItem onClick={() => setOpen({ what: "order" })}>{tx("Cambiar el orden")}</MenuItem>}
             <Link to={`/fitness/ejercicio/${menu.ex}`} className="flex min-h-12 items-center rounded-lg px-2 hover:bg-hover">
-              Ver historial y récords
+              {tx("Ver historial y récords")}
             </Link>
             <MenuItem danger onClick={() => drop(menu)}>
-              Quitar ejercicio
+              {tx("Quitar ejercicio")}
             </MenuItem>
           </div>
         </Modal>
       )}
       {open?.what === "replace" && (
         <Picker
-          title="Reemplazar ejercicio"
+          title={tx("Reemplazar ejercicio")}
           onClose={close}
           onPick={([ex]) => {
             // Numbers of the old exercise mean nothing for the new one.
@@ -123,7 +124,7 @@ export function SetsEditor({
       )}
       {open?.what === "add" && (
         <Picker
-          title="Agregar ejercicios"
+          title={tx("Agregar ejercicios")}
           multi
           onClose={close}
           onPick={(ids) => {
@@ -191,27 +192,27 @@ function Block({
     const at = x.sets.length - 1;
     const old = x.sets[at];
     onEdit({ sets: x.sets.slice(0, -1) });
-    if (old.kg || old.amount) toast("Serie quitada", () => onEdit({ sets: x.sets }));
+    if (old.kg || old.amount) toast(tx("Serie quitada"), () => onEdit({ sets: x.sets }));
   };
 
   return (
     <section id={`x-${x.key}`} className="scroll-mt-20 border-b border-line py-4 first:pt-2">
       <div className="flex items-center gap-1">
         <h2 className="min-w-0 flex-1 text-base font-medium">{e.name}</h2>
-        <button className={`${iconBtn} -mr-2`} onClick={onMenu} aria-label={`Opciones de ${e.name}`}>
+        <button className={`${iconBtn} -mr-2`} onClick={onMenu} aria-label={tx("Opciones de {0}", e.name)}>
           <MoreIcon />
         </button>
       </div>
       {live && (x.plan || x.rest > 0) && (
         <p className="text-xs text-muted">
-          {[x.plan, x.rest > 0 && `descanso ${clock(x.rest)}`].filter(Boolean).join(", ")}
+          {[x.plan, x.rest > 0 && tx("descanso {0}", clock(x.rest))].filter(Boolean).join(", ")}
         </p>
       )}
       {x.hint && <p className="mt-1 text-xs text-muted">{x.hint}</p>}
       {(noting || x.note) && (
         <input
-          aria-label={`Nota de ${e.name}`}
-          placeholder="Nota"
+          aria-label={tx("Nota de {0}", e.name)}
+          placeholder={tx("Nota")}
           autoFocus={noting}
           className={`${inputCls} mt-2 max-md:h-11`}
           value={x.note ?? ""}
@@ -220,21 +221,21 @@ function Block({
       )}
 
       <div className="mt-3 grid gap-x-2 text-center text-xs text-faint" style={cols} aria-hidden>
-        <span>Serie</span>
-        {live && <span>Anterior</span>}
+        <span>{tx("Serie")}</span>
+        {live && <span>{tx("Anterior")}</span>}
         {weight && <span>Kg</span>}
         <span>{unitOf(e)}</span>
       </div>
       {x.sets.map((s, i) => {
         const ghost = ghosts[i];
-        const label = `serie ${i + 1} de ${e.name}`;
+        const label = tx("serie {0} de {1}", i + 1, e.name);
         return (
           <div key={s.id} data-set className={`-mx-2 mt-1 grid items-center gap-x-2 rounded-xl px-2 py-1 ${live && s.done ? "bg-up/10" : ""}`} style={cols}>
             <button
               onClick={() => onSet(s.id, { warmup: !s.warmup })}
               aria-pressed={!!s.warmup}
-              aria-label={`Calentamiento, ${label}`}
-              title="Marcar como calentamiento"
+              aria-label={tx("Calentamiento, {0}", label)}
+              title={tx("Marcar como calentamiento")}
               className={`num flex h-11 items-center justify-center rounded-lg text-sm hover:bg-hover md:h-9 ${s.warmup ? "text-(--c-amber)" : "text-muted"}`}
             >
               {numbers[i]}
@@ -243,7 +244,7 @@ function Block({
               (ghost?.prev ? (
                 <button
                   onClick={() => onSet(s.id, toText(ghost.prev!, e))}
-                  aria-label={`Copiar ${setText(ghost.prev, e.type)} en la ${label}`}
+                  aria-label={tx("Copiar {0} en la {1}", setText(ghost.prev, e.type), label)}
                   className="num h-11 truncate rounded-lg text-sm text-muted hover:bg-hover hover:text-fg md:h-9"
                 >
                   {setText(ghost.prev, e.type)}
@@ -254,7 +255,7 @@ function Block({
             {weight && (
               <input
                 name="kg"
-                aria-label={`Kilos, ${label}`}
+                aria-label={tx("Kilos, {0}", label)}
                 inputMode="decimal"
                 autoComplete="off"
                 className={cell}
@@ -279,7 +280,7 @@ function Block({
               <button
                 role="checkbox"
                 aria-checked={!!s.done}
-                aria-label={`Hecha, ${label}`}
+                aria-label={tx("Hecha, {0}", label)}
                 onClick={(ev) => check(s, ghost, ev)}
                 className={`flex h-11 items-center justify-center rounded-lg md:h-9 ${s.done ? "bg-up text-bg" : "border border-line-strong text-faint hover:text-fg"}`}
               >
@@ -291,11 +292,11 @@ function Block({
       })}
       <div className="mt-2 flex gap-2">
         <Button variant="ghost" className={big} onClick={addSet}>
-          Agregar serie
+          {tx("Agregar serie")}
         </Button>
         {x.sets.length > 1 && (
           <button className="rounded-lg px-3 text-xs text-muted hover:text-fg max-md:h-11 max-md:text-sm" onClick={dropSet}>
-            Quitar la última
+            {tx("Quitar la última")}
           </button>
         )}
       </div>

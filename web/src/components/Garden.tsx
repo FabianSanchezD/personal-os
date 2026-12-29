@@ -6,13 +6,14 @@ import { streakOf, type Streak } from "@/lib/streak";
 import { useDark } from "@/lib/theme";
 import { paint, plantX, CELL, type Tones } from "./home/scene";
 import { Link } from "./kit";
+import { tx } from "@/lib/i18n";
 
-const days = (n: number) => `${n} ${n === 1 ? "día" : "días"}`;
+const days = (n: number) => `${n} ${n === 1 ? tx("día") : tx("días")}`;
 
 /** Streak in words: "12 días", "12 días, en riesgo". */
 export function streakText(s: Streak) {
-  if (!s.count) return "sin racha";
-  return days(s.count) + (s.misses >= 2 ? ", en riesgo" : s.misses === 1 ? ", ayer faltó" : "");
+  if (!s.count) return tx("sin racha");
+  return days(s.count) + (s.misses >= 2 ? tx(", en riesgo") : s.misses === 1 ? tx(", ayer faltó") : "");
 }
 
 export function useHabits(): { habit: Item<"habit">; streak: Streak }[] {
@@ -76,9 +77,9 @@ export function Garden({ className = "" }: { className?: string }) {
   const x = (i: number) => plantX(i, list.length, cells) * CELL + CELL / 2;
 
   return (
-    <section aria-label="Jardín de hábitos" className={`relative overflow-hidden rounded-2xl border border-line bg-surface ${className}`}>
+    <section aria-label={tx("Jardín de hábitos")} className={`relative overflow-hidden rounded-2xl border border-line bg-surface ${className}`}>
       <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
-      {!list.length && <p className="sr-only">Todavía no hay hábitos. Cada hábito que agregues será una planta.</p>}
+      {!list.length && <p className="sr-only">{tx("Todavía no hay hábitos. Cada hábito que agregues será una planta.")}</p>}
       {width > 0 && (
         <ul>
           {list.map(({ habit, streak }, i) => (

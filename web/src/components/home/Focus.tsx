@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check } from "@/components/kit";
 import { complete } from "@/components/tasks/actions";
+import { tx } from "@/lib/i18n";
 import { colorVar, type Item } from "@/lib/os";
 import { useItem, useItems, upsert } from "@/lib/store";
 import { byUrgency, toggleTask } from "@/lib/tasks";
@@ -29,12 +30,12 @@ export function Focus({ today }: { today: string }) {
   const options = (due.length ? due : open).slice(0, 3);
 
   return (
-    <section aria-label="Enfoque de hoy" className="rounded-2xl border border-line bg-surface p-4 md:p-5">
+    <section aria-label={tx("Enfoque de hoy")} className="rounded-2xl border border-line bg-surface p-4 md:p-5">
       <div className="flex min-h-6 items-center justify-between">
-        <h2 className="text-sm text-muted">Enfoque de hoy</h2>
+        <h2 className="text-sm text-muted">{tx("Enfoque de hoy")}</h2>
         {title && (
           <button onClick={() => setEditing(!editing)} className="-my-2 -mr-2 rounded-md px-2 py-2 text-xs text-muted hover:text-fg pointer-coarse:py-3.5">
-            {editing ? "Cancelar" : "Cambiar"}
+            {editing ? tx("Cancelar") : tx("Cambiar")}
           </button>
         )}
       </div>
@@ -44,7 +45,7 @@ export function Focus({ today }: { today: string }) {
             <Check
               on={done}
               size={26}
-              label={`Completar: ${title}`}
+              label={tx("Completar: {0}", title)}
               onClick={() => {
                 if (!task) upsert("day", today, { focusDone: done ? null : 1 });
                 else if (!done) complete(task);
@@ -71,8 +72,8 @@ export function Focus({ today }: { today: string }) {
               onChange={(e) => setText(e.target.value)}
               autoFocus={editing}
               enterKeyHint="done"
-              aria-label="Enfoque de hoy"
-              placeholder="¿Qué es lo más importante?"
+              aria-label={tx("Enfoque de hoy")}
+              placeholder={tx("¿Qué es lo más importante?")}
               className="mt-1 w-full border-b border-line bg-transparent py-2 text-lg tracking-tight placeholder:text-faint md:text-xl"
             />
           </form>
@@ -89,7 +90,7 @@ export function Focus({ today }: { today: string }) {
           )}
           {editing && (
             <button onClick={() => choose(null)} className="-mx-2 mt-1 rounded-lg px-2 py-2 text-xs text-muted hover:text-fg pointer-coarse:py-3.5">
-              Quitar el enfoque
+              {tx("Quitar el enfoque")}
             </button>
           )}
         </>
@@ -99,10 +100,10 @@ export function Focus({ today }: { today: string }) {
 }
 
 function Detail({ task, done, projects }: { task: Item<"task"> | undefined; done: boolean; projects: Item<"project">[] }) {
-  if (done) return <p className="mt-1 text-xs text-muted">Hecho</p>;
+  if (done) return <p className="mt-1 text-xs text-muted">{tx("Hecho")}</p>;
   if (!task) return null;
   const project = projects.find((p) => p.id === task.project);
-  const steps = task.steps?.length ? `${task.steps.filter((s) => s.done).length} de ${task.steps.length} pasos` : "";
+  const steps = task.steps?.length ? tx("{0} de {1} pasos", task.steps.filter((s) => s.done).length, task.steps.length) : "";
   if (!project && !steps && !task.time) return null;
   return (
     <p className="mt-1.5 flex flex-wrap gap-x-3 text-xs text-muted">

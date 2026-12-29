@@ -3,19 +3,20 @@ import { api } from "@/lib/api";
 import type { NewsCategory, NewsItem, NewsResponse } from "@/lib/types";
 import { CloseIcon, RefreshIcon, SearchIcon } from "./icons";
 import { Segmented, timeAgo } from "./ui";
+import { tx } from "@/lib/i18n";
 
 const POLL_MS = 60_000;
 
-const CATEGORY: Record<NewsCategory, string> = { macro: "Macro", crypto: "Crypto", ai: "AI", markets: "Mercados" };
+const CATEGORY: Record<NewsCategory, string> = { macro: "Macro", crypto: "Crypto", ai: "AI", markets: tx("Mercados") };
 
 type Filter = "all" | "mine" | NewsCategory;
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "Todo" },
+  { value: "all", label: tx("Todo") },
   { value: "macro", label: "Macro" },
   { value: "crypto", label: "Crypto" },
   { value: "ai", label: "AI" },
-  { value: "markets", label: "Mercados" },
-  { value: "mine", label: "Míos" },
+  { value: "markets", label: tx("Mercados") },
+  { value: "mine", label: tx("Míos") },
 ];
 
 const matches = (n: NewsItem, f: Filter) => f === "all" || (f === "mine" ? n.symbols.length > 0 : n.category === f);
@@ -71,18 +72,18 @@ function Status({ state }: { state: NewsState }) {
   const { news, refreshing, error, refresh } = state;
   return (
     <div className="flex items-center gap-2 text-[11px] text-faint">
-      <span title={news?.failing.length ? `Sin respuesta: ${news.failing.join(", ")}` : undefined}>
+      <span title={news?.failing.length ? tx("Sin respuesta: {0}", news.failing.join(", ")) : undefined}>
         {error
-          ? "Sin conexión con el servidor"
+          ? tx("Sin conexión con el servidor")
           : news?.updatedAt
-            ? `${timeAgo(news.updatedAt)} · ${news.feedsOk}/${news.feedsTotal} fuentes`
-            : "Indexando fuentes"}
+            ? tx("{0} · {1}/{2} fuentes", timeAgo(news.updatedAt), news.feedsOk, news.feedsTotal)
+            : tx("Indexando fuentes")}
       </span>
       <button
         onClick={refresh}
         disabled={refreshing}
-        aria-label="Actualizar noticias"
-        title="Actualizar noticias"
+        aria-label={tx("Actualizar noticias")}
+        title={tx("Actualizar noticias")}
         className="rounded-md p-1 hover:bg-hover hover:text-fg max-md:p-3.5"
       >
         <span className={`block ${refreshing ? "animate-spin" : ""}`}>
@@ -124,13 +125,13 @@ export function NewsRow({ item, onRead, large = false }: { item: NewsItem; onRea
       <span className="flex items-center gap-1.5 text-[11px] text-faint">
         {!item.read && (
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent">
-            <span className="sr-only">Sin leer</span>
+            <span className="sr-only">{tx("Sin leer")}</span>
           </span>
         )}
         <span className="text-muted">{item.source}</span>
         {more > 0 && (
           <span title={item.sources.join(", ")} className="text-accent-ink">
-            +{more} fuente{more === 1 ? "" : "s"}
+            +{more} {tx("fuente")}{more === 1 ? "" : "s"}
           </span>
         )}
         <span>· {CATEGORY[item.category]}</span>
@@ -176,10 +177,10 @@ export function NewsPanel({ state, onOpenAll }: { state: NewsState; onOpenAll: (
         {items.map((n, i) => (
           <NewsRow key={n.id} item={n} onRead={state.markRead} large={i < 3} />
         ))}
-        {state.news && !items.length && <Empty>No hay noticias recientes en esta categoría.</Empty>}
+        {state.news && !items.length && <Empty>{tx("No hay noticias recientes en esta categoría.")}</Empty>}
         {items.length > 0 && (
           <button onClick={onOpenAll} className="w-full rounded-xl px-3 py-3 text-left text-xs text-muted hover:bg-hover hover:text-fg">
-            Ver todas las noticias
+            {tx("Ver todas las noticias")}
           </button>
         )}
       </div>
@@ -234,12 +235,12 @@ export function NewsView({ state }: { state: NewsState }) {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          aria-label="Buscar noticias"
-          placeholder="Buscar en los últimos 30 días"
+          aria-label={tx("Buscar noticias")}
+          placeholder={tx("Buscar en los últimos 30 días")}
           className="w-full rounded-xl border border-line bg-surface py-2.5 pr-10 pl-9 text-sm text-fg placeholder:text-faint"
         />
         {q && (
-          <button onClick={() => setQ("")} aria-label="Limpiar búsqueda" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center hover:text-fg">
+          <button onClick={() => setQ("")} aria-label={tx("Limpiar búsqueda")} className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center hover:text-fg">
             <CloseIcon size={14} />
           </button>
         )}
@@ -250,8 +251,8 @@ export function NewsView({ state }: { state: NewsState }) {
           value={sort}
           onChange={setSort}
           options={[
-            { value: "top", label: "Importantes" },
-            { value: "new", label: "Recientes" },
+            { value: "top", label: tx("Importantes") },
+            { value: "new", label: tx("Recientes") },
           ]}
         />
       </div>
@@ -259,8 +260,8 @@ export function NewsView({ state }: { state: NewsState }) {
         {items.map((n) => (
           <NewsRow key={n.id} item={n} onRead={markRead} large />
         ))}
-        {source && !items.length && <Empty>{query ? "Ninguna noticia coincide con la búsqueda." : "No hay noticias recientes en esta categoría."}</Empty>}
-        {!source && <Empty>Cargando</Empty>}
+        {source && !items.length && <Empty>{query ? tx("Ninguna noticia coincide con la búsqueda.") : tx("No hay noticias recientes en esta categoría.")}</Empty>}
+        {!source && <Empty>{tx("Cargando")}</Empty>}
       </div>
     </div>
   );

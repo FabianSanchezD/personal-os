@@ -4,7 +4,7 @@ import { Card, Empty, Link, Page } from "@/components/kit";
 import { LineChart } from "@/components/LineChart";
 import { toast } from "@/components/Toast";
 import { Button, Field, inputCls } from "@/components/ui";
-import { day, MONTHS, relDate, shortDate, WEEKDAYS_LONG, weekday, ymd } from "@/lib/dates";
+import { day, inline, MONTHS, MONTHS_LONG, relDate, shortDate, WEEKDAYS_LONG, weekday, ymd } from "@/lib/dates";
 import { useExercises } from "@/lib/exercises";
 import {
   applyChanges,
@@ -33,8 +33,8 @@ import { finished, toDraft } from "./draft";
 import { big, capital } from "./Picker";
 import { WorkoutRow } from "./Home";
 import { SetsEditor } from "./Sets";
+import { tr, tx } from "@/lib/i18n";
 
-const MONTHS_LONG = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const longDate = (s: string) => `${capital(WEEKDAYS_LONG[weekday(s)])} ${shortDate(s)}`;
 
 function Back({ to, children }: { to: string; children: string }) {
@@ -65,9 +65,9 @@ export function History() {
   return (
     <div className="mx-auto max-w-3xl">
       <Back to="/fitness">Fitness</Back>
-      <Page title="Historial" sub={workouts.length ? count(workouts.length, "entreno") : undefined}>
+      <Page title={tx("Historial")} sub={workouts.length ? count(workouts.length, tx("entreno")) : undefined}>
         {!workouts.length && !loading && (
-          <Empty action={<Button className={big} onClick={() => go("/fitness")}>Ver rutinas</Button>}>Aquí quedan tus entrenos terminados, por mes.</Empty>
+          <Empty action={<Button className={big} onClick={() => go("/fitness")}>{tx("Ver rutinas")}</Button>}>{tx("Aquí quedan tus entrenos terminados, por mes.")}</Empty>
         )}
         {[...months].map(([m, list]) => (
           <section key={m}>
@@ -76,7 +76,7 @@ export function History() {
                 {capital(MONTHS_LONG[+m.slice(5) - 1])} <span className="num text-muted">{m.slice(0, 4)}</span>
               </h2>
               <span className="num text-xs text-muted">
-                {count(list.length, "entreno")}, {fmtVolume(list.reduce((n, w) => n + volume(w), 0))}
+                {count(list.length, tx("entreno"))}, {fmtVolume(list.reduce((n, w) => n + volume(w), 0))}
               </span>
             </div>
             <ul>
@@ -93,7 +93,7 @@ export function History() {
 
 function Gone({ children }: { children: string }) {
   if (useSync() === "loading") return null;
-  return <Empty action={<Button className={big} onClick={() => go("/fitness/historial")}>Ver historial</Button>}>{children}</Empty>;
+  return <Empty action={<Button className={big} onClick={() => go("/fitness/historial")}>{tx("Ver historial")}</Button>}>{children}</Empty>;
 }
 const useWorkout = (id: string | undefined) => useItem("workout", id);
 
@@ -104,7 +104,7 @@ function Records({ w }: { w: Item<"workout"> }) {
   if (!records.length) return null;
   return (
     <section>
-      <h2 className="text-sm font-medium">{records.length === 1 ? "1 récord nuevo" : `${records.length} récords nuevos`}</h2>
+      <h2 className="text-sm font-medium">{records.length === 1 ? tx("1 récord nuevo") : tx("{0} récords nuevos", records.length)}</h2>
       <ul className="mt-2 border-t border-line">
         {records.map((r) => (
           <li key={r.ex + r.label} className="flex items-center justify-between gap-4 border-b border-line py-2.5 text-sm last:border-0">
@@ -123,19 +123,19 @@ function Records({ w }: { w: Item<"workout"> }) {
 /** Shown right after finishing. Everything is computed from the saved workout, so it can be opened again. */
 export function Summary({ id }: { id: string | undefined }) {
   const w = useWorkout(id);
-  if (!w) return <Gone>Este entreno ya no existe.</Gone>;
+  if (!w) return <Gone>{tx("Este entreno ya no existe.")}</Gone>;
   return (
     <div className="mx-auto max-w-xl">
-      <Page title="Entreno guardado" sub={`${w.name}, ${relDate(w.day).toLowerCase()}`}>
-        <Stats items={[["Duración", fmtMinutes(minutes(w))], ["Series", String(setCount(w))], ["Volumen", fmtVolume(volume(w))]]} />
+      <Page title={tx("Entreno guardado")} sub={`${w.name}, ${inline(relDate(w.day))}`}>
+        <Stats items={[[tx("Duración"), fmtMinutes(minutes(w))], [tx("Series"), String(setCount(w))], [tx("Volumen"), fmtVolume(volume(w))]]} />
         <Records w={w} />
         <UpdateRoutine w={w} />
         <div className="flex gap-2">
           <Button variant="ghost" className={big} onClick={() => go(`/fitness/historial/${w.id}`)}>
-            Ver detalle
+            {tx("Ver detalle")}
           </Button>
           <Button className={`flex-1 ${big}`} onClick={() => go("/fitness", true)}>
-            Listo
+            {tx("Listo")}
           </Button>
         </div>
       </Page>
@@ -155,7 +155,7 @@ function UpdateRoutine({ w }: { w: Item<"workout"> }) {
   const chosen = changes.filter(isOn);
   return (
     <section>
-      <h2 className="text-sm font-medium">Hiciste cambios a {routine.name}</h2>
+      <h2 className="text-sm font-medium">{tx("Hiciste cambios a")} {routine.name}</h2>
       <ul className="mt-2 border-t border-line">
         {changes.map((c) => {
           const on = isOn(c);
@@ -186,19 +186,19 @@ function UpdateRoutine({ w }: { w: Item<"workout"> }) {
         onClick={() => {
           const old = routine.exercises;
           patch("routine", routine.id, { exercises: applyChanges(routine, chosen) });
-          toast("Rutina actualizada", () => patch("routine", routine.id, { exercises: old }));
+          toast(tx("Rutina actualizada"), () => patch("routine", routine.id, { exercises: old }));
         }}
       >
-        Actualizar rutina
+        {tx("Actualizar rutina")}
       </Button>
     </section>
   );
 }
 
 function changeText({ old, set, next }: Change) {
-  if (!old) return `Se agrega: ${planText(next)}`;
-  if (set.kg) return old.kg ? `${fmtNum(old.kg)} → ${fmtNum(set.kg)} kg` : `Sin peso → ${fmtNum(set.kg)} kg`;
-  return `${old.sets} → ${count(next.sets, "serie")}`;
+  if (!old) return tx("Se agrega: {0}", planText(next));
+  if (set.kg) return old.kg ? `${fmtNum(old.kg)} → ${fmtNum(set.kg)} kg` : tx("Sin peso → {0} kg", fmtNum(set.kg));
+  return `${old.sets} → ${count(next.sets, tx("serie"))}`;
 }
 
 function SetList({ sets, type }: { sets: WorkoutSet[]; type: Parameters<typeof setText>[1] }) {
@@ -207,7 +207,7 @@ function SetList({ sets, type }: { sets: WorkoutSet[]; type: Parameters<typeof s
       {sets.map((s, i) => (
         <li key={i} className={s.warmup ? "text-faint" : ""}>
           {setText(s, type)}
-          {s.warmup && <span className="ml-1 text-xs text-(--c-amber)" title="Calentamiento">C</span>}
+          {s.warmup && <span className="ml-1 text-xs text-(--c-amber)" title={tx("Calentamiento")}>C</span>}
         </li>
       ))}
     </ol>
@@ -218,35 +218,35 @@ export function WorkoutDetail({ id }: { id: string }) {
   const w = useWorkout(id);
   const { find } = useExercises();
   const [editing, setEditing] = useState(false);
-  if (!w) return <Gone>Este entreno ya no existe.</Gone>;
+  if (!w) return <Gone>{tx("Este entreno ya no existe.")}</Gone>;
   if (editing) return <EditWorkout w={w} onClose={() => setEditing(false)} />;
   return (
     <div className="mx-auto max-w-6xl">
-      <Back to="/fitness/historial">Historial</Back>
+      <Back to="/fitness/historial">{tx("Historial")}</Back>
       <Page
         title={w.name}
         sub={longDate(w.day)}
         actions={
           <>
             <Button variant="ghost" className={big} onClick={() => setEditing(true)}>
-              Editar
+              {tx("Editar")}
             </Button>
             <Button
               variant="danger"
               className={big}
               onClick={() => {
-                toast("Entreno borrado", remove("workout", w.id));
+                toast(tx("Entreno borrado"), remove("workout", w.id));
                 go("/fitness/historial", true);
               }}
             >
-              Borrar
+              {tx("Borrar")}
             </Button>
           </>
         }
       >
         <div className="gap-10 space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:space-y-0">
           <div className="space-y-6 lg:order-last">
-            <Stats items={[["Duración", fmtMinutes(minutes(w))], ["Series", String(setCount(w))], ["Volumen", fmtVolume(volume(w))]]} />
+            <Stats items={[[tx("Duración"), fmtMinutes(minutes(w))], [tx("Series"), String(setCount(w))], [tx("Volumen"), fmtVolume(volume(w))]]} />
             <Records w={w} />
             {w.note && <p className="text-sm text-muted">{w.note}</p>}
           </div>
@@ -289,15 +289,15 @@ function EditWorkout({ w, onClose }: { w: Item<"workout">; onClose: () => void }
     start.setHours(h || 0, m || 0);
     const end = new Date(+start + (parseNum(mins) ?? 0) * 60_000);
     patch("workout", w.id, { name: name.trim() || w.name, day: ymd(start), start: start.toISOString(), end: end.toISOString(), note: note.trim() || null, exercises });
-    toast("Entreno guardado");
+    toast(tx("Entreno guardado"));
     onClose();
   };
   return (
     <div className="mx-auto max-w-3xl">
-      <Page title="Editar entreno">
+      <Page title={tx("Editar entreno")}>
         <div className="grid grid-cols-6 gap-3">
           <div className="col-span-4 md:col-span-2">
-            <Field label="Nombre">
+            <Field label={tx("Nombre")}>
               <input className={`${inputCls} h-11 md:h-9`} value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
           </div>
@@ -307,25 +307,25 @@ function EditWorkout({ w, onClose }: { w: Item<"workout">; onClose: () => void }
             </Field>
           </div>
           <div className="col-span-3 md:col-span-2">
-            <Field label="Día">
+            <Field label={tx("Día")}>
               <input type="date" required className={`${inputCls} h-11 md:h-9`} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
             </Field>
           </div>
           <div className="col-span-3 md:col-span-1">
-            <Field label="Hora">
+            <Field label={tx("Hora")}>
               <input type="time" className={`${inputCls} h-11 !px-2 md:h-9`} value={time} onChange={(e) => setTime(e.target.value)} />
             </Field>
           </div>
         </div>
         <SetsEditor exercises={list} onChange={setList} />
-        <textarea aria-label="Nota del entreno" placeholder="Nota del entreno" rows={2} className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} />
-        {left > 0 && <p className="text-xs text-muted">{left === 1 ? "1 serie está incompleta y no se guardará." : `${left} series están incompletas y no se guardarán.`}</p>}
+        <textarea aria-label={tx("Nota del entreno")} placeholder={tx("Nota del entreno")} rows={2} className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} />
+        {left > 0 && <p className="text-xs text-muted">{left === 1 ? tx("1 serie está incompleta y no se guardará.") : tx("{0} series están incompletas y no se guardarán.", left)}</p>}
         <div className="flex gap-2">
           <Button variant="ghost" className={big} onClick={onClose}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button className={`flex-1 md:flex-none ${big}`} onClick={save} disabled={!exercises.length}>
-            Guardar cambios
+            {tx("Guardar cambios")}
           </Button>
         </div>
       </Page>
@@ -352,38 +352,38 @@ export function ExercisePage({ id }: { id: string }) {
     .reverse();
   const stats: [string, string][] = weight
     ? [
-        ["Mejor serie", best.set ? setText(best.set, e.type) : "-"],
-        ["1RM estimado", best.e1rm ? `${fmtNum(best.e1rm, 1)} kg` : "-"],
-        ["Peso máximo", best.kg ? `${fmtNum(best.kg)} kg` : "-"],
+        [tx("Mejor serie"), best.set ? setText(best.set, e.type) : "-"],
+        [tx("1RM estimado"), best.e1rm ? `${fmtNum(best.e1rm, 1)} kg` : "-"],
+        [tx("Peso máximo"), best.kg ? `${fmtNum(best.kg)} kg` : "-"],
       ]
     : [
-        ["Mejor serie", best.set ? setText(best.set, e.type) : "-"],
-        ["Sesiones", String(sessions.length)],
-        ["Última vez", sessions[0] ? relDate(sessions[0].day) : "-"],
+        [tx("Mejor serie"), best.set ? setText(best.set, e.type) : "-"],
+        [tx("Sesiones"), String(sessions.length)],
+        [tx("Última vez"), sessions[0] ? relDate(sessions[0].day) : "-"],
       ];
   const date = (t: number) => `${new Date(t).getDate()} ${MONTHS[new Date(t).getMonth()]}`;
 
   return (
     <div className="mx-auto max-w-6xl">
       <button onClick={() => history.back()} className="-mt-2 mb-1 text-xs text-muted hover:text-fg max-md:h-11">
-        Volver
+        {tx("Volver")}
       </button>
-      <Page title={e.name} sub={capital(e.muscle)}>
+      <Page title={e.name} sub={capital(tr(e.muscle))}>
         {!sessions.length ? (
-          !loading && <Empty>Cuando hagas este ejercicio verás aquí tu mejor serie, tu progreso y cada sesión.</Empty>
+          !loading && <Empty>{tx("Cuando hagas este ejercicio verás aquí tu mejor serie, tu progreso y cada sesión.")}</Empty>
         ) : (
           <>
             <Stats items={stats} />
             <div className="gap-10 space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:space-y-0">
               <div className="space-y-6">
                 {points.length > 1 && (
-                  <Card title={weight ? "1RM estimado" : e.type === "time" ? "Mayor tiempo por sesión" : "Más repeticiones por sesión"}>
+                  <Card title={weight ? tx("1RM estimado") : e.type === "time" ? tx("Mayor tiempo por sesión") : tx("Más repeticiones por sesión")}>
                     <LineChart
                       points={points}
                       height={220}
                       formatAxis={(v) => (weight ? fmtNum(v, 1) : fmt(v))}
                       formatTime={date}
-                      label={`Progreso de ${e.name}: de ${fmt(points[0].v)} a ${fmt(points.at(-1)!.v)}`}
+                      label={tx("Progreso de {0}: de {1} a {2}", e.name, fmt(points[0].v), fmt(points.at(-1)!.v))}
                       tooltip={(i) => (
                         <>
                           <span className="num">{fmt(points[i].v)}</span>
@@ -395,7 +395,7 @@ export function ExercisePage({ id }: { id: string }) {
                 )}
                 {best.repsAt.size > 0 && weight && (
                   <section>
-                    <h2 className="text-sm font-medium">Más repeticiones por peso</h2>
+                    <h2 className="text-sm font-medium">{tx("Más repeticiones por peso")}</h2>
                     <ul className="num mt-2 border-t border-line text-sm">
                       {[...best.repsAt]
                         .sort((a, b) => b[0] - a[0])
@@ -411,7 +411,7 @@ export function ExercisePage({ id }: { id: string }) {
                 )}
               </div>
               <section>
-                <h2 className="text-sm font-medium">Sesiones</h2>
+                <h2 className="text-sm font-medium">{tx("Sesiones")}</h2>
                 <ul className="mt-2 border-t border-line">
                   {sessions.map((s) => (
                     <li key={s.id} className="border-b border-line">

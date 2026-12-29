@@ -9,6 +9,7 @@ import { CountdownIcon, GoalsIcon, HabitsIcon, PlannerIcon } from "@/components/
 import { Link } from "@/components/kit";
 import { useCalendars } from "@/lib/calendar";
 import { daysBetween } from "@/lib/dates";
+import { locale, tx } from "@/lib/i18n";
 import { useNow, useToday } from "@/lib/now";
 import { useItem, useItems, useSync } from "@/lib/store";
 
@@ -48,8 +49,8 @@ function Greeting({ today }: { today: string }) {
   const name = useItem("prefs", "prefs")?.name ?? "Fabian";
   const next = upcoming(useItems("countdown"), today)[0];
   const hour = now.getHours();
-  const hello = hour >= 5 && hour < 12 ? "Buenos días" : hour >= 12 && hour < 19 ? "Buenas tardes" : "Buenas noches";
-  const date = now.toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const hello = hour >= 5 && hour < 12 ? tx("Buenos días") : hour >= 12 && hour < 19 ? tx("Buenas tardes") : tx("Buenas noches");
+  const date = now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const left = daysBetween(today, `${today.slice(0, 4)}-12-31`);
   return (
     <header className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1 md:mt-6">
@@ -60,7 +61,7 @@ function Greeting({ today }: { today: string }) {
         <p className="mt-1 text-sm text-muted">{date[0].toUpperCase() + date.slice(1)}</p>
       </div>
       <p className="text-xs text-muted">
-        {left === 0 ? "Último día del año" : `${left === 1 ? "Queda 1 día" : `Quedan ${left} días`} del año`}
+        {left === 0 ? tx("Último día del año") : tx("{0} del año", left === 1 ? tx("Queda 1 día") : tx("Quedan {0} días", left))}
         {next && `. ${next.title}, ${inDays(next.left)}`}
       </p>
     </header>
@@ -75,14 +76,14 @@ function FirstSteps() {
   const calendars = useCalendars();
   if (habits && (goals || calendars?.length)) return null;
   const steps: [boolean, string, string, string, ComponentType<{ size?: number }>][] = [
-    [!habits, "/habitos", "Crea tu primer hábito", "Será una planta del jardín y crecerá con tu racha.", HabitsIcon],
-    [!calendars?.length, "/ajustes", "Conecta Google Calendar", "Tus eventos aparecerán junto a tus tareas.", PlannerIcon],
-    [!goals, "/metas", "Define una meta", "Con fecha, para ver si vas a tiempo.", GoalsIcon],
-    [!countdowns, "/cuentas", "Agrega una fecha importante", "Un viaje, un lanzamiento, un cumpleaños.", CountdownIcon],
+    [!habits, "/habitos", tx("Crea tu primer hábito"), tx("Será una planta del jardín y crecerá con tu racha."), HabitsIcon],
+    [!calendars?.length, "/ajustes", tx("Conecta Google Calendar"), tx("Tus eventos aparecerán junto a tus tareas."), PlannerIcon],
+    [!goals, "/metas", tx("Define una meta"), tx("Con fecha, para ver si vas a tiempo."), GoalsIcon],
+    [!countdowns, "/cuentas", tx("Agrega una fecha importante"), tx("Un viaje, un lanzamiento, un cumpleaños."), CountdownIcon],
   ];
   return (
-    <section aria-label="Primeros pasos">
-      <h2 className="mb-2 text-sm font-medium">Primeros pasos</h2>
+    <section aria-label={tx("Primeros pasos")}>
+      <h2 className="mb-2 text-sm font-medium">{tx("Primeros pasos")}</h2>
       <ul className="divide-y divide-line border-y border-line">
         {steps.map(
           ([show, to, title, why, Icon]) =>

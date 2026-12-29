@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 import { useSyncExternalStore } from "react";
 
 type Message = { text: string; undo?: () => void };
@@ -38,7 +39,7 @@ export function Toasts() {
                 show(null);
               }}
             >
-              Deshacer
+              {tx("Deshacer")}
             </button>
           )}
         </div>

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { relDate } from "@/lib/dates";
+import { inline, relDate } from "@/lib/dates";
 import { useToday } from "@/lib/now";
 import { colorVar, type Item, type Task } from "@/lib/os";
 import { parseQuick } from "@/lib/quickadd";
@@ -8,6 +8,7 @@ import { CheckIcon, ChevronIcon, PlusIcon, RefreshIcon } from "../icons";
 import { Check } from "../kit";
 import { toast } from "../Toast";
 import { complete, REPEAT } from "./actions";
+import { tx } from "@/lib/i18n";
 
 export const PRIORITY = { 1: "var(--down)", 2: "var(--c-amber)", 3: "var(--c-blue)", 4: "var(--faint)" };
 
@@ -17,7 +18,7 @@ export function TaskCheck({ t, size }: { t: Item<"task">; size?: number }) {
       on={!!t.done}
       size={size}
       color={PRIORITY[t.priority ?? 4]}
-      label={`${t.done ? "Reabrir" : "Completar"}: ${t.title}`}
+      label={`${t.done ? tx("Reabrir") : tx("Completar")}: ${t.title}`}
       onClick={() => complete(t)}
     />
   );
@@ -42,12 +43,12 @@ export function TaskMeta({ t, hideDay, project }: { t: Item<"task">; hideDay?: b
         </span>
       )}
       {(t.priority ?? 4) < 4 && (
-        <span className="num" style={{ color: PRIORITY[t.priority!] }} aria-label={`Prioridad ${t.priority}`}>
+        <span className="num" style={{ color: PRIORITY[t.priority!] }} aria-label={tx("Prioridad {0}", t.priority)}>
           P{t.priority}
         </span>
       )}
       {steps > 0 && (
-        <span className="num flex items-center gap-1" aria-label={`${t.steps!.filter((s) => s.done).length} de ${steps} pasos`}>
+        <span className="num flex items-center gap-1" aria-label={tx("{0} de {1} pasos", t.steps!.filter((s) => s.done).length, steps)}>
           <CheckIcon size={12} />
           {t.steps!.filter((s) => s.done).length}/{steps}
         </span>
@@ -101,7 +102,7 @@ export function Fold({ label, children }: { label: string; children: ReactNode }
 }
 
 /** Adds tasks from one line of text and shows what it understood. `defaults` fill what the text doesn't say. */
-export function QuickAdd({ defaults, placeholder = "Añadir tarea", plain }: { defaults?: Partial<Task>; placeholder?: string; plain?: boolean }) {
+export function QuickAdd({ defaults, placeholder = tx("Añadir tarea"), plain }: { defaults?: Partial<Task>; placeholder?: string; plain?: boolean }) {
   const [text, setText] = useState("");
   const today = useToday();
   const projects = useItems("project").filter((p) => !p.archived);
@@ -114,8 +115,8 @@ export function QuickAdd({ defaults, placeholder = "Añadir tarea", plain }: { d
     const task = { ...defaults, ...Object.fromEntries(Object.entries(q).filter(([, v]) => v !== undefined)), ...place, title: q.title };
     create("task", { ...task, order: nextOrder(getItems("task")), created: new Date().toISOString() });
     // It may have landed somewhere that isn't on screen.
-    if (place.project) toast(`Añadida a ${target!.name}`);
-    else if (defaults?.due && q.due && q.due !== defaults.due) toast(`Añadida para ${relDate(q.due).toLowerCase()}`);
+    if (place.project) toast(tx("Añadida a {0}", target!.name));
+    else if (defaults?.due && q.due && q.due !== defaults.due) toast(tx("Añadida para {0}", inline(relDate(q.due))));
     setText("");
   }
 
@@ -147,7 +148,7 @@ export function QuickAdd({ defaults, placeholder = "Añadir tarea", plain }: { d
           </span>
         )}
         {q.repeat && <span className="pt-1.5">{REPEAT[q.repeat]}</span>}
-        {q.priority && <span className="pt-1.5">Prioridad {q.priority}</span>}
+        {q.priority && <span className="pt-1.5">{tx("Prioridad {0}", q.priority)}</span>}
         {target && <span className="pt-1.5">{target.name}</span>}
       </div>
     </form>

@@ -1,3 +1,4 @@
+import { locale } from "./i18n";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { api } from "./api";
 import { addDays, day, ymd } from "./dates";
@@ -172,4 +173,4 @@ export async function calendarAction(body: { type: "add" | "remove" | "update" |
 
 /** Whether an event is on that local day. */
 export const isOn = (e: CalEvent, date: string) => ymd(e.start) <= date && (+e.end > +day(date) || ymd(e.start) === date);
-export const hhmm = (d: Date) => d.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export const hhmm = (d: Date) => d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

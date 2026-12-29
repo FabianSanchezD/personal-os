@@ -8,6 +8,7 @@ import { dayScore } from "@/lib/streak";
 import { tasksDone } from "@/lib/tasks";
 import { inDays, lastMonths, monthName, upcoming } from "./data";
 import { Block } from "./parts";
+import { tx } from "@/lib/i18n";
 
 /** Four figures of the month against the five before it. Hidden until there is something to compare. */
 export function Months({ today }: { today: string }) {
@@ -45,16 +46,16 @@ export function Months({ today }: { today: string }) {
     );
     const last = monthName(months[4]);
     return [
-      { label: "Tareas hechas", to: "/tareas", color: "indigo" as const, values: per((put) => days.forEach((d) => put(d.id, tasksDone(d)))), unit: "", diff: "", last },
-      { label: "Consistencia de hábitos", to: "/habitos", color: "green" as const, values: score, unit: "%", diff: " puntos", last },
-      { label: "Entrenos", to: "/fitness", color: "orange" as const, values: per((put) => workouts.forEach((w) => put(w.day, 1))), unit: "", diff: "", last },
-      { label: "Horas de aprendizaje", to: "/aprendizaje", color: "teal" as const, values: minutes.map((m) => Math.round(m / 6) / 10), unit: " h", diff: " h", last },
+      { label: tx("Tareas hechas"), to: "/tareas", color: "indigo" as const, values: per((put) => days.forEach((d) => put(d.id, tasksDone(d)))), unit: "", diff: "", last },
+      { label: tx("Consistencia de hábitos"), to: "/habitos", color: "green" as const, values: score, unit: "%", diff: tx(" puntos"), last },
+      { label: tx("Entrenos"), to: "/fitness", color: "orange" as const, values: per((put) => workouts.forEach((w) => put(w.day, 1))), unit: "", diff: "", last },
+      { label: tx("Horas de aprendizaje"), to: "/aprendizaje", color: "teal" as const, values: minutes.map((m) => Math.round(m / 6) / 10), unit: " h", diff: " h", last },
     ];
   }, [today, days, habits, logs, workouts, study]);
 
   if (cards.every((c) => c.values.every((v) => !v))) return null;
   return (
-    <section aria-label="Este mes" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+    <section aria-label={tx("Este mes")} className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
       {cards.map((c) => {
         const now = c.values[5];
         const change = Math.round((now - c.values[4]) * 10) / 10;
@@ -65,8 +66,8 @@ export function Months({ today }: { today: string }) {
               {now}
               {c.unit}
             </div>
-            <div className="mt-0.5 mb-3 text-xs text-muted">{change ? `${change > 0 ? "+" : "−"}${Math.abs(change)}${c.diff} contra ${c.last}` : `Igual que en ${c.last}`}</div>
-            <Bars values={c.values} color={colorVar(c.color)} label={`Últimos seis meses: ${c.values.join(", ")}`} />
+            <div className="mt-0.5 mb-3 text-xs text-muted">{change ? tx("{0}{1}{2} contra {3}", change > 0 ? "+" : "−", Math.abs(change), c.diff, c.last) : tx("Igual que en {0}", c.last)}</div>
+            <Bars values={c.values} color={colorVar(c.color)} label={tx("Últimos seis meses: {0}", c.values.join(", "))} />
           </Link>
         );
       })}
@@ -80,7 +81,7 @@ export function GoalsNext({ today }: { today: string }) {
   const next = goals.toSorted((a, b) => (a.due ?? "9").localeCompare(b.due ?? "9")).slice(0, 3);
   if (!next.length) return null;
   return (
-    <Block title="Metas" to="/metas">
+    <Block title={tx("Metas")} to="/metas">
       <ul className="divide-y divide-line border-y border-line">
         {next.map((g) => {
           const p = progress(g);
@@ -91,7 +92,7 @@ export function GoalsNext({ today }: { today: string }) {
                   <span className="truncate text-sm">{g.name}</span>
                   {g.due && (
                     <span className={`shrink-0 text-xs ${g.due < today ? "text-down" : "text-muted"}`}>
-                      {g.due < today ? `Venció el ${shortDate(g.due)}` : daysBetween(today, g.due) < 31 ? inDays(daysBetween(today, g.due)) : relDate(g.due)}
+                      {g.due < today ? tx("Venció el {0}", shortDate(g.due)) : daysBetween(today, g.due) < 31 ? inDays(daysBetween(today, g.due)) : relDate(g.due)}
                     </span>
                   )}
                 </div>
@@ -113,7 +114,7 @@ export function CountdownsNext({ today }: { today: string }) {
   const next = upcoming(useItems("countdown"), today).slice(0, 4);
   if (!next.length) return null;
   return (
-    <Block title="Cuentas regresivas" to="/cuentas">
+    <Block title={tx("Cuentas regresivas")} to="/cuentas">
       <ul className="divide-y divide-line border-y border-line">
         {next.map((c) => (
           <li key={c.id} className="flex items-center gap-4 py-2.5">
@@ -123,7 +124,7 @@ export function CountdownsNext({ today }: { today: string }) {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm">{c.title}</span>
               <span className="block text-xs text-muted">
-                {c.left === 1 ? "día" : "días"}, {shortDate(c.date)}
+                {c.left === 1 ? tx("día") : tx("días")}, {shortDate(c.date)}
               </span>
             </span>
           </li>

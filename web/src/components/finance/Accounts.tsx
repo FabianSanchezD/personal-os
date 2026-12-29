@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Portfolio, Profile } from "@/lib/types";
 import { CheckIcon, ChevronIcon, EditIcon, PlusIcon } from "../icons";
 import { fmtSigned, fmtUsd, Modal, tone } from "../ui";
+import { tx } from "@/lib/i18n";
 
 const edit = "flex size-11 shrink-0 items-center justify-center rounded-lg text-faint hover:bg-hover hover:text-fg";
 
@@ -19,7 +20,7 @@ export function ProfileSwitcher({
   onNew: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const name = profiles.find((p) => p.id === current)?.name ?? "Perfil";
+  const name = profiles.find((p) => p.id === current)?.name ?? tx("Perfil");
   const pick = (then: () => void) => () => {
     setOpen(false);
     then();
@@ -28,13 +29,13 @@ export function ProfileSwitcher({
     <>
       <button
         onClick={() => setOpen(true)}
-        aria-label={`Perfil ${name}, cambiar`}
+        aria-label={tx("Perfil {0}, cambiar", name)}
         className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs text-muted hover:border-line-strong hover:text-fg max-md:min-h-11"
       >
         <span className="max-w-40 truncate">{name}</span>
         <ChevronIcon size={14} />
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Perfiles">
+      <Modal open={open} onClose={() => setOpen(false)} title={tx("Perfiles")}>
         <ul className="divide-y divide-line">
           {profiles.map((p) => (
             <li key={p.id} className="flex items-center gap-1">
@@ -46,7 +47,7 @@ export function ProfileSwitcher({
                 <span className="truncate">{p.name}</span>
                 {p.id === current && <CheckIcon size={16} />}
               </button>
-              <button onClick={pick(() => onRename(p))} aria-label={`Editar el perfil ${p.name}`} title="Editar" className={edit}>
+              <button onClick={pick(() => onRename(p))} aria-label={tx("Editar el perfil {0}", p.name)} title={tx("Editar")} className={edit}>
                 <EditIcon size={16} />
               </button>
             </li>
@@ -54,7 +55,7 @@ export function ProfileSwitcher({
         </ul>
         <button onClick={pick(onNew)} className="mt-2 flex min-h-11 items-center gap-2 px-2 text-sm text-muted hover:text-fg">
           <PlusIcon size={16} />
-          Nuevo perfil
+          {tx("Nuevo perfil")}
         </button>
       </Modal>
     </>
@@ -91,7 +92,7 @@ export function Subportfolios({
         </span>
       </button>
       {pf ? (
-        <button onClick={() => onEdit(pf)} aria-label={`Editar ${name}`} title="Renombrar o eliminar" className={edit}>
+        <button onClick={() => onEdit(pf)} aria-label={tx("Editar {0}", name)} title={tx("Renombrar o eliminar")} className={edit}>
           <EditIcon size={16} />
         </button>
       ) : (
@@ -100,16 +101,16 @@ export function Subportfolios({
     </li>
   );
   return (
-    <section aria-label="Subportafolios">
+    <section aria-label={tx("Subportafolios")}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium">Subportafolios</h2>
+        <h2 className="text-sm font-medium">{tx("Subportafolios")}</h2>
         <button onClick={onNew} className="flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-fg md:min-h-8">
           <PlusIcon size={14} />
-          Nuevo
+          {tx("Nuevo")}
         </button>
       </div>
       <ul className="grid border-t border-line sm:grid-cols-2 sm:gap-x-4">
-        {row("all", "Todos", all)}
+        {row("all", tx("Todos"), all)}
         {portfolios.map((pf) => row(pf.id, pf.name, totals.get(pf.id)!, pf))}
       </ul>
     </section>

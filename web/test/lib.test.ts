@@ -65,7 +65,7 @@ test("reminders warn about the second and third miss", () => {
   const list = listReminders({ notify: { morning: "", habits: false } }, [], [habit({ created: addDays(iso(), -5) })], recent([-3, -2, -1]), [], Date.now());
   const titles = list.map((r) => [Math.round((r.at - Date.now()) / day), r.title]);
   // Done until yesterday: if today and tomorrow are missed, tomorrow warns once and the day after is the last chance.
-  assert.deepEqual(titles.map((t) => t[1]), ["No falles dos veces", "Hoy, o se rompe la racha"]);
+  assert.deepEqual(titles.map((t) => t[1]), ["Don't miss twice", "Today, or the streak breaks"]);
   assert.ok(list.every((r) => r.at > Date.now()));
 });
 

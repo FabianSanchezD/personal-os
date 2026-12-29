@@ -1,7 +1,8 @@
 import { memo, useCallback, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { MONTHS, weekday, ymd } from "@/lib/dates";
+import { MONTHS, WEEKDAYS, weekday, ymd } from "@/lib/dates";
 import { useToday } from "@/lib/now";
 import { pixel } from "./kit";
+import { tx } from "@/lib/i18n";
 
 /** A year as GitHub draws it: weeks are columns, Monday on top. One path per shade, so 365 days cost a handful of nodes. */
 const PITCH = 13;
@@ -123,7 +124,7 @@ export const YearGrid = memo(function YearGrid({ year, level, color, label, onPi
         : {
             role: "application",
             tabIndex: 0,
-            "aria-label": `Año ${year}. Usa las flechas para elegir un día.`,
+            "aria-label": tx("Año {0}. Usa las flechas para elegir un día.", year),
             onKeyDown: onKey,
             onPointerDown: (e) => (pointer.current = e.pointerType),
             onPointerMove: (e) => e.pointerType === "mouse" && setHover(at(e)),
@@ -173,7 +174,7 @@ export const YearGrid = memo(function YearGrid({ year, level, color, label, onPi
       <div className="flex gap-2">
         <div aria-hidden className="flex shrink-0 flex-col text-[11px] leading-none text-faint">
           <span style={{ flexGrow: TOP, flexBasis: 0 }} />
-          {["L", "", "X", "", "V", "", "D"].map((d, i) => (
+          {WEEKDAYS.map((name, i) => (i % 2 ? "" : name)).map((d, i) => (
             <span key={i} className="flex min-h-0 w-2.5 items-center" style={{ flexGrow: i === 6 ? CELL : PITCH, flexBasis: 0 }}>
               {d}
             </span>
@@ -184,7 +185,7 @@ export const YearGrid = memo(function YearGrid({ year, level, color, label, onPi
         </div>
       </div>
       <div className="mt-2 flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-[18px] text-xs text-muted pointer-coarse:min-h-11">
-        <span aria-live="polite">{shown ? label(shown) : "Elige un día para ver el detalle."}</span>
+        <span aria-live="polite">{shown ? label(shown) : tx("Elige un día para ver el detalle.")}</span>
         {touched && editable && onPick && pickLabel && (
           <button type="button" onClick={() => onPick(shown)} className="h-11 rounded-lg border border-line px-3 text-fg">
             {pickLabel(shown)}
@@ -200,11 +201,11 @@ export function YearNav({ year, onChange, min }: { year: number; onChange: (y: n
   const btn = "flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg disabled:opacity-30 pointer-coarse:h-11 pointer-coarse:w-11";
   return (
     <div className="flex items-center">
-      <button type="button" className={btn} aria-label="Año anterior" disabled={min !== undefined && year <= min} onClick={() => onChange(year - 1)}>
+      <button type="button" className={btn} aria-label={tx("Año anterior")} disabled={min !== undefined && year <= min} onClick={() => onChange(year - 1)}>
         ‹
       </button>
       <span className="num w-12 text-center text-sm">{year}</span>
-      <button type="button" className={btn} aria-label="Año siguiente" disabled={year >= current} onClick={() => onChange(year + 1)}>
+      <button type="button" className={btn} aria-label={tx("Año siguiente")} disabled={year >= current} onClick={() => onChange(year + 1)}>
         ›
       </button>
     </div>

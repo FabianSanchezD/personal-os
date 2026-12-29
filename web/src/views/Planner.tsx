@@ -5,9 +5,11 @@ import { TaskEditor, type Editing } from "@/components/tasks/TaskEditor";
 import { WeekGrid, type DayData } from "@/components/tasks/WeekGrid";
 import { ChevronIcon, PlusIcon } from "@/components/icons";
 import { ColorPicker, Link, Page } from "@/components/kit";
+import { capital } from "@/components/fitness/Picker";
 import { Button, Modal, Segmented } from "@/components/ui";
 import { seriesOf, useCalendars, useEventColor, useEvents, type CalEvent } from "@/lib/calendar";
-import { addDays, daysBetween, shortDate, startOfWeek, WEEKDAYS, WEEKDAYS_LONG, weekday, ymd } from "@/lib/dates";
+import { addDays, daysBetween, MONTHS_LONG, shortDate, startOfWeek, WEEKDAYS, WEEKDAYS_LONG, weekday, ymd } from "@/lib/dates";
+import { tx } from "@/lib/i18n";
 import { useToday } from "@/lib/now";
 import { colorVar } from "@/lib/os";
 import { remove, upsert, useItem, useItems } from "@/lib/store";
@@ -23,7 +25,6 @@ const useWide = () =>
     () => wide.matches,
   );
 
-const MONTHS_LONG = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const longDate = (s: string) => `${WEEKDAYS_LONG[weekday(s)]} ${shortDate(s)}`;
 const addMonths = (s: string, n: number) => ymd(new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1 + n, 1));
 
@@ -66,16 +67,16 @@ export function Planner() {
   }, [date, month]);
 
   const title = month
-    ? `${MONTHS_LONG[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`
-    : `${shortDate(first)} al ${shortDate(addDays(first, 6))}`;
-  const what = month ? "Mes" : "Semana";
+    ? `${capital(MONTHS_LONG[Number(date.slice(5, 7)) - 1])} ${date.slice(0, 4)}`
+    : tx("{0} al {1}", shortDate(first), shortDate(addDays(first, 6)));
+  const what = month ? tx("Mes") : tx("Semana");
   const arrow = "flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg max-md:h-11 max-md:w-11";
 
   const connect = calendars?.length === 0 && (
     <p className="text-xs text-muted">
-      Para ver aquí tus eventos,{" "}
+      {tx("Para ver aquí tus eventos,")}{" "}
       <Link to="/ajustes" className="text-fg underline underline-offset-4 max-md:py-3">
-        conecta Google Calendar
+        {tx("conecta Google Calendar")}
       </Link>
       .
     </p>
@@ -89,15 +90,15 @@ export function Planner() {
       actions={
         <>
           <div className="flex items-center">
-            <button type="button" aria-label={`${what} anterior`} onClick={() => step(-1)} className={arrow}>
+            <button type="button" aria-label={tx("{0} anterior", what)} onClick={() => step(-1)} className={arrow}>
               <span className="rotate-90">
                 <ChevronIcon />
               </span>
             </button>
             <button type="button" onClick={() => setPicked(null)} className="h-8 rounded-lg px-2.5 text-sm text-muted hover:bg-hover hover:text-fg max-md:h-11">
-              Hoy
+              {tx("Hoy")}
             </button>
-            <button type="button" aria-label={`${what} siguiente`} onClick={() => step(1)} className={arrow}>
+            <button type="button" aria-label={tx("{0} siguiente", what)} onClick={() => step(1)} className={arrow}>
               <span className="-rotate-90">
                 <ChevronIcon />
               </span>
@@ -109,13 +110,13 @@ export function Planner() {
                 value={view}
                 onChange={setView}
                 options={[
-                  { value: "week", label: "Semana" },
-                  { value: "month", label: "Mes" },
+                  { value: "week", label: tx("Semana") },
+                  { value: "month", label: tx("Mes") },
                 ]}
               />
               <Button className="flex items-center gap-1.5" onClick={() => setEditing({ due: date })}>
                 <PlusIcon size={14} />
-                Tarea
+                {tx("Tarea")}
               </Button>
             </>
           )}
@@ -172,7 +173,7 @@ function Month({ days, month, today, colorOf, onEvent, onTask, onDay }: ViewProp
           <div key={date} className={`min-h-28 min-w-0 border-t border-line p-1.5 ${i % 7 ? "border-l" : ""}`}>
             <button
               type="button"
-              aria-label={`Ver la semana del ${longDate(date)}`}
+              aria-label={tx("Ver la semana del {0}", longDate(date))}
               aria-current={date === today ? "date" : undefined}
               onClick={() => onDay(date)}
               className={`num mb-1 rounded-md px-1.5 py-0.5 text-xs ${date === today ? "bg-fg text-bg" : `hover:bg-hover ${date.startsWith(month) ? "text-fg" : "text-faint"}`}`}
@@ -194,7 +195,7 @@ function Month({ days, month, today, colorOf, onEvent, onTask, onDay }: ViewProp
               </div>
             ))}
             {entries.length > 3 && (
-              <button type="button" onClick={() => onDay(date)} className="num px-1 text-xs text-muted hover:text-fg" aria-label={`${entries.length - 3} más`}>
+              <button type="button" onClick={() => onDay(date)} className="num px-1 text-xs text-muted hover:text-fg" aria-label={tx("{0} más", entries.length - 3)}>
                 +{entries.length - 3}
               </button>
             )}
@@ -219,7 +220,7 @@ function Agenda({ days, date, today, colorOf, onPick, onEvent, onTask }: ViewPro
               key={d.date}
               type="button"
               aria-pressed={on}
-              aria-label={`${longDate(d.date)}, ${d.entries.length} en la agenda`}
+              aria-label={tx("{0}, {1} en la agenda", longDate(d.date), d.entries.length)}
               onClick={() => onPick(d.date)}
               className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl ${on ? "bg-active" : ""}`}
             >
@@ -238,16 +239,16 @@ function Agenda({ days, date, today, colorOf, onPick, onEvent, onTask }: ViewPro
               <span className="num">
                 {habits.done}/{habits.total}
               </span>{" "}
-              hábitos
+              {tx("hábitos")}
             </span>
           )}
         </div>
-        <QuickAdd key={date} defaults={{ due: date }} placeholder="Añadir tarea a este día" />
+        <QuickAdd key={date} defaults={{ due: date }} placeholder={tx("Añadir tarea a este día")} />
         <ul className="mt-2">
           {entries.map((e) => (
             <AgendaRow key={e.id} e={e} color={e.event && colorOf(e.event)} onOpen={() => (e.task ? onTask(e.task) : onEvent(e.event!))} />
           ))}
-          {!entries.length && <li className="py-4 text-sm text-muted">Nada en la agenda de este día.</li>}
+          {!entries.length && <li className="py-4 text-sm text-muted">{tx("Nada en la agenda de este día.")}</li>}
         </ul>
       </section>
     </>
@@ -263,7 +264,7 @@ function AgendaRow({ e, color, onOpen }: { e: Entry; color?: string; onOpen: () 
         <span className={`block text-sm break-words ${e.task?.done ? "text-faint line-through" : ""}`}>{e.title}</span>
         {e.event && (e.start !== null || e.event.location) && (
           <span className="mt-0.5 block truncate text-xs text-muted">
-            {e.start === null ? e.event.location : `Hasta las ${toTime(e.end % 1440)}${e.event.location ? `, ${e.event.location}` : ""}`}
+            {e.start === null ? e.event.location : tx("Hasta las {0}{1}", toTime(e.end % 1440), e.event.location ? `, ${e.event.location}` : "")}
           </span>
         )}
       </button>
@@ -292,13 +293,13 @@ function EventDetail({ e, calendar, onClose }: { e: CalEvent; calendar?: string;
   const last = e.allDay ? addDays(ymd(e.end), -1) : ymd(e.end);
   const when = e.allDay
     ? last > from
-      ? `${longDate(from)} al ${longDate(last)}`
-      : `${longDate(from)}, todo el día`
+      ? tx("{0} al {1}", longDate(from), longDate(last))
+      : tx("{0}, todo el día", longDate(from))
     : last > from
       ? `${longDate(from)}, ${timeRange(e)} (${longDate(last)})`
       : `${longDate(from)}, ${timeRange(e)}`;
   return (
-    <Modal open onClose={onClose} title={calendar ?? "Evento"}>
+    <Modal open onClose={onClose} title={calendar ?? tx("Evento")}>
       <h3 className="text-base font-medium break-words">{e.title}</h3>
       <p className="mt-1 text-sm text-muted">{when[0].toUpperCase() + when.slice(1)}</p>
       {e.location && e.location !== link?.href && <p className="mt-1 text-sm break-words text-muted">{e.location}</p>}
@@ -309,15 +310,15 @@ function EventDetail({ e, calendar, onClose }: { e: CalEvent; calendar?: string;
           rel="noreferrer"
           className="mt-5 flex h-11 items-center justify-center rounded-lg bg-fg text-sm font-medium text-bg hover:opacity-85 md:h-9"
         >
-          {MEETING.test(link.hostname) ? "Unirse" : "Abrir enlace"}
+          {MEETING.test(link.hostname) ? tx("Unirse") : tx("Abrir enlace")}
         </a>
       )}
       <div className="mt-5 border-t border-line pt-4">
         <div className="flex min-h-5 items-center justify-between text-xs text-muted">
-          <span>Color, también en sus repeticiones</span>
+          <span>{tx("Color, también en sus repeticiones")}</span>
           {own && (
             <button type="button" onClick={() => remove("evcolor", series)} className="hover:text-fg pointer-coarse:-my-3 pointer-coarse:py-3">
-              Usar el del calendario
+              {tx("Usar el del calendario")}
             </button>
           )}
         </div>

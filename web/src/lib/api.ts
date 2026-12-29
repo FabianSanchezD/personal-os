@@ -1,3 +1,4 @@
+import { tr, tx } from "./i18n";
 import { useSyncExternalStore } from "react";
 
 /** Set when the server asks for the password; the app then shows the login screen. */
@@ -39,10 +40,10 @@ export async function api<T>(path: string, body?: unknown, init?: RequestInit): 
       ...init,
     });
   } catch {
-    throw new ApiError("Sin conexión", 0);
+    throw new ApiError(tx("Sin conexión"), 0);
   }
   const j = await r.json().catch(() => null);
   if (r.status === 401 && j?.login) setLocked(true);
-  if (!r.ok || j === null) throw new ApiError(j?.error ?? "Error del servidor", r.status);
+  if (!r.ok || j === null) throw new ApiError(j?.error ? tr(j.error) : tx("Error del servidor"), r.status);
   return j as T;
 }

@@ -10,12 +10,13 @@ import { create, useItems } from "@/lib/store";
 import { editDraft, finished, getDraft, primeSound, setDraft, signal, startWorkout, useDraft, useTick, type Draft } from "./draft";
 import { big } from "./Picker";
 import { SetsEditor } from "./Sets";
+import { tx } from "@/lib/i18n";
 
 export function discard() {
   const old = getDraft();
   setDraft(null);
   go("/fitness", true);
-  toast("Entreno descartado", () => {
+  toast(tx("Entreno descartado"), () => {
     if (getDraft()) return;
     setDraft(old);
     go("/fitness/entreno");
@@ -51,8 +52,8 @@ export function Active() {
   const draft = useDraft();
   if (!draft) {
     return (
-      <Empty action={<Button className={big} onClick={() => startWorkout()}>Empezar entreno libre</Button>}>
-        No hay un entreno en curso. Empieza uno libre o elige una rutina en Fitness.
+      <Empty action={<Button className={big} onClick={() => startWorkout()}>{tx("Empezar entreno libre")}</Button>}>
+        {tx("No hay un entreno en curso. Empieza uno libre o elige una rutina en Fitness.")}
       </Empty>
     );
   }
@@ -79,7 +80,7 @@ function Workout({ draft }: { draft: Draft }) {
     create(
       "workout",
       {
-        name: draft.name.trim() || "Entreno",
+        name: draft.name.trim() || tx("Entreno"),
         ...(draft.routine ? { routine: draft.routine } : {}),
         day: ymd(new Date(draft.start)),
         start: new Date(draft.start).toISOString(),
@@ -102,13 +103,13 @@ function Workout({ draft }: { draft: Draft }) {
           <p className="num text-xs text-muted">
             <Elapsed start={draft.start} />
             <span className="ml-3">
-              {checked}/{planned} series
+              {checked}/{planned} {tx("series")}
             </span>
             <span className="ml-3 md:hidden">{fmtVolume(volume(so))}</span>
           </p>
         </div>
         <Button className="h-11 px-4 !text-sm md:h-9" onClick={tryFinish}>
-          Terminar
+          {tx("Terminar")}
         </Button>
       </header>
 
@@ -128,8 +129,8 @@ function Workout({ draft }: { draft: Draft }) {
             }}
           />
           <textarea
-            aria-label="Nota del entreno"
-            placeholder="Nota del entreno"
+            aria-label={tx("Nota del entreno")}
+            placeholder={tx("Nota del entreno")}
             rows={2}
             className={`${inputCls} mt-4`}
             value={draft.note ?? ""}
@@ -137,10 +138,10 @@ function Workout({ draft }: { draft: Draft }) {
           />
           <div className="mt-4 flex gap-2">
             <Button variant="danger" className="h-11 px-4 !text-sm md:h-9" onClick={discard}>
-              Descartar
+              {tx("Descartar")}
             </Button>
             <Button className="h-11 flex-1 !text-sm md:h-9" onClick={tryFinish}>
-              Terminar
+              {tx("Terminar")}
             </Button>
           </div>
         </div>
@@ -149,11 +150,11 @@ function Workout({ draft }: { draft: Draft }) {
           <div className="sticky top-20 space-y-6 pt-4">
             <dl className="grid grid-cols-2 gap-4">
               <div>
-                <dt className="text-xs text-muted">Volumen</dt>
+                <dt className="text-xs text-muted">{tx("Volumen")}</dt>
                 <dd className="num mt-1 text-lg">{fmtVolume(volume(so))}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Series</dt>
+                <dt className="text-xs text-muted">{tx("Series")}</dt>
                 <dd className="num mt-1 text-lg">{setCount(so)}</dd>
               </div>
             </dl>
@@ -176,27 +177,27 @@ function Workout({ draft }: { draft: Draft }) {
         </aside>
       </div>
 
-      <Modal open={asking === "left"} onClose={() => setAsking(null)} title="Terminar entreno">
+      <Modal open={asking === "left"} onClose={() => setAsking(null)} title={tx("Terminar entreno")}>
         <p className="text-sm text-muted">
-          {so.left === 1 ? "Queda 1 serie sin marcar y no se guardará." : `Quedan ${so.left} series sin marcar y no se guardarán.`}
+          {so.left === 1 ? tx("Queda 1 serie sin marcar y no se guardará.") : tx("Quedan {0} series sin marcar y no se guardarán.", so.left)}
         </p>
         <div className="mt-5 flex gap-2">
           <Button variant="ghost" className="h-11 flex-1 !text-sm" onClick={() => setAsking(null)}>
-            Seguir
+            {tx("Seguir")}
           </Button>
           <Button className="h-11 flex-1 !text-sm" onClick={finish}>
-            Guardar {count(checked, "serie")}
+            {tx("Guardar")} {count(checked, tx("serie"))}
           </Button>
         </div>
       </Modal>
-      <Modal open={asking === "none"} onClose={() => setAsking(null)} title="Nada que guardar">
-        <p className="text-sm text-muted">No has marcado ninguna serie. Marca las que hiciste o descarta el entreno.</p>
+      <Modal open={asking === "none"} onClose={() => setAsking(null)} title={tx("Nada que guardar")}>
+        <p className="text-sm text-muted">{tx("No has marcado ninguna serie. Marca las que hiciste o descarta el entreno.")}</p>
         <div className="mt-5 flex gap-2">
           <Button variant="danger" className="h-11 flex-1 !text-sm" onClick={discard}>
-            Descartar
+            {tx("Descartar")}
           </Button>
           <Button className="h-11 flex-1 !text-sm" onClick={() => setAsking(null)}>
-            Seguir
+            {tx("Seguir")}
           </Button>
         </div>
       </Modal>
@@ -228,7 +229,7 @@ function Countdown({ rest }: { rest: NonNullable<Draft["rest"]> }) {
   return (
     <div
       role="timer"
-      aria-label="Descanso"
+      aria-label={tx("Descanso")}
       className="fixed inset-x-0 bottom-[calc(3.75rem+1px+env(safe-area-inset-bottom))] z-30 border-t border-line-strong bg-surface md:bottom-0 md:left-56"
     >
       <div className="h-0.5 bg-active">
@@ -236,15 +237,15 @@ function Countdown({ rest }: { rest: NonNullable<Draft["rest"]> }) {
       </div>
       <div className="mx-auto flex h-13 max-w-6xl items-center gap-1 px-4 md:px-6">
         <span className="num text-xl">{clock(left)}</span>
-        <span className="ml-2 flex-1 text-xs text-muted">Descanso</span>
-        <button className={`num ${btn}`} aria-label="15 segundos menos" onClick={() => shift(-15)}>
+        <span className="ml-2 flex-1 text-xs text-muted">{tx("Descanso")}</span>
+        <button className={`num ${btn}`} aria-label={tx("15 segundos menos")} onClick={() => shift(-15)}>
           -15
         </button>
-        <button className={`num ${btn}`} aria-label="15 segundos más" onClick={() => shift(15)}>
+        <button className={`num ${btn}`} aria-label={tx("15 segundos más")} onClick={() => shift(15)}>
           +15
         </button>
         <button className={`${btn} !text-fg`} onClick={() => setRest(undefined)}>
-          Saltar
+          {tx("Saltar")}
         </button>
       </div>
     </div>

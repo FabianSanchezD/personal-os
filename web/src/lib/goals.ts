@@ -1,4 +1,5 @@
 import { daysBetween, shortDate } from "./dates";
+import { lang, tx } from "./i18n";
 import { useToday } from "./now";
 import type { Goal, Item } from "./os";
 import { netWorth, usePortfolio } from "./portfolio";
@@ -38,29 +39,29 @@ export function goalAmount(n: number, unit: string) {
 
 /** "19 de 24 libros". */
 export function goalSummary(p: GoalProgress) {
-  return `${p.value === null ? "--" : figure(p.value, p.unit)} de ${goalAmount(p.target, p.unit)}`;
+  return tx("{0} de {1}", p.value === null ? "--" : figure(p.value, p.unit), goalAmount(p.target, p.unit));
 }
 
 function span(days: number) {
   const [n, one, many] =
-    days < 14 ? [days, "día", "días"] : days < 60 ? [Math.round(days / 7), "semana", "semanas"] : [Math.round(days / 30.4), "mes", "meses"];
+    days < 14 ? [days, tx("día"), tx("días")] : days < 60 ? [Math.round(days / 7), tx("semana"), tx("semanas")] : [Math.round(days / 30.4), tx("mes"), tx("meses")];
   return `${n} ${n === 1 ? one : many}`;
 }
 
 function paceOf(g: Item<"goal">, p: Omit<GoalProgress, "pace">, today: string) {
-  if (g.done) return `Lograda el ${shortDate(g.done)}`;
-  if (p.reached) return "Ya llegaste a la meta";
+  if (g.done) return tx("Lograda el {0}", shortDate(g.done));
+  if (p.reached) return tx("Ya llegaste a la meta");
   if (!g.due || p.value === null) return null;
   const rest = Math.round(Math.abs(p.target - p.value) * 100) / 100;
-  const missing = `${rest === 1 ? "Te falta" : "Te faltan"} ${goalAmount(rest, p.unit)}`;
+  const missing = rest === 1 && lang === "es" ? `Te falta ${goalAmount(rest, p.unit)}` : tx("Te faltan {0}", goalAmount(rest, p.unit));
   const left = daysBetween(today, g.due);
-  if (left < 0) return `Venció hace ${span(-left)}. ${missing}`;
+  if (left < 0) return tx("Venció hace {0}. {1}", span(-left), missing);
   // How many days of schedule the progress is worth, against the days that have gone by.
   const total = daysBetween(g.created, g.due);
   const ahead = Math.round(p.pct * total - daysBetween(g.created, today));
-  if (ahead >= 1) return `Vas ${span(ahead)} adelante`;
-  if (ahead === 0 && left > 14) return "Vas al día";
-  return left === 0 ? `${missing} y vence hoy` : `${missing} en ${span(left)}`;
+  if (ahead >= 1) return tx("Vas {0} adelante", span(ahead));
+  if (ahead === 0 && left > 14) return tx("Vas al día");
+  return left === 0 ? tx("{0} y vence hoy", missing) : tx("{0} en {1}", missing, span(left));
 }
 
 /**
@@ -89,7 +90,7 @@ export function useGoalProgress(goals: Pick<Goal, "source">[]) {
       start = 0;
       target = mine.length;
       value = mine.filter((t) => t.done).length;
-      unit = "tareas";
+      unit = tx("tareas");
     } else if (g.source === "habit") {
       const need = habits.find((h) => h.id === g.ref)?.target || 1;
       let count = 0;
@@ -112,6 +113,6 @@ export function useGoalProgress(goals: Pick<Goal, "source">[]) {
     const total = g.due ? daysBetween(g.created, g.due) : 0;
     const expected = g.due ? (total > 0 ? clamp(daysBetween(g.created, today) / total) : 1) : null;
     const p = { value, start, target, unit, pct, expected, reached };
-    return { ...p, pace: empty ? "El proyecto aún no tiene tareas" : paceOf(g, p, today) };
+    return { ...p, pace: empty ? tx("El proyecto aún no tiene tareas") : paceOf(g, p, today) };
   };
 }

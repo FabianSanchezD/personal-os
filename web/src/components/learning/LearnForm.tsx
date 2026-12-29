@@ -6,11 +6,12 @@ import { ColorPicker } from "../kit";
 import { toast } from "../Toast";
 import { Button, Field, inputCls, Modal, Segmented } from "../ui";
 import { minutesOn } from "./study";
+import { tx } from "@/lib/i18n";
 
 export const TYPES: { value: Learning["type"]; label: string; unit: string }[] = [
-  { value: "curso", label: "Curso", unit: "lecciones" },
-  { value: "libro", label: "Libro", unit: "páginas" },
-  { value: "tema", label: "Tema", unit: "temas" },
+  { value: "curso", label: tx("Curso"), unit: "lecciones" },
+  { value: "libro", label: tx("Libro"), unit: tx("páginas") },
+  { value: "tema", label: tx("Tema"), unit: "temas" },
   { value: "video", label: "Video", unit: "videos" },
 ];
 
@@ -59,10 +60,10 @@ export function LearnForm({ item, onClose }: { item?: Item<"learn">; onClose: ()
   }
 
   return (
-    <Modal open onClose={onClose} title={item ? "Editar" : "Agregar a aprendizaje"}>
+    <Modal open onClose={onClose} title={item ? tx("Editar") : tx("Agregar a aprendizaje")}>
       <form onSubmit={save} className="space-y-3">
-        <Field label="Título">
-          <input className={inputCls} autoFocus={!item} placeholder="Hábitos atómicos" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <Field label={tx("Título")}>
+          <input className={inputCls} autoFocus={!item} placeholder={tx("Hábitos atómicos")} value={title} onChange={(e) => setTitle(e.target.value)} />
         </Field>
         <div className="space-y-3 max-md:[&_button]:min-h-11">
           <Segmented value={type} onChange={setType} options={TYPES} />
@@ -70,31 +71,31 @@ export function LearnForm({ item, onClose }: { item?: Item<"learn">; onClose: ()
             value={status}
             onChange={setStatus}
             options={[
-              { value: "active", label: "En curso" },
-              { value: "next", label: "Siguiente" },
-              { value: "done", label: "Terminado" },
+              { value: "active", label: tx("En curso") },
+              { value: "next", label: tx("Siguiente") },
+              { value: "done", label: tx("Terminado") },
             ]}
           />
         </div>
         <div className="grid grid-cols-3 gap-3">
-          <Field label="Vas en">
+          <Field label={tx("Vas en")}>
             <input type="number" min="0" step="any" inputMode="decimal" className={`${inputCls} num`} value={current} onChange={(e) => setCurrent(e.target.value)} />
           </Field>
-          <Field label="De">
+          <Field label={tx("De")}>
             <input type="number" min="0" step="any" inputMode="decimal" className={`${inputCls} num`} value={total} onChange={(e) => setTotal(e.target.value)} />
           </Field>
-          <Field label="Unidad">
+          <Field label={tx("Unidad")}>
             <input className={inputCls} placeholder={usual} value={unit} onChange={(e) => setUnit(e.target.value)} />
           </Field>
         </div>
-        <Field label="Enlace">
-          <input className={inputCls} inputMode="url" placeholder="Opcional" value={url} onChange={(e) => setUrl(e.target.value)} />
+        <Field label={tx("Enlace")}>
+          <input className={inputCls} inputMode="url" placeholder={tx("Opcional")} value={url} onChange={(e) => setUrl(e.target.value)} />
         </Field>
-        <Field label="Notas">
-          <textarea className={inputCls} rows={3} placeholder="Opcional" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <Field label={tx("Notas")}>
+          <textarea className={inputCls} rows={3} placeholder={tx("Opcional")} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
         {item && (
-          <Field label="Minutos de estudio de hoy">
+          <Field label={tx("Minutos de estudio de hoy")}>
             <input type="number" min="0" inputMode="numeric" className={`${inputCls} num`} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
           </Field>
         )}
@@ -110,17 +111,17 @@ export function LearnForm({ item, onClose }: { item?: Item<"learn">; onClose: ()
               onClick={() => {
                 const undo = remove("learn", item.id);
                 onClose();
-                toast("Borrado", undo);
+                toast(tx("Borrado"), undo);
               }}
             >
-              Borrar
+              {tx("Borrar")}
             </Button>
           )}
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button type="submit" disabled={!title.trim()}>
-            {item ? "Guardar" : "Agregar"}
+            {item ? tx("Guardar") : tx("Agregar")}
           </Button>
         </div>
       </form>

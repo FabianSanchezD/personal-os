@@ -1,3 +1,4 @@
+import { tx } from "@/lib/i18n";
 import type { ReactNode } from "react";
 
 /** Settings group: what it is on the left, its controls on the right (stacked on the phone). */
@@ -35,4 +36,4 @@ export function Switch({ on, label, onChange }: { on: boolean; label: string; on
   );
 }
 
-export const message = (e: unknown) => (e instanceof Error ? e.message : "No se pudo completar");
+export const message = (e: unknown) => (e instanceof Error ? e.message : tx("No se pudo completar"));

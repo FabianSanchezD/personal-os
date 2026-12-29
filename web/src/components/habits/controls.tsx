@@ -3,6 +3,7 @@ import { toast } from "@/components/Toast";
 import { addDays, WEEKDAYS, weekday } from "@/lib/dates";
 import { colorVar, type Item } from "@/lib/os";
 import { dayText, goalOf, logDay, longDate } from "./data";
+import { tx } from "@/lib/i18n";
 
 type Props = { h: Item<"habit">; values: Map<string, number>; today: string };
 
@@ -13,7 +14,7 @@ export function Mark({ h, values, today, date = today }: Props & { date?: string
   const done = value >= target;
   const toggle = () => {
     logDay(h, date, done ? 0 : target, today);
-    if (value > 0 && value !== target) toast(`${h.name}: ${done ? "borrado" : "completado"}`, () => logDay(h, date, value, today));
+    if (value > 0 && value !== target) toast(`${h.name}: ${done ? tx("borrado") : tx("completado")}`, () => logDay(h, date, value, today));
   };
   if (target === 1 || done)
     return (
@@ -26,7 +27,7 @@ export function Mark({ h, values, today, date = today }: Props & { date?: string
       type="button"
       role="checkbox"
       aria-checked={false}
-      aria-label={`Completar ${h.name}, ${value} de ${target}`}
+      aria-label={tx("Completar {0}, {1} de {2}", h.name, value, target)}
       onClick={toggle}
       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
     >
@@ -48,7 +49,7 @@ export function Stepper({ h, values, today, date = today }: Props & { date?: str
   const box = "flex h-7 w-7 items-center justify-center rounded-md border border-line group-enabled/step:group-hover/step:border-line-strong group-enabled/step:group-hover/step:text-fg";
   return (
     <span className="flex items-center gap-1.5 text-xs text-muted">
-      <button type="button" className={btn} disabled={value <= 0} aria-label={`Restar ${step} a ${h.name}`} onClick={() => set(value - step)}>
+      <button type="button" className={btn} disabled={value <= 0} aria-label={tx("Restar {0} a {1}", step, h.name)} onClick={() => set(value - step)}>
         <span className={box}>−</span>
       </button>
       <input
@@ -58,7 +59,7 @@ export function Stepper({ h, values, today, date = today }: Props & { date?: str
         min="0"
         step="any"
         defaultValue={value}
-        aria-label={`Cantidad de ${h.name}`}
+        aria-label={tx("Cantidad de {0}", h.name)}
         onFocus={(e) => e.target.select()}
         onBlur={(e) => Number(e.target.value) !== value && set(Number(e.target.value) || 0)}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
@@ -67,7 +68,7 @@ export function Stepper({ h, values, today, date = today }: Props & { date?: str
       <span className="num whitespace-nowrap">
         / {target} {h.unit}
       </span>
-      <button type="button" className={btn} aria-label={`Sumar ${step} a ${h.name}`} onClick={() => set(value + step)}>
+      <button type="button" className={btn} aria-label={tx("Sumar {0} a {1}", step, h.name)} onClick={() => set(value + step)}>
         <span className={box}>+</span>
       </button>
     </span>
@@ -78,7 +79,7 @@ export function Stepper({ h, values, today, date = today }: Props & { date?: str
 export function WeekDots({ h, values, today }: Props) {
   const color = colorVar(h.color);
   return (
-    <div className="flex" role="group" aria-label={`Últimos 7 días de ${h.name}`}>
+    <div className="flex" role="group" aria-label={tx("Últimos 7 días de {0}", h.name)}>
       {Array.from({ length: 7 }, (_, i) => {
         const date = addDays(today, i - 6);
         const value = values.get(date) ?? 0;
@@ -94,7 +95,7 @@ export function WeekDots({ h, values, today }: Props) {
             title={text}
             onClick={() => {
               logDay(h, date, done ? 0 : goalOf(h), today);
-              if (value > 0 && !done) toast(`${h.name}: completado`, () => logDay(h, date, value, today));
+              if (value > 0 && !done) toast(tx("{0}: completado", h.name), () => logDay(h, date, value, today));
             }}
             className="flex h-11 w-7 flex-col items-center justify-center gap-1 rounded-md hover:bg-hover max-md:w-11"
           >

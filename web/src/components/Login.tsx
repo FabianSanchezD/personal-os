@@ -3,6 +3,7 @@ import { api, setLocked } from "@/lib/api";
 import { sync } from "@/lib/store";
 import { Monogram } from "./icons";
 import { Button, Field, inputCls } from "./ui";
+import { tx } from "@/lib/i18n";
 
 export function Login() {
   const [password, setPassword] = useState("");
@@ -33,12 +34,12 @@ export function Login() {
         <h1 className="text-xl font-medium tracking-tight">Fabian OS</h1>
         {/* Lets the password manager save the entry. */}
         <input type="text" name="username" autoComplete="username" value="fabian" readOnly hidden />
-        <Field label="Contraseña">
+        <Field label={tx("Contraseña")}>
           <input className={inputCls} type="password" name="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {error && <p className="text-xs text-down">{error}</p>}
         <Button type="submit" className="w-full" disabled={busy || !password}>
-          Entrar
+          {tx("Entrar")}
         </Button>
       </form>
     </main>

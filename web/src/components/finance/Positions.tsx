@@ -4,8 +4,9 @@ import { AssetIcon } from "../AssetIcon";
 import { CheckIcon, CloseIcon, PlusIcon } from "../icons";
 import { Empty } from "../kit";
 import { Button, fmtNative, fmtPct, fmtPrice, fmtQty, fmtSigned, fmtUsd, Segmented, tone } from "../ui";
+import { locale, tx } from "@/lib/i18n";
 
-export const KIND_LABEL = { crypto: "Crypto", stock: "Acción", perp: "Perp" } as const;
+export const KIND_LABEL = { crypto: "Crypto", stock: tx("Acción"), perp: "Perp" } as const;
 export const KINDS = ["crypto", "stock", "perp"] as const;
 
 const th = "px-2 first:pl-4 last:pr-3 py-2.5 text-left text-[11px] font-normal text-faint whitespace-nowrap";
@@ -32,7 +33,7 @@ function AssetCell({
             <>
               <span className={p.side === "long" ? "text-up" : "text-down"}>{p.side === "long" ? "Long" : "Short"}</span>
               <span className="num">{p.leverage}x</span>
-              {p.symbol === p.quote && <span>inverso</span>}
+              {p.symbol === p.quote && <span>{tx("inverso")}</span>}
             </>
           )}
           {portfolio && <span>· {portfolio}</span>}
@@ -103,11 +104,11 @@ function OpenTable({
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b border-line">
-          {sortTh("symbol", "Activo", false)}
-          <th className={`${th} text-right`}>Cantidad</th>
-          <th className={`${th} text-right`}>Precio / entrada</th>
+          {sortTh("symbol", tx("Activo"), false)}
+          <th className={`${th} text-right`}>{tx("Cantidad")}</th>
+          <th className={`${th} text-right`}>{tx("Precio / entrada")}</th>
           {hasPerps && <th className={`${th} text-right`}>Liq.</th>}
-          {sortTh("value", "Valor")}
+          {sortTh("value", tx("Valor"))}
           {sortTh("pnl", "PnL")}
           <th className={th} />
         </tr>
@@ -118,7 +119,7 @@ function OpenTable({
             <td className={td}>
               <button
                 className="rounded-lg text-left"
-                aria-label={`Ver gráfico de ${p.symbol}`}
+                aria-label={tx("Ver gráfico de {0}", p.symbol)}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelect(p);
@@ -139,7 +140,7 @@ function OpenTable({
               <td className={`${td} num text-right text-xs text-faint`}>
                 {p.liq_price ? fmtPrice(p.liq_price) : "--"}
                 {p.liq_price && p.price && (p.side === "long" ? p.price <= p.liq_price : p.price >= p.liq_price) && (
-                  <div className="text-[10px] text-down">liquidada</div>
+                  <div className="text-[10px] text-down">{tx("liquidada")}</div>
                 )}
               </td>
             )}
@@ -153,13 +154,13 @@ function OpenTable({
             </td>
             <td className={`${td} text-right`}>
               <span className="inline-flex gap-0.5" onClick={(e) => e.stopPropagation()}>
-                <RowAction label={`Añadir a ${p.symbol}`} onClick={() => onIncrease(p)}>
+                <RowAction label={tx("Añadir a {0}", p.symbol)} onClick={() => onIncrease(p)}>
                   <PlusIcon size={15} />
                 </RowAction>
-                <RowAction label={`Cerrar ${p.symbol} y guardar PnL`} onClick={() => onClose(p)}>
+                <RowAction label={tx("Cerrar {0} y guardar PnL", p.symbol)} onClick={() => onClose(p)}>
                   <CheckIcon size={15} />
                 </RowAction>
-                <RowAction label={`Eliminar ${p.symbol} sin guardar PnL`} onClick={() => onDelete(p)} danger>
+                <RowAction label={tx("Eliminar {0} sin guardar PnL", p.symbol)} onClick={() => onDelete(p)} danger>
                   <CloseIcon size={15} />
                 </RowAction>
               </span>
@@ -209,13 +210,13 @@ function RealizedTable({
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b border-line">
-          <th className={th}>Fecha</th>
-          <th className={th}>Activo</th>
-          {showPortfolio && <th className={th}>Subportafolio</th>}
-          <th className={`${th} text-right`}>Cantidad</th>
-          <th className={`${th} text-right`}>Entrada</th>
-          <th className={`${th} text-right`}>Salida</th>
-          <th className={`${th} text-right`}>Comisiones</th>
+          <th className={th}>{tx("Fecha")}</th>
+          <th className={th}>{tx("Activo")}</th>
+          {showPortfolio && <th className={th}>{tx("Subportafolio")}</th>}
+          <th className={`${th} text-right`}>{tx("Cantidad")}</th>
+          <th className={`${th} text-right`}>{tx("Entrada")}</th>
+          <th className={`${th} text-right`}>{tx("Salida")}</th>
+          <th className={`${th} text-right`}>{tx("Comisiones")}</th>
           <th className={`${th} text-right`}>PnL</th>
           <th className={th} />
         </tr>
@@ -227,7 +228,7 @@ function RealizedTable({
           return (
             <tr key={e.id} className="group border-b border-line last:border-0 hover:bg-hover">
               <td className={`${td} num text-xs text-muted`}>
-                {new Date(e.ts).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" })}
+                {new Date(e.ts).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}
               </td>
               <td className={td}>
                 <AssetCell p={e} />
@@ -248,7 +249,7 @@ function RealizedTable({
                 <button
                   onClick={() => onDelete(e.id)}
                   className="rounded-md p-1.5 text-faint opacity-0 group-hover:opacity-100 hover:text-down focus-visible:opacity-100 pointer-coarse:p-4 pointer-coarse:opacity-100"
-                  aria-label="Eliminar registro"
+                  aria-label={tx("Eliminar registro")}
                 >
                   <CloseIcon size={14} />
                 </button>
@@ -275,9 +276,9 @@ function OpenList({ rows, showPortfolio, pfName, onSelect }: { rows: PositionVie
           onChange={toggle}
           options={(
             [
-              ["value", "Valor"],
+              ["value", tx("Valor")],
               ["pnl", "PnL"],
-              ["symbol", "Activo"],
+              ["symbol", tx("Activo")],
             ] as const
           ).map(([value, label]) => ({ value, label: sort.key === value ? label + arrow : label }))}
         />
@@ -285,7 +286,7 @@ function OpenList({ rows, showPortfolio, pfName, onSelect }: { rows: PositionVie
       <ul className="divide-y divide-line">
         {sorted.map((p) => (
           <li key={p.id}>
-            <button onClick={() => onSelect(p)} className="block w-full px-3 py-3 text-left hover:bg-hover" aria-label={`Ver ${p.symbol}`}>
+            <button onClick={() => onSelect(p)} className="block w-full px-3 py-3 text-left hover:bg-hover" aria-label={tx("Ver {0}", p.symbol)}>
               <span className="flex items-center justify-between gap-3">
                 <AssetCell p={p} portfolio={showPortfolio ? pfName(p.portfolio_id) : undefined} />
                 <span className="num shrink-0 text-right">
@@ -300,8 +301,8 @@ function OpenList({ rows, showPortfolio, pfName, onSelect }: { rows: PositionVie
                   {fmtQty(p.qty)}
                   {p.inverse && " USD"} a {fmtPrice(p.price)}
                 </span>
-                <span>Entrada {fmtPrice(p.entry)}</span>
-                {p.liq_price && <span className={liquidated(p) ? "text-down" : ""}>{liquidated(p) ? "Liquidada" : "Liq."} {fmtPrice(p.liq_price)}</span>}
+                <span>{tx("Entrada")} {fmtPrice(p.entry)}</span>
+                {p.liq_price && <span className={liquidated(p) ? "text-down" : ""}>{liquidated(p) ? tx("Liquidada") : "Liq."} {fmtPrice(p.liq_price)}</span>}
                 {p.inverse && <span className={tone(p.pnl_usd)}>{fmtNative(p.pnl_native, p.pnl_currency)}</span>}
               </span>
             </button>
@@ -326,17 +327,17 @@ function RealizedList({ rows, showPortfolio, pfName, onDelete }: { rows: StateRe
                 <div className="text-sm">{fmtSigned(net)}</div>
                 {inverse && <div className="text-[11px]">{fmtNative(e.pnl_native, e.pnl_currency)}</div>}
               </div>
-              <button onClick={() => onDelete(e.id)} aria-label={`Eliminar registro de ${e.symbol}`} className="flex size-11 shrink-0 items-center justify-center rounded-md text-faint hover:text-down">
+              <button onClick={() => onDelete(e.id)} aria-label={tx("Eliminar registro de {0}", e.symbol)} className="flex size-11 shrink-0 items-center justify-center rounded-md text-faint hover:text-down">
                 <CloseIcon size={14} />
               </button>
             </div>
             <div className="num mt-1.5 flex flex-wrap justify-between gap-x-3 pr-3 text-[11px] text-faint">
-              <span>{new Date(e.ts).toLocaleDateString("es", { dateStyle: "medium" })}</span>
+              <span>{new Date(e.ts).toLocaleDateString(locale, { dateStyle: "medium" })}</span>
               <span>
                 {fmtQty(e.qty)}
                 {inverse && " USD"}, {fmtPrice(e.entry)} → {fmtPrice(e.exit_price)}
               </span>
-              {e.fees_usd ? <span>Comisión {fmtUsd(e.fees_usd)}</span> : null}
+              {e.fees_usd ? <span>{tx("Comisión")} {fmtUsd(e.fees_usd)}</span> : null}
             </div>
           </li>
         );
@@ -379,8 +380,8 @@ export function Positions({
       <div className="flex gap-1 border-b border-line px-3 pt-2">
         {(
           [
-            ["open", `Abiertas`, open.length],
-            ["realized", "PnL realizado", events.length],
+            ["open", tx("Abiertas"), open.length],
+            ["realized", tx("PnL realizado"), events.length],
           ] as const
         ).map(([k, label, n]) => (
           <button
@@ -394,9 +395,9 @@ export function Positions({
         ))}
       </div>
       {tab === "open" && !open.length ? (
-        <Empty action={<Button variant="ghost" className="max-md:min-h-11" onClick={onAdd}>Agregar la primera</Button>}>No hay posiciones abiertas.</Empty>
+        <Empty action={<Button variant="ghost" className="max-md:min-h-11" onClick={onAdd}>{tx("Agregar la primera")}</Button>}>{tx("No hay posiciones abiertas.")}</Empty>
       ) : tab === "realized" && !events.length ? (
-        <Empty>Al cerrar una posición, su PnL queda guardado aquí.</Empty>
+        <Empty>{tx("Al cerrar una posición, su PnL queda guardado aquí.")}</Empty>
       ) : (
         <>
           <div className="hidden overflow-x-auto @2xl:block">

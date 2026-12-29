@@ -7,6 +7,7 @@ import { PlusIcon } from "@/components/icons";
 import { Empty, Link, Page } from "@/components/kit";
 import { Button } from "@/components/ui";
 import { addDays, relDate, shortDate, ymd } from "@/lib/dates";
+import { tx } from "@/lib/i18n";
 import { useToday } from "@/lib/now";
 import { colorVar, type Item } from "@/lib/os";
 import { useRoute } from "@/lib/route";
@@ -29,12 +30,12 @@ export function Tasks() {
 
   return (
     <Page
-      title="Tareas"
+      title={tx("Tareas")}
       wide
       actions={
         project && (
           <Button variant="ghost" className="max-md:h-11" onClick={() => setModal("edit")}>
-            Editar proyecto
+            {tx("Editar proyecto")}
           </Button>
         )
       }
@@ -48,8 +49,8 @@ export function Tasks() {
         <Board key={at} project={project} tasks={tasks.filter((t) => t.project === at)} onOpen={setEditing} />
       ) : (
         !loading && (
-          <Empty action={<Link to="/tareas" className="py-3 text-fg underline underline-offset-4">Ver las tareas de hoy</Link>}>
-            Este proyecto ya no existe.
+          <Empty action={<Link to="/tareas" className="py-3 text-fg underline underline-offset-4">{tx("Ver las tareas de hoy")}</Link>}>
+            {tx("Este proyecto ya no existe.")}
           </Empty>
         )
       )}
@@ -87,17 +88,17 @@ function Tabs({ at, tasks, inbox, projects, onNew }: { at: string; tasks: T[]; i
   const button = "flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm whitespace-nowrap text-faint hover:bg-hover hover:text-fg md:h-8";
 
   return (
-    <nav ref={nav} aria-label="Proyectos" className="relative -mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-6 md:px-6">
-      {tab("", "Hoy", open(tasks.filter((t) => t.due && t.due <= today)))}
-      {tab("inbox", "Bandeja", open(inbox))}
+    <nav ref={nav} aria-label={tx("Proyectos")} className="relative -mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-6 md:px-6">
+      {tab("", tx("Hoy"), open(tasks.filter((t) => t.due && t.due <= today)))}
+      {tab("inbox", tx("Bandeja"), open(inbox))}
       {projects.filter((p) => !p.archived || showOld).map((p) => tab(p.id, p.name, open(tasks.filter((t) => t.project === p.id)), colorVar(p.color)))}
       <button type="button" onClick={onNew} className={button}>
         <PlusIcon size={16} />
-        Proyecto
+        {tx("Proyecto")}
       </button>
       {old.length > 0 && !showOld && (
         <button type="button" onClick={() => setArchived(true)} className={button}>
-          Archivados ({old.length})
+          {tx("Archivados (")}{old.length})
         </button>
       )}
     </nav>
@@ -129,14 +130,14 @@ function Today({ tasks, projects, onOpen }: { tasks: T[]; projects: P[]; onOpen:
 
   return (
     <div className="max-w-3xl space-y-7">
-      <QuickAdd defaults={{ due: today }} placeholder="Añadir tarea para hoy" />
+      <QuickAdd defaults={{ due: today }} placeholder={tx("Añadir tarea para hoy")} />
       {late.length > 0 && (
-        <Group title="Vencidas" late>
+        <Group title={tx("Vencidas")} late>
           {late.map(row(false))}
         </Group>
       )}
-      <Group title="Hoy" note={shortDate(today)}>
-        {now.length ? now.map(row(true)) : <li className="py-3 text-sm text-muted">Nada pendiente para hoy.</li>}
+      <Group title={tx("Hoy")} note={shortDate(today)}>
+        {now.length ? now.map(row(true)) : <li className="py-3 text-sm text-muted">{tx("Nada pendiente para hoy.")}</li>}
       </Group>
       {next.map(({ day, list }) => {
         if (!list.length) return null;
@@ -149,7 +150,7 @@ function Today({ tasks, projects, onOpen }: { tasks: T[]; projects: P[]; onOpen:
         );
       })}
       {done.length > 0 && (
-        <Fold label={`Completadas hoy (${done.length})`}>
+        <Fold label={tx("Completadas hoy ({0})", done.length)}>
           <ul>{done.map(row(true))}</ul>
         </Fold>
       )}
@@ -163,10 +164,10 @@ function Inbox({ tasks, onOpen }: { tasks: T[]; onOpen: (t: T) => void }) {
   const row = (t: T) => <TaskRow key={t.id} t={t} onOpen={() => onOpen(t)} />;
   return (
     <div className="max-w-3xl space-y-4">
-      <QuickAdd placeholder="Añadir tarea a la bandeja" />
-      {open.length ? <ul>{open.map(row)}</ul> : <Empty>Aquí caen las tareas que todavía no tienen proyecto.</Empty>}
+      <QuickAdd placeholder={tx("Añadir tarea a la bandeja")} />
+      {open.length ? <ul>{open.map(row)}</ul> : <Empty>{tx("Aquí caen las tareas que todavía no tienen proyecto.")}</Empty>}
       {done.length > 0 && (
-        <Fold label={`Completadas (${done.length})`}>
+        <Fold label={tx("Completadas ({0})", done.length)}>
           <ul>{done.map(row)}</ul>
         </Fold>
       )}

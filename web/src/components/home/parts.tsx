@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@/components/kit";
+import { tx } from "@/lib/i18n";
 
 /** Section without a box: a title, an optional link to its full view and the content. */
 export function Block({ title, to, link, aside, className = "", children }: { title: string; to?: string; link?: string; aside?: ReactNode; className?: string; children: ReactNode }) {
@@ -10,7 +11,7 @@ export function Block({ title, to, link, aside, className = "", children }: { ti
         {aside && <span className="text-xs text-muted tabular-nums">{aside}</span>}
         {to && (
           <Link to={to} className="-mr-2 ml-auto rounded-md px-2 py-1.5 text-xs text-muted hover:text-fg pointer-coarse:py-3.5">
-            {link ?? "Ver todo"}
+            {link ?? tx("Ver todo")}
           </Link>
         )}
       </div>

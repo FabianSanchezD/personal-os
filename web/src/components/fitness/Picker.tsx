@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { CheckIcon, ChevronIcon, PlusIcon, SearchIcon } from "@/components/icons";
 import { Button, Field, Modal, Segmented, inputCls } from "@/components/ui";
 import { MUSCLES, plain, searchExercises, useExercises } from "@/lib/exercises";
+import { tr, tx } from "@/lib/i18n";
 import type { Exercise, Muscle } from "@/lib/os";
 import { create, useItems } from "@/lib/store";
 
@@ -11,18 +12,18 @@ export const iconBtn = "flex h-11 w-11 shrink-0 items-center justify-center roun
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const TYPES: { value: Exercise["type"]; label: string }[] = [
-  { value: "weight", label: "Peso" },
+  { value: "weight", label: tx("Peso") },
   { value: "body", label: "Reps" },
-  { value: "time", label: "Tiempo" },
+  { value: "time", label: tx("Tiempo") },
 ];
 
 export function KindFields({ muscle, type, onChange }: { muscle: Muscle; type: Exercise["type"]; onChange: (d: { muscle?: Muscle; type?: Exercise["type"] }) => void }) {
   return (
     <div className="grid grid-cols-[2fr_3fr] gap-2">
-      <select aria-label="Músculo" className={`${inputCls} max-md:h-11`} value={muscle} onChange={(e) => onChange({ muscle: e.target.value as Muscle })}>
+      <select aria-label={tx("Músculo")} className={`${inputCls} max-md:h-11`} value={muscle} onChange={(e) => onChange({ muscle: e.target.value as Muscle })}>
         {MUSCLES.map((m) => (
           <option key={m} value={m}>
-            {capital(m)}
+            {capital(tr(m))}
           </option>
         ))}
       </select>
@@ -57,7 +58,7 @@ export function Picker({ title, multi, onPick, onClose }: { title: string; multi
 
   if (creating) {
     return (
-      <Modal open onClose={onClose} title="Nuevo ejercicio">
+      <Modal open onClose={onClose} title={tx("Nuevo ejercicio")}>
         <form
           className="space-y-4"
           onSubmit={(e) => {
@@ -69,15 +70,15 @@ export function Picker({ title, multi, onPick, onClose }: { title: string; multi
             choose(id);
           }}
         >
-          <Field label="Nombre">
+          <Field label={tx("Nombre")}>
             <input className={`${inputCls} max-md:h-11`} value={creating.name} onChange={(e) => setCreating({ ...creating, name: e.target.value })} />
           </Field>
           <KindFields muscle={creating.muscle} type={creating.type} onChange={(d) => setCreating({ ...creating, ...d })} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" className={big} onClick={() => setCreating(null)}>
-              Volver
+              {tx("Volver")}
             </Button>
-            <Button className={big}>Crear ejercicio</Button>
+            <Button className={big}>{tx("Crear ejercicio")}</Button>
           </div>
         </form>
       </Modal>
@@ -93,8 +94,8 @@ export function Picker({ title, multi, onPick, onClose }: { title: string; multi
           </span>
           <input
             type="search"
-            aria-label="Buscar ejercicio"
-            placeholder="Buscar ejercicio"
+            aria-label={tx("Buscar ejercicio")}
+            placeholder={tx("Buscar ejercicio")}
             autoComplete="off"
             className={`${inputCls} h-11 pl-9 md:h-9`}
             value={q}
@@ -109,7 +110,7 @@ export function Picker({ title, multi, onPick, onClose }: { title: string; multi
               onClick={() => setMuscle(m)}
               className={`h-11 shrink-0 rounded-lg px-3 text-xs md:h-8 ${m === muscle ? "bg-active text-fg" : "text-muted hover:text-fg"}`}
             >
-              {m ? capital(m) : "Todos"}
+              {m ? capital(tr(m)) : tx("Todos")}
             </button>
           ))}
         </div>
@@ -126,7 +127,7 @@ export function Picker({ title, multi, onPick, onClose }: { title: string; multi
               >
                 <span className="min-w-0 flex-1">
                   {e.name}
-                  <span className="ml-2 text-xs text-faint">{capital(e.muscle)}</span>
+                  <span className="ml-2 text-xs text-faint">{capital(tr(e.muscle))}</span>
                 </span>
                 {on && <CheckIcon />}
               </button>
@@ -140,13 +141,13 @@ export function Picker({ title, multi, onPick, onClose }: { title: string; multi
           className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center gap-2 rounded-lg px-2 text-left text-sm text-muted hover:bg-hover hover:text-fg"
         >
           <PlusIcon />
-          {name ? `Crear "${capital(name)}"` : "Crear un ejercicio"}
+          {name ? tx("Crear \"{0}\"", capital(name)) : tx("Crear un ejercicio")}
         </button>
       )}
       {picked.length > 0 && (
         <div className="sticky -bottom-5 -mx-5 border-t border-line bg-surface px-5 py-3">
           <Button className="h-11 w-full text-sm" onClick={() => onPick(picked)}>
-            {picked.length === 1 ? "Agregar 1 ejercicio" : `Agregar ${picked.length} ejercicios`}
+            {picked.length === 1 ? tx("Agregar 1 ejercicio") : tx("Agregar {0} ejercicios", picked.length)}
           </Button>
         </div>
       )}
@@ -187,7 +188,7 @@ export function Reorder({ items, onMove, onClose }: { items: { key: string; labe
   };
 
   return (
-    <Modal open onClose={onClose} title="Ordenar ejercicios">
+    <Modal open onClose={onClose} title={tx("Ordenar ejercicios")}>
       <ul ref={box} className="-mx-2">
         {items.map((x, i) => (
           <li key={x.key} className={`flex items-center border-b border-line text-sm last:border-0 ${held === x.key ? "bg-active" : ""}`}>
@@ -204,19 +205,19 @@ export function Reorder({ items, onMove, onClose }: { items: { key: string; labe
               </svg>
             </span>
             <span className="min-w-0 flex-1 truncate">{x.label}</span>
-            <button className={iconBtn} disabled={i === 0} aria-label={`Subir ${x.label}`} onClick={() => onMove(x.key, i - 1)}>
+            <button className={iconBtn} disabled={i === 0} aria-label={tx("Subir {0}", x.label)} onClick={() => onMove(x.key, i - 1)}>
               <span className="rotate-180">
                 <ChevronIcon />
               </span>
             </button>
-            <button className={iconBtn} disabled={i === items.length - 1} aria-label={`Bajar ${x.label}`} onClick={() => onMove(x.key, i + 1)}>
+            <button className={iconBtn} disabled={i === items.length - 1} aria-label={tx("Bajar {0}", x.label)} onClick={() => onMove(x.key, i + 1)}>
               <ChevronIcon />
             </button>
           </li>
         ))}
       </ul>
       <Button className="mt-4 h-11 w-full text-sm" onClick={onClose}>
-        Listo
+        {tx("Listo")}
       </Button>
     </Modal>
   );

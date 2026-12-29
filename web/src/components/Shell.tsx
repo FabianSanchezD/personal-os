@@ -43,40 +43,41 @@ import { Link, Progress } from "./kit";
 import { Login } from "./Login";
 import { Search } from "./Search";
 import { Toasts } from "./Toast";
+import { tx } from "@/lib/i18n";
 
 type Section = { path: string; label: string; icon: ComponentType<{ size?: number }>; view: ComponentType };
 
 /** Every section of the app; the sidebar, the phone menu and the search all read this list. */
 export const NAV: { group: string; items: Section[] }[] = [
   {
-    group: "Hoy",
+    group: tx("Hoy"),
     items: [
-      { path: "", label: "Inicio", icon: HomeIcon, view: Home },
+      { path: "", label: tx("Inicio"), icon: HomeIcon, view: Home },
       { path: "planner", label: "Planner", icon: PlannerIcon, view: Planner },
-      { path: "tareas", label: "Tareas", icon: TasksIcon, view: Tasks },
-      { path: "habitos", label: "Hábitos", icon: HabitsIcon, view: Habits },
+      { path: "tareas", label: tx("Tareas"), icon: TasksIcon, view: Tasks },
+      { path: "habitos", label: tx("Hábitos"), icon: HabitsIcon, view: Habits },
     ],
   },
   {
-    group: "Seguimiento",
+    group: tx("Seguimiento"),
     items: [
-      { path: "metas", label: "Metas", icon: GoalsIcon, view: Goals },
+      { path: "metas", label: tx("Metas"), icon: GoalsIcon, view: Goals },
       { path: "fitness", label: "Fitness", icon: FitnessIcon, view: Fitness },
-      { path: "finanzas", label: "Finanzas", icon: FinanceIcon, view: Finance },
-      { path: "aprendizaje", label: "Aprendizaje", icon: LearnIcon, view: Learning },
+      { path: "finanzas", label: tx("Finanzas"), icon: FinanceIcon, view: Finance },
+      { path: "aprendizaje", label: tx("Aprendizaje"), icon: LearnIcon, view: Learning },
       { path: "news", label: "News", icon: NewsIcon, view: NewsPage },
     ],
   },
   {
-    group: "Revisión",
+    group: tx("Revisión"),
     items: [
-      { path: "pixeles", label: "Año en píxeles", icon: PixelsIcon, view: Pixels },
-      { path: "logros", label: "Logros", icon: WinsIcon, view: Wins },
-      { path: "cuentas", label: "Cuentas regresivas", icon: CountdownIcon, view: Countdowns },
+      { path: "pixeles", label: tx("Año en píxeles"), icon: PixelsIcon, view: Pixels },
+      { path: "logros", label: tx("Logros"), icon: WinsIcon, view: Wins },
+      { path: "cuentas", label: tx("Cuentas regresivas"), icon: CountdownIcon, view: Countdowns },
     ],
   },
 ];
-const SETTINGS: Section = { path: "ajustes", label: "Ajustes", icon: SettingsIcon, view: Settings };
+const SETTINGS: Section = { path: "ajustes", label: tx("Ajustes"), icon: SettingsIcon, view: Settings };
 const ALL = [...NAV.flatMap((g) => g.items), SETTINGS];
 const TABS = ["", "tareas", "habitos", "fitness"];
 
@@ -114,7 +115,7 @@ function Main() {
     <div className="flex h-dvh overflow-hidden">
       <aside className="mac-inset hidden w-56 shrink-0 flex-col border-r border-line md:flex">
         <Brand />
-        <nav aria-label="Principal" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-2.5 py-3">
+        <nav aria-label={tx("Principal")} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-2.5 py-3">
           {NAV.map((g) => (
             <div key={g.group}>
               <div className="mb-1 px-2.5 text-xs text-faint">{g.group}</div>
@@ -138,7 +139,7 @@ function Main() {
               className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-faint hover:border-line-strong hover:text-muted"
             >
               <SearchIcon size={16} />
-              Buscar
+              {tx("Buscar")}
               <kbd className="num ml-auto text-xs max-md:hidden">⌘K</kbd>
             </button>
             <SyncState />
@@ -154,7 +155,7 @@ function Main() {
       {menu && (
         <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMenuAt(null)}>
           <nav
-            aria-label="Más secciones"
+            aria-label={tx("Más secciones")}
             className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-1 rounded-t-2xl border-t border-line-strong bg-surface p-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))]"
           >
             {ALL.filter((s) => !TABS.includes(s.path)).map((s) => (
@@ -170,7 +171,7 @@ function Main() {
           </nav>
         </div>
       )}
-      <nav aria-label="Principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface md:hidden">
+      <nav aria-label={tx("Principal")} className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface md:hidden">
         <div className="flex h-15">
           {TABS.map((path) => {
             const s = ALL.find((x) => x.path === path)!;
@@ -192,7 +193,7 @@ function Main() {
             className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] ${menu || !TABS.includes(section.path) ? "text-fg" : "text-faint"}`}
           >
             <MoreIcon size={22} />
-            Más
+            {tx("Más")}
           </button>
         </div>
       </nav>
@@ -245,12 +246,12 @@ function YearBar() {
 function SyncState() {
   const s = useSync();
   if (s !== "offline") return null;
-  return <span className="ml-auto shrink-0 text-xs text-muted">Sin conexión. Se guarda aquí.</span>;
+  return <span className="ml-auto shrink-0 text-xs text-muted">{tx("Sin conexión. Se guarda aquí.")}</span>;
 }
 
 function ThemeButton() {
   const dark = useDark();
-  const label = dark ? "Modo claro" : "Modo oscuro";
+  const label = dark ? tx("Modo claro") : tx("Modo oscuro");
   return (
     <button
       onClick={() => setTheme(dark ? "light" : "dark")}

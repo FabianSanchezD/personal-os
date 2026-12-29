@@ -2,14 +2,15 @@ import { useCallback, useMemo, useState } from "react";
 import { longDate, dayText, goalOf, logDay, valuesOf } from "@/components/habits/data";
 import { Page } from "@/components/kit";
 import { YearGrid, YearNav } from "@/components/YearGrid";
-import { MONTHS, weekday, ymd } from "@/lib/dates";
+import { inline, MONTHS, weekday, ymd } from "@/lib/dates";
+import { tx } from "@/lib/i18n";
 import { useToday } from "@/lib/now";
 import { colorVar, type Item } from "@/lib/os";
 import { upsert, useItems } from "@/lib/store";
 import { dayScore, type Logs } from "@/lib/streak";
 import { tasksDone } from "@/lib/tasks";
 
-const MOODS = ["difícil", "bajo", "normal", "bueno", "excelente"];
+const MOODS = [tx("difícil"), tx("bajo"), "normal", tx("bueno"), tx("excelente")];
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 interface Source {
@@ -50,12 +51,12 @@ export function Pixels() {
 
   const shown = useMemo(() => habits.filter((h) => !h.archived), [habits]);
   const options = [
-    { id: "all", name: "Todo" },
+    { id: "all", name: tx("Todo") },
     ...shown.map((h) => ({ id: `h:${h.id}`, name: h.name })),
-    { id: "mood", name: "Ánimo" },
-    { id: "workouts", name: "Entrenos" },
-    { id: "tasks", name: "Tareas" },
-    { id: "study", name: "Aprendizaje" },
+    { id: "mood", name: tx("Ánimo") },
+    { id: "workouts", name: tx("Entrenos") },
+    { id: "tasks", name: tx("Tareas") },
+    { id: "study", name: tx("Aprendizaje") },
   ];
   const selection = options.some((o) => o.id === chosen) ? chosen : "all";
 
@@ -68,10 +69,10 @@ export function Pixels() {
         color: "var(--c-amber)",
         level: (d) => (mood.get(d) ?? 0) / 5,
         active: (d) => mood.has(d),
-        text: (d) => MOODS[(mood.get(d) ?? 0) - 1] ?? "sin registrar",
+        text: (d) => MOODS[(mood.get(d) ?? 0) - 1] ?? tx("sin registrar"),
         extra: (dates) => {
           const all = dates.flatMap((d) => mood.get(d) ?? []);
-          return all.length ? ["Ánimo promedio", MOODS[Math.round(all.reduce((a, b) => a + b, 0) / all.length) - 1]] : null;
+          return all.length ? [tx("Ánimo promedio"), MOODS[Math.round(all.reduce((a, b) => a + b, 0) / all.length) - 1]] : null;
         },
       };
     }
@@ -79,9 +80,9 @@ export function Pixels() {
       const amount = new Map<string, number>();
       const add = (d: string, n: number) => n && amount.set(d, (amount.get(d) ?? 0) + n);
       const kind = {
-        workouts: { color: "var(--c-orange)", full: 1, one: "entreno", many: "entrenos", total: "Entrenos" },
-        tasks: { color: "var(--c-blue)", full: 4, one: "tarea", many: "tareas", total: "Tareas hechas" },
-        study: { color: "var(--c-teal)", full: 60, one: "minuto", many: "minutos", total: "Tiempo" },
+        workouts: { color: "var(--c-orange)", full: 1, one: tx("entreno"), many: tx("entrenos"), total: tx("Entrenos") },
+        tasks: { color: "var(--c-blue)", full: 4, one: tx("tarea"), many: tx("tareas"), total: tx("Tareas hechas") },
+        study: { color: "var(--c-teal)", full: 60, one: tx("minuto"), many: tx("minutos"), total: tx("Tiempo") },
       }[selection];
       if (selection === "workouts") workouts.forEach((w) => add(w.day, 1));
       else if (selection === "tasks") days.forEach((d) => add(d.id, tasksDone(d)));
@@ -94,7 +95,7 @@ export function Pixels() {
         color: kind.color,
         level: (d) => (amount.get(d) ?? 0) / kind.full,
         active: (d) => amount.has(d),
-        text: (d) => (amount.has(d) ? plural(amount.get(d)!, kind.one, kind.many) : "nada"),
+        text: (d) => (amount.has(d) ? plural(amount.get(d)!, kind.one, kind.many) : tx("nada")),
         extra: (dates) => {
           const n = dates.reduce((a, d) => a + (amount.get(d) ?? 0), 0);
           return [kind.total, selection === "study" ? `${Math.round(n / 6) / 10} h` : String(n)];
@@ -113,12 +114,12 @@ export function Pixels() {
       active: (d) => (score(d) ?? 0) > 0,
       text: (d) => {
         const v = score(d);
-        return v === null ? "sin hábitos ese día" : `${Math.round(v * 100)}% de tus hábitos`;
+        return v === null ? tx("sin hábitos ese día") : tx("{0}% de tus hábitos", Math.round(v * 100));
       },
     };
   }, [selection, shown, habits, logs, days, workouts, study, today]);
 
-  const label = useCallback((d: string) => `${longDate(d)}: ${d > today ? "todavía no llega" : source.text(d)}`, [source, today]);
+  const label = useCallback((d: string) => `${longDate(d)}: ${d > today ? tx("todavía no llega") : source.text(d)}`, [source, today]);
 
   const habit = shown.find((h) => `h:${h.id}` === selection);
   const toggle = useCallback(
@@ -127,7 +128,7 @@ export function Pixels() {
     },
     [habit, source, today],
   );
-  const toggleLabel = useCallback((d: string) => (source.active(d) ? "Quitar" : "Marcar como hecho"), [source]);
+  const toggleLabel = useCallback((d: string) => (source.active(d) ? tx("Quitar") : tx("Marcar como hecho")), [source]);
 
   const figures = useMemo(() => {
     const dates: string[] = [];
@@ -149,9 +150,9 @@ export function Pixels() {
     }
     const top = Math.max(...months);
     const out: [string, string][] = [
-      ["Días con registro", String(total)],
-      ["Mejor tramo seguido", plural(best, "día", "días")],
-      ["Mejor mes", top ? `${MONTHS[months.indexOf(top)]}, ${plural(top, "día", "días")}` : "ninguno"],
+      [tx("Días con registro"), String(total)],
+      [tx("Mejor tramo seguido"), plural(best, tx("día"), tx("días"))],
+      [tx("Mejor mes"), top ? `${MONTHS[months.indexOf(top)]}, ${plural(top, tx("día"), tx("días"))}` : tx("ninguno")],
     ];
     const extra = source.extra?.(dates);
     if (extra) out.push(extra);
@@ -163,8 +164,8 @@ export function Pixels() {
   const first = Math.min(year, ...[...logs, ...study].map((l) => Number(l.id.split(":")[1])), ...days.map((d) => Number(d.id.slice(0, 4))), ...workouts.map((w) => Number(w.day.slice(0, 4))));
 
   return (
-    <Page title="Año en píxeles" actions={<YearNav year={year} onChange={setYear} min={Math.min(first, Number(today.slice(0, 4)) - 1)} />}>
-      <div role="group" aria-label="Qué mirar" className="-mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+    <Page title={tx("Año en píxeles")} actions={<YearNav year={year} onChange={setYear} min={Math.min(first, Number(today.slice(0, 4)) - 1)} />}>
+      <div role="group" aria-label={tx("Qué mirar")} className="-mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
         {options.map((o) => (
           <button
             key={o.id}
@@ -191,7 +192,7 @@ export function Pixels() {
         />
         {selection === "mood" && day && (
           <div className="mt-3 pl-[18px]">
-            <p className="mb-2 text-xs text-muted">{day === today ? "Cómo va hoy" : `Cómo fue el ${longDate(day).toLowerCase()}`}</p>
+            <p className="mb-2 text-xs text-muted">{day === today ? tx("Cómo va hoy") : tx("Cómo fue el {0}", inline(longDate(day)))}</p>
             <div className="flex flex-wrap gap-1">
               {MOODS.map((name, i) => (
                 <button
@@ -220,7 +221,7 @@ export function Pixels() {
 
       {shown.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-medium">Constancia por hábito</h2>
+          <h2 className="mb-3 text-sm font-medium">{tx("Constancia por hábito")}</h2>
           <div className="grid gap-x-8 gap-y-5 lg:grid-cols-2">
             {shown.map((h) => (
               <Multiple key={h.id} h={h} logs={logs} year={year} today={today} onOpen={() => setChosen(`h:${h.id}`)} />
@@ -241,10 +242,10 @@ function Multiple({ h, logs, year, today, onOpen }: { h: Item<"habit">; logs: Lo
     return [...values].filter(([d, v]) => d.startsWith(`${year}-`) && v >= goalOf(h)).length;
   }, [logs, h, year]);
   return (
-    <button type="button" onClick={onOpen} aria-label={`${h.name}: ${plural(count, "día", "días")} en ${year}. Ver en grande`} className="block w-full min-w-0 text-left">
+    <button type="button" onClick={onOpen} aria-label={tx("{0}: {1} en {2}. Ver en grande", h.name, plural(count, tx("día"), tx("días")), year)} className="block w-full min-w-0 text-left">
       <span className="mb-1.5 flex justify-between gap-3 text-xs">
         <span className="truncate">{h.name}</span>
-        <span className="num shrink-0 text-muted">{plural(count, "día", "días")}</span>
+        <span className="num shrink-0 text-muted">{plural(count, tx("día"), tx("días"))}</span>
       </span>
       <YearGrid compact year={year} color={source.color} level={source.level} label={none} />
     </button>

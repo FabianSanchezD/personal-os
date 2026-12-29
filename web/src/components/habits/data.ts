@@ -1,5 +1,6 @@
 import { toast } from "@/components/Toast";
 import { shortDate, WEEKDAYS_LONG, weekday } from "@/lib/dates";
+import { tx } from "@/lib/i18n";
 import type { Habit, Item } from "@/lib/os";
 import { getItems, remove } from "@/lib/store";
 import { MILESTONES, setValue, streakOf, type Logs } from "@/lib/streak";
@@ -23,7 +24,7 @@ export function logDay(h: Item<"habit">, date: string, value: number, now: strin
   setValue(h.id, date, value);
   const after = streakOf(h, getItems("hlog"), now).count;
   const hit = MILESTONES.filter((m) => m > before && m <= after).pop();
-  if (hit) toast(`${h.name}: ${hit} días de racha`);
+  if (hit) toast(tx("{0}: {1} días de racha", h.name, hit));
 }
 
 export function deleteHabit(id: string) {
@@ -31,7 +32,7 @@ export function deleteHabit(id: string) {
     .filter((l) => l.id.startsWith(`${id}:`))
     .map((l) => remove("hlog", l.id));
   undos.push(remove("habit", id));
-  toast("Hábito borrado", () => undos.forEach((u) => u()));
+  toast(tx("Hábito borrado"), () => undos.forEach((u) => u()));
 }
 
 /** "Lunes 28 dic". */
@@ -42,9 +43,9 @@ export function longDate(date: string) {
 
 /** What a day looks like for one habit, in words. */
 export function dayText(h: Habit, value: number, date: string, today: string) {
-  if (date > today) return "todavía no llega";
-  if (goalOf(h) > 1 && value > 0) return `${value} de ${h.target} ${h.unit ?? ""}`.trim();
-  if (value >= goalOf(h)) return "hecho";
-  if (!h.days.includes(weekday(date))) return "no tocaba";
-  return date === today ? "pendiente" : "sin hacer";
+  if (date > today) return tx("todavía no llega");
+  if (goalOf(h) > 1 && value > 0) return tx("{0} de {1} {2}", value, h.target, h.unit ?? "").trim();
+  if (value >= goalOf(h)) return tx("hecho");
+  if (!h.days.includes(weekday(date))) return tx("no tocaba");
+  return date === today ? tx("pendiente") : tx("sin hacer");
 }

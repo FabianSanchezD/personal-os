@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Ex } from "@/lib/exercises";
 import { parseNum, planText, targetAmount, working, type Session } from "@/lib/fitness";
+import { tx } from "@/lib/i18n";
 import type { Item, Workout, WorkoutSet } from "@/lib/os";
 import { go } from "@/lib/route";
 import { newId } from "@/lib/store";
@@ -93,7 +94,7 @@ export const newExercise = (ex: string, sets = 3): DraftExercise => ({
 export function startWorkout(routine?: Item<"routine">) {
   setDraft({
     id: newId(),
-    name: routine?.name ?? "Entreno libre",
+    name: routine?.name ?? tx("Entreno libre"),
     routine: routine?.id,
     start: Date.now(),
     exercises: (routine?.exercises ?? []).map((p) => ({
@@ -110,7 +111,7 @@ export function startWorkout(routine?: Item<"routine">) {
 
 // ---- typed text <-> sets ----
 
-export const unitOf = (e: Ex) => (e.type !== "time" ? "Reps" : e.muscle === "cardio" ? "Min" : "Seg");
+export const unitOf = (e: Ex) => (e.type !== "time" ? "Reps" : e.muscle === "cardio" ? "Min" : tx("Seg"));
 const scale = (e: Ex) => (unitOf(e) === "Min" ? 60 : 1);
 const text = (n: number | undefined) => (n === undefined ? "" : String(Math.round(n * 100) / 100));
 

@@ -6,8 +6,9 @@ import { ColorPicker } from "../kit";
 import { toast } from "../Toast";
 import { Button, Field, inputCls, Modal } from "../ui";
 import { columnOf, deleteColumn, deleteProject, neighbour, newColumns, shifted } from "./actions";
+import { tx } from "@/lib/i18n";
 
-const count = (n: number) => (n === 1 ? "1 tarea" : `${n} tareas`);
+const count = (n: number) => (n === 1 ? tx("1 tarea") : tx("{0} tareas", n));
 
 export function ProjectModal({ project, onClose }: { project?: Item<"project">; onClose: () => void }) {
   const projects = useItems("project");
@@ -36,22 +37,22 @@ export function ProjectModal({ project, onClose }: { project?: Item<"project">; 
     onClose();
     patch("project", project!.id, { archived: on || null });
     if (on) go("/tareas", true);
-    toast(on ? "Proyecto archivado" : "Proyecto recuperado", () => patch("project", project!.id, { archived: !on || null }));
+    toast(on ? tx("Proyecto archivado") : tx("Proyecto recuperado"), () => patch("project", project!.id, { archived: !on || null }));
   }
 
   if (project && deleting) {
     return (
-      <Modal open onClose={onClose} title={`Borrar ${project.name}`}>
+      <Modal open onClose={onClose} title={tx("Borrar {0}", project.name)}>
         <p className="text-sm text-muted">
-          Tiene {count(tasks)}, contando las completadas. Puedes pasarlas a la bandeja o borrarlas con el proyecto.
+          {tx("Tiene")} {count(tasks)}{tx(", contando las completadas. Puedes pasarlas a la bandeja o borrarlas con el proyecto.")}
         </p>
         <div className="mt-5 flex flex-col gap-2 *:h-11 md:*:h-9">
-          <Button onClick={() => del(true)}>Pasar a la bandeja y borrar el proyecto</Button>
+          <Button onClick={() => del(true)}>{tx("Pasar a la bandeja y borrar el proyecto")}</Button>
           <Button variant="danger" onClick={() => del(false)}>
-            Borrar el proyecto y {count(tasks)}
+            {tx("Borrar el proyecto y")} {count(tasks)}
           </Button>
           <Button variant="ghost" onClick={() => setDeleting(false)}>
-            Volver
+            {tx("Volver")}
           </Button>
         </div>
       </Modal>
@@ -59,23 +60,23 @@ export function ProjectModal({ project, onClose }: { project?: Item<"project">; 
   }
 
   return (
-    <Modal open onClose={onClose} title={project ? "Editar proyecto" : "Nuevo proyecto"}>
+    <Modal open onClose={onClose} title={project ? tx("Editar proyecto") : tx("Nuevo proyecto")}>
       <form className="space-y-4" onSubmit={save}>
-        <Field label="Nombre">
+        <Field label={tx("Nombre")}>
           <input autoFocus={!project} value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
         </Field>
         <ColorPicker value={color} onChange={setColor} />
         {at >= 0 && peers.length > 1 && (
           <div className="flex items-center justify-between gap-3 text-xs text-muted">
             <span className="num">
-              Posición {at + 1} de {peers.length}
+              {tx("Posición")} {at + 1} {tx("de")} {peers.length}
             </span>
             <span className="flex gap-2">
               <Button type="button" variant="ghost" disabled={at === 0} className="disabled:opacity-40 max-md:h-11" onClick={() => move(-1)}>
-                Antes
+                {tx("Antes")}
               </Button>
               <Button type="button" variant="ghost" disabled={at === peers.length - 1} className="disabled:opacity-40 max-md:h-11" onClick={() => move(1)}>
-                Después
+                {tx("Después")}
               </Button>
             </span>
           </div>
@@ -84,15 +85,15 @@ export function ProjectModal({ project, onClose }: { project?: Item<"project">; 
           {project && (
             <>
               <Button type="button" variant="danger" onClick={() => (tasks ? setDeleting(true) : del(true))}>
-                Borrar
+                {tx("Borrar")}
               </Button>
               <Button type="button" variant="ghost" onClick={archive}>
-                {project.archived ? "Recuperar" : "Archivar"}
+                {project.archived ? tx("Recuperar") : tx("Archivar")}
               </Button>
             </>
           )}
           <Button type="submit" disabled={!name.trim()} className="ml-auto">
-            {project ? "Guardar" : "Crear proyecto"}
+            {project ? tx("Guardar") : tx("Crear proyecto")}
           </Button>
         </div>
       </form>
@@ -109,7 +110,7 @@ export function ColumnModal({ project, column, onClose }: { project: Item<"proje
   const move = (by: number) => patch("project", project.id, { columns: shifted(project.columns, at, by) });
 
   return (
-    <Modal open onClose={onClose} title="Columna">
+    <Modal open onClose={onClose} title={tx("Columna")}>
       <form
         className="space-y-4"
         onSubmit={(e) => {
@@ -119,19 +120,19 @@ export function ColumnModal({ project, column, onClose }: { project: Item<"proje
           onClose();
         }}
       >
-        <Field label="Nombre">
+        <Field label={tx("Nombre")}>
           <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
         </Field>
         <div className="flex gap-2 max-md:*:h-11">
           <Button type="button" variant="ghost" disabled={at <= 0} className="flex-1 disabled:opacity-40" onClick={() => move(-1)}>
-            Mover a la izquierda
+            {tx("Mover a la izquierda")}
           </Button>
           <Button type="button" variant="ghost" disabled={at === last} className="flex-1 disabled:opacity-40" onClick={() => move(1)}>
-            Mover a la derecha
+            {tx("Mover a la derecha")}
           </Button>
         </div>
         <p className="text-xs text-muted">
-          {!last ? "Es la única columna, así que no se puede borrar." : tasks ? `Al borrarla, ${count(tasks)} ${tasks === 1 ? "pasa" : "pasan"} a ${to.name}.` : "Está vacía."}
+          {!last ? tx("Es la única columna, así que no se puede borrar.") : tasks ? tx("Al borrarla, {0} {1} a {2}.", count(tasks), tasks === 1 ? tx("pasa") : tx("pasan"), to.name) : tx("Está vacía.")}
         </p>
         <div className="flex justify-between gap-2 max-md:*:h-11">
           <Button
@@ -144,10 +145,10 @@ export function ColumnModal({ project, column, onClose }: { project: Item<"proje
               deleteColumn(project, column);
             }}
           >
-            Borrar columna
+            {tx("Borrar columna")}
           </Button>
           <Button type="submit" disabled={!name.trim()}>
-            Guardar
+            {tx("Guardar")}
           </Button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { tr, tx } from "@/lib/i18n";
 import { useEffect, type ReactNode } from "react";
 import { moneyHidden } from "@/lib/privacy";
 
@@ -74,7 +75,7 @@ export function Modal({
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-medium">{title}</h2>
-          <button onClick={onClose} className="-m-2 p-2 text-muted hover:text-fg" aria-label="Cerrar">
+          <button onClick={onClose} className="-m-2 p-2 text-muted hover:text-fg" aria-label={tx("Cerrar")}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
@@ -159,7 +160,7 @@ export function RangeTabs<T extends string>({ value, options, onChange }: { valu
           aria-pressed={r === value}
           className={`num rounded-md px-2 py-1 text-[11px] ${r === value ? "bg-active text-fg" : "text-faint hover:text-fg"}`}
         >
-          {r}
+          {tr(r)}
         </button>
       ))}
     </div>
@@ -169,7 +170,7 @@ export function RangeTabs<T extends string>({ value, options, onChange }: { valu
 export function timeAgo(iso: string) {
   const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
   if (m < 1) return "ahora";
-  if (m < 60) return `hace ${m} min`;
-  if (m < 1440) return `hace ${Math.round(m / 60)} h`;
-  return `hace ${Math.round(m / 1440)} d`;
+  if (m < 60) return tx("hace {0} min", m);
+  if (m < 1440) return tx("hace {0} h", Math.round(m / 60));
+  return tx("hace {0} d", Math.round(m / 1440));
 }

@@ -1,4 +1,5 @@
 import { matchExercise, plain, type Ex } from "./exercises";
+import { tx } from "./i18n";
 import type { Exercise, Item, Routine, Workout, WorkoutSet } from "./os";
 
 // ---- numbers and text ----
@@ -110,14 +111,14 @@ export function newRecords(w: Item<"workout">, all: Item<"workout">[], typeOf: (
     const out: NewRecord[] = [];
     const type = typeOf(ex);
     if (type === "time") {
-      if (now.secs > old.secs) out.push({ ex, label: "Mayor tiempo", value: fmtSecs(now.secs) });
+      if (now.secs > old.secs) out.push({ ex, label: tx("Mayor tiempo"), value: fmtSecs(now.secs) });
     } else if (type === "body") {
-      if (now.reps > old.reps) out.push({ ex, label: "Más repeticiones", value: String(now.reps) });
+      if (now.reps > old.reps) out.push({ ex, label: tx("Más repeticiones"), value: String(now.reps) });
     } else {
-      if (now.kg > old.kg) out.push({ ex, label: "Peso máximo", value: `${fmtNum(now.kg)} kg` });
-      if (now.e1rm > old.e1rm + 0.05) out.push({ ex, label: "1RM estimado", value: `${fmtNum(now.e1rm, 1)} kg` });
+      if (now.kg > old.kg) out.push({ ex, label: tx("Peso máximo"), value: `${fmtNum(now.kg)} kg` });
+      if (now.e1rm > old.e1rm + 0.05) out.push({ ex, label: tx("1RM estimado"), value: `${fmtNum(now.e1rm, 1)} kg` });
       const reps = [...now.repsAt].filter(([kg, n]) => old.repsAt.has(kg) && n > old.repsAt.get(kg)!).sort((a, b) => b[0] - a[0])[0];
-      if (reps) out.push({ ex, label: `Más repeticiones con ${fmtNum(reps[0])} kg`, value: String(reps[1]) });
+      if (reps) out.push({ ex, label: tx("Más repeticiones con {0} kg", fmtNum(reps[0])), value: String(reps[1]) });
     }
     return out;
   });
@@ -163,7 +164,7 @@ export const applyChanges = (routine: Routine, changes: Change[]) => [
 ];
 
 /** "4 x 6-8, 70 kg" */
-export const planText = (p: Planned) => `${p.sets} x ${p.reps || "libre"}${p.kg ? `, ${fmtNum(p.kg)} kg` : ""}`;
+export const planText = (p: Planned) => `${p.sets} x ${p.reps || tx("libre")}${p.kg ? `, ${fmtNum(p.kg)} kg` : ""}`;
 
 /** Lowest number of a target: "8-10" -> 8, "45s" -> 45, "2 min" -> 120, "AMRAP" -> undefined. */
 export function targetAmount(reps: string, type: Exercise["type"]) {
@@ -326,7 +327,7 @@ function readCells(text: string) {
   if (!/[\t|]/.test(text)) return text;
   const c = text.split(/[\t|]/).map((x) => x.trim()).filter(Boolean);
   if (c.length < 3 || !/^\d{1,2}$/.test(c[1]) || !rx(`^${REPS}`).test(c[2])) return c.join(" ");
-  const more = c.slice(3).map((x) => (/^[\d.,]+$/.test(x) ? `@${x}` : rx(`^${TIMED}$`).test(x) ? `descanso ${x}` : x));
+  const more = c.slice(3).map((x) => (/^[\d.,]+$/.test(x) ? `@${x}` : rx(`^${TIMED}$`).test(x) ? tx("descanso {0}", x) : x));
   return [`${c[0]} ${c[1]}x${c[2]}`, ...more].join(" | ");
 }
 
@@ -384,7 +385,7 @@ export function parseRoutines(text: string, exercises: Ex[]): { routines: Parsed
   }
 
   const add = (l: Line, name = l.name, line = l.raw) => {
-    if (!routines.length) routines.push({ name: "Rutina", exercises: [] });
+    if (!routines.length) routines.push({ name: tx("Rutina"), exercises: [] });
     const known = matchExercise(name, exercises);
     const timed = !!l.reps && /\d\s*(s|min)$/.test(l.reps);
     const lifted = known?.type === "body" && l.kg ? exercises.find((e) => e.id === `${known.id}-lastre`) : undefined;

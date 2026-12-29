@@ -11,6 +11,7 @@ import { create, getItems, newId, nextOrder, patch, useItem, useSync } from "@/l
 import { DEFAULT_REST } from "./draft";
 import { big, iconBtn, KindFields, moveTo, Picker, Reorder } from "./Picker";
 import { RestSelect } from "./Sets";
+import { tx } from "@/lib/i18n";
 
 interface Row {
   key: string;
@@ -76,13 +77,13 @@ function toRoutines(forms: Form[]): Omit<Routine, "order">[] {
   const made = new Map<string, string>();
   const idOf = (r: Row) => {
     if (r.ex) return r.ex;
-    const name = r.name.trim() || "Ejercicio";
+    const name = r.name.trim() || tx("Ejercicio");
     const id = made.get(plain(name)) ?? create("exercise", { name, muscle: r.muscle, type: r.type });
     made.set(plain(name), id);
     return id;
   };
   return forms.map((f) => ({
-    name: f.name.trim() || "Rutina",
+    name: f.name.trim() || tx("Rutina"),
     color: f.color,
     ...(f.notes.trim() ? { notes: f.notes.trim() } : {}),
     exercises: f.rows.map((r) => {
@@ -105,7 +106,7 @@ export function RoutineEditor({ id }: { id: string }) {
   if (id === "nueva") return <Editor initial={{ key: "", name: "", color: COLORS[getItems("routine").length % COLORS.length], notes: "", rows: [] }} />;
   if (routine) return <Editor key={id} initial={fromRoutine(routine)} id={id} />;
   if (sync === "loading") return null;
-  return <Empty action={<Button onClick={() => go("/fitness")}>Ver rutinas</Button>}>Esta rutina ya no existe.</Empty>;
+  return <Empty action={<Button onClick={() => go("/fitness")}>{tx("Ver rutinas")}</Button>}>{tx("Esta rutina ya no existe.")}</Empty>;
 }
 
 function Editor({ initial, id }: { initial: Form; id?: string }) {
@@ -114,19 +115,19 @@ function Editor({ initial, id }: { initial: Form; id?: string }) {
     const [r] = toRoutines([form]);
     if (id) patch("routine", id, { ...r, notes: r.notes ?? null });
     else create("routine", { ...r, order: nextOrder(getItems("routine")) });
-    toast("Rutina guardada");
+    toast(tx("Rutina guardada"));
     go("/fitness");
   };
   return (
     <div className="mx-auto max-w-3xl">
-      <Page title={id ? "Editar rutina" : "Nueva rutina"}>
+      <Page title={id ? tx("Editar rutina") : tx("Nueva rutina")}>
         <RoutineFields form={form} onChange={(f) => setForm(f)} autoFocus={!id} />
         <div className="flex gap-2">
           <Button variant="ghost" className={big} onClick={() => go("/fitness")}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button className={`flex-1 md:flex-none ${big}`} onClick={save} disabled={!form.rows.length}>
-            Guardar rutina
+            {tx("Guardar rutina")}
           </Button>
         </div>
       </Page>
@@ -148,10 +149,10 @@ function RoutineFields({ form, onChange, autoFocus }: { form: Form; onChange: (f
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-56 flex-1">
-          <Field label="Nombre">
+          <Field label={tx("Nombre")}>
             <input
               className={`${inputCls} max-md:h-11`}
-              placeholder="Empuje"
+              placeholder={tx("Empuje")}
               autoFocus={autoFocus}
               value={form.name}
               onChange={(e) => onChange((f) => ({ ...f, name: e.target.value }))}
@@ -160,10 +161,10 @@ function RoutineFields({ form, onChange, autoFocus }: { form: Form; onChange: (f
         </div>
         <ColorPicker value={form.color} onChange={(color) => onChange((f) => ({ ...f, color }))} />
       </div>
-      <Field label="Notas">
+      <Field label={tx("Notas")}>
         <input
           className={`${inputCls} max-md:h-11`}
-          placeholder="Opcional"
+          placeholder={tx("Opcional")}
           value={form.notes}
           onChange={(e) => onChange((f) => ({ ...f, notes: e.target.value }))}
         />
@@ -176,25 +177,25 @@ function RoutineFields({ form, onChange, autoFocus }: { form: Form; onChange: (f
           return (
             <li key={r.key} className="border-b border-line py-3">
               <div className="flex items-center">
-                <button className="min-h-11 min-w-0 flex-1 text-left md:min-h-8" onClick={() => setOpen({ replace: r.key })} title="Cambiar ejercicio">
+                <button className="min-h-11 min-w-0 flex-1 text-left md:min-h-8" onClick={() => setOpen({ replace: r.key })} title={tx("Cambiar ejercicio")}>
                   <span className="text-sm font-medium">{name}</span>
-                  {!r.ex && <span className="ml-2 text-xs text-(--c-amber)">Nuevo</span>}
+                  {!r.ex && <span className="ml-2 text-xs text-(--c-amber)">{tx("Nuevo")}</span>}
                   {r.line && <span className="block truncate text-xs text-faint">{r.line}</span>}
                 </button>
-                <button className={iconBtn} disabled={!i} aria-label={`Subir ${name}`} onClick={() => rows((l) => moveTo(l, r.key, i - 1))}>
+                <button className={iconBtn} disabled={!i} aria-label={tx("Subir {0}", name)} onClick={() => rows((l) => moveTo(l, r.key, i - 1))}>
                   <span className="rotate-180">
                     <ChevronIcon />
                   </span>
                 </button>
-                <button className={iconBtn} disabled={i === form.rows.length - 1} aria-label={`Bajar ${name}`} onClick={() => rows((l) => moveTo(l, r.key, i + 1))}>
+                <button className={iconBtn} disabled={i === form.rows.length - 1} aria-label={tx("Bajar {0}", name)} onClick={() => rows((l) => moveTo(l, r.key, i + 1))}>
                   <ChevronIcon />
                 </button>
                 <button
                   className={`${iconBtn} -mr-2`}
-                  aria-label={`Quitar ${name}`}
+                  aria-label={tx("Quitar {0}", name)}
                   onClick={() => {
                     rows((l) => l.filter((x) => x.key !== r.key));
-                    toast("Ejercicio quitado", () => rows((l) => l.toSpliced(i, 0, r)));
+                    toast(tx("Ejercicio quitado"), () => rows((l) => l.toSpliced(i, 0, r)));
                   }}
                 >
                   <CloseIcon size={16} />
@@ -202,17 +203,17 @@ function RoutineFields({ form, onChange, autoFocus }: { form: Form; onChange: (f
               </div>
               {!r.ex && (
                 <div className="mt-1 mb-3 space-y-2">
-                  <input aria-label="Nombre del ejercicio" className={`${inputCls} max-md:h-11`} value={r.name} onChange={(e) => edit(r.key, { name: e.target.value })} />
+                  <input aria-label={tx("Nombre del ejercicio")} className={`${inputCls} max-md:h-11`} value={r.name} onChange={(e) => edit(r.key, { name: e.target.value })} />
                   <KindFields muscle={r.muscle} type={r.type} onChange={(d) => edit(r.key, d)} />
                 </div>
               )}
               <div className="mt-1 grid grid-cols-[3.25rem_1fr_4.5rem_5.25rem] gap-2">
                 <label>
-                  <span className={small}>Series</span>
+                  <span className={small}>{tx("Series")}</span>
                   <input inputMode="numeric" className={`${inputCls} num h-11 px-2 text-center md:h-9`} value={r.sets} onChange={(e) => edit(r.key, { sets: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
                 </label>
                 <label>
-                  <span className={small}>{type === "time" ? "Tiempo" : "Reps"}</span>
+                  <span className={small}>{type === "time" ? tx("Tiempo") : "Reps"}</span>
                   <input className={`${inputCls} num h-11 px-2 text-center md:h-9`} placeholder={type === "time" ? "45s" : "8-10"} value={r.reps} onChange={(e) => edit(r.key, { reps: e.target.value })} />
                 </label>
                 <label>
@@ -226,13 +227,13 @@ function RoutineFields({ form, onChange, autoFocus }: { form: Form; onChange: (f
                   />
                 </label>
                 <label>
-                  <span className={small}>Descanso</span>
+                  <span className={small}>{tx("Descanso")}</span>
                   <RestSelect value={r.rest} onChange={(rest) => edit(r.key, { rest })} className="num h-11 !px-2 md:h-9" />
                 </label>
               </div>
               <input
-                aria-label={`Nota de ${name}`}
-                placeholder="Nota"
+                aria-label={tx("Nota de {0}", name)}
+                placeholder={tx("Nota")}
                 className="mt-1 h-11 w-full bg-transparent text-sm text-muted placeholder:text-faint md:h-8"
                 value={r.note}
                 onChange={(e) => edit(r.key, { note: e.target.value })}
@@ -244,18 +245,18 @@ function RoutineFields({ form, onChange, autoFocus }: { form: Form; onChange: (f
       <div className="flex gap-2">
         <Button variant="ghost" className={`flex flex-1 items-center justify-center gap-2 md:flex-none ${big}`} onClick={() => setOpen("add")}>
           <PlusIcon size={16} />
-          Agregar ejercicios
+          {tx("Agregar ejercicios")}
         </Button>
         {form.rows.length > 2 && (
           <Button variant="ghost" className={big} onClick={() => setOpen("order")}>
-            Ordenar
+            {tx("Ordenar")}
           </Button>
         )}
       </div>
 
       {open === "add" && (
         <Picker
-          title="Agregar ejercicios"
+          title={tx("Agregar ejercicios")}
           multi
           onClose={close}
           onPick={(ids) => {
@@ -267,7 +268,7 @@ function RoutineFields({ form, onChange, autoFocus }: { form: Form; onChange: (f
       {open === "order" && <Reorder items={form.rows.map((r) => ({ key: r.key, label: nameOf(r) }))} onMove={(key, to) => rows((l) => moveTo(l, key, to))} onClose={close} />}
       {open && typeof open === "object" && (
         <Picker
-          title="Cambiar ejercicio"
+          title={tx("Cambiar ejercicio")}
           onClose={close}
           onPick={([ex]) => {
             edit(open.replace, { ex });
@@ -299,18 +300,18 @@ export function PasteRoutines() {
     const save = () => {
       const order = nextOrder(getItems("routine"));
       toRoutines(forms.filter((f) => f.rows.length)).forEach((r, i) => create("routine", { ...r, order: order + i }));
-      toast(forms.length === 1 ? "Rutina guardada" : "Rutinas guardadas");
+      toast(forms.length === 1 ? tx("Rutina guardada") : tx("Rutinas guardadas"));
       go("/fitness");
     };
     return (
       <div className="mx-auto max-w-3xl">
         <Page
-          title="Revisar rutinas"
-          sub={`${count(forms.length, "rutina")} con ${count(total, "ejercicio")}${fresh ? `. ${fresh === 1 ? "1 es nuevo y se creará" : `${fresh} son nuevos y se crearán`}` : ""}. Toca un nombre para cambiarlo.`}
+          title={tx("Revisar rutinas")}
+          sub={tx("{0} con {1}{2}. Toca un nombre para cambiarlo.", count(forms.length, tx("rutina")), count(total, tx("ejercicio")), fresh ? `. ${fresh === 1 ? tx("1 es nuevo y se creará") : tx("{0} son nuevos y se crearán", fresh)}` : "")}
         >
           {ignored.length > 0 && (
             <div className="text-sm">
-              <p className="text-muted">Líneas que no se usaron</p>
+              <p className="text-muted">{tx("Líneas que no se usaron")}</p>
               <ul className="mt-1 text-xs text-faint">
                 {ignored.map((l, i) => (
                   <li key={i}>{l}</li>
@@ -329,20 +330,20 @@ export function PasteRoutines() {
                   className="text-xs text-down max-md:h-11 max-md:text-sm"
                   onClick={() => {
                     setReview({ ...review, forms: forms.filter((x) => x.key !== f.key) });
-                    toast("Rutina quitada", () => setReview(review));
+                    toast(tx("Rutina quitada"), () => setReview(review));
                   }}
                 >
-                  No guardar esta rutina
+                  {tx("No guardar esta rutina")}
                 </button>
               )}
             </section>
           ))}
           <div className="sticky bottom-[calc(-3.25rem+1px+env(safe-area-inset-bottom))] -mx-4 flex gap-2 border-t border-line bg-bg px-4 py-3 md:-bottom-10 md:mx-0 md:px-0">
             <Button variant="ghost" className={big} onClick={() => setReview(null)}>
-              Volver al texto
+              {tx("Volver al texto")}
             </Button>
             <Button className={`flex-1 md:flex-none ${big}`} onClick={save} disabled={!total}>
-              Guardar {count(forms.length, "rutina")}
+              {tx("Guardar")} {count(forms.length, tx("rutina"))}
             </Button>
           </div>
         </Page>
@@ -354,9 +355,9 @@ export function PasteRoutines() {
   const total = parsed.routines.reduce((n, r) => n + r.exercises.length, 0);
   return (
     <div className="mx-auto max-w-3xl">
-      <Page title="Pegar rutina" sub="Un ejercicio por línea. Un título como “Día 1: Empuje” empieza otra rutina.">
+      <Page title={tx("Pegar rutina")} sub={tx("Un ejercicio por línea. Un título como “Día 1: Empuje” empieza otra rutina.")}>
         <textarea
-          aria-label="Texto de la rutina"
+          aria-label={tx("Texto de la rutina")}
           className={`${inputCls} min-h-72 leading-6`}
           placeholder={EXAMPLE}
           value={text}
@@ -364,7 +365,7 @@ export function PasteRoutines() {
         />
         <div className="flex items-center gap-3">
           <Button variant="ghost" className={big} onClick={() => go("/fitness")}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button
             className={big}
@@ -375,11 +376,11 @@ export function PasteRoutines() {
               document.getElementById("main")?.scrollTo(0, 0);
             }}
           >
-            Revisar
+            {tx("Revisar")}
           </Button>
           {text.trim() && (
             <p className="text-xs text-muted" role="status">
-              {total ? `${count(parsed.routines.length, "rutina")}, ${count(total, "ejercicio")}` : "Aún no reconozco ejercicios"}
+              {total ? `${count(parsed.routines.length, tx("rutina"))}, ${count(total, tx("ejercicio"))}` : tx("Aún no reconozco ejercicios")}
             </p>
           )}
         </div>

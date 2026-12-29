@@ -7,6 +7,7 @@ import { columnOf, moveTask } from "./actions";
 import { startDrag, useDragging } from "./drag";
 import { Fold, QuickAdd, TaskCheck, TaskMeta, TaskRow } from "./parts";
 import { ColumnModal } from "./ProjectModals";
+import { tx } from "@/lib/i18n";
 
 /** Where the dragged card would land: before a card, or at the end of the column. */
 type Target = { col: string; before?: string };
@@ -68,7 +69,7 @@ export function Board({ project, tasks, onOpen }: { project: Item<"project">; ta
               <span className="num text-xs text-faint">{open.length}</span>
               <button
                 type="button"
-                aria-label={`Opciones de ${c.name}`}
+                aria-label={tx("Opciones de {0}", c.name)}
                 onClick={() => setColumn(c.id)}
                 className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-faint hover:bg-hover hover:text-fg max-md:h-11 max-md:w-11"
               >
@@ -101,7 +102,7 @@ export function Board({ project, tasks, onOpen }: { project: Item<"project">; ta
             </ul>
             <QuickAdd plain defaults={{ project: project.id, column: c.id }} />
             {done.length > 0 && (
-              <Fold label={`Completadas (${done.length})`}>
+              <Fold label={tx("Completadas ({0})", done.length)}>
                 <ul className="px-1">
                   {done.map((t) => (
                     <TaskRow key={t.id} t={t} onOpen={() => onOpen(t)} />
@@ -137,7 +138,7 @@ function AddColumn({ project }: { project: Item<"project"> }) {
           className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-sm text-faint hover:bg-hover hover:text-fg max-md:h-11"
         >
           <PlusIcon size={16} />
-          Añadir columna
+          {tx("Añadir columna")}
         </button>
       ) : (
         <form
@@ -152,8 +153,8 @@ function AddColumn({ project }: { project: Item<"project"> }) {
             onChange={(e) => setName(e.target.value)}
             onBlur={add}
             onKeyDown={(e) => e.key === "Escape" && setName(null)}
-            placeholder="Nombre de la columna"
-            aria-label="Nombre de la columna"
+            placeholder={tx("Nombre de la columna")}
+            aria-label={tx("Nombre de la columna")}
             className={inputCls}
           />
         </form>

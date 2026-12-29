@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { api } from "./api";
 import { hhmm, isOn, useEvents, type CalEvent } from "./calendar";
 import { addDays, day, today, weekday } from "./dates";
+import { locale, tx } from "./i18n";
 import { native } from "./native";
 import { useToday } from "./now";
 import type { Item, Prefs } from "./os";
@@ -38,7 +39,7 @@ const at = (date: string, time: string) => {
   return +d;
 };
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const names = (l: { name: string }[]) => new Intl.ListFormat("es").format(l.map((x) => x.name));
+const names = (l: { name: string }[]) => new Intl.ListFormat(locale).format(l.map((x) => x.name));
 
 export function listReminders(
   prefs: Prefs | undefined,
@@ -62,7 +63,7 @@ export function listReminders(
   }
   if (on.tasks) {
     for (const t of open) {
-      if (t.due && t.time) out.push({ at: at(t.due, t.time), tag: `t:${t.id}`, title: t.title, body: "Tarea para ahora", url: "/tareas" });
+      if (t.due && t.time) out.push({ at: at(t.due, t.time), tag: `t:${t.id}`, title: t.title, body: tx("Tarea para ahora"), url: "/tareas" });
     }
   }
 
@@ -74,7 +75,7 @@ export function listReminders(
       const byHour = Map.groupBy(due.filter((h) => h.remind), (h) => h.remind!);
       for (const [time, list] of byHour) {
         const tiny = list.length === 1 && list[0].tiny;
-        out.push({ at: at(date, time), tag: `h:${date}:${time}`, title: names(list), body: tiny ? `Empieza por: ${tiny}` : "Es la hora", url: "/habitos" });
+        out.push({ at: at(date, time), tag: `h:${date}:${time}`, title: names(list), body: tiny ? tx("Empieza por: {0}", tiny) : tx("Es la hora"), url: "/habitos" });
       }
     }
 
@@ -90,22 +91,22 @@ export function listReminders(
       const last = missed.filter((h) => h.misses === MISSES_TO_BREAK - 1);
       const once = missed.filter((h) => h.misses === 1);
       if (last.length) {
-        const body = last.length === 1 ? `${last[0].name}: ${count(last[0].count, "día", "días")} en juego` : names(last);
-        out.push({ at: at(date, on.streakAt), tag: `s:${date}`, title: "Hoy, o se rompe la racha", body, url: "/habitos" });
+        const body = last.length === 1 ? tx("{0}: {1} en juego", last[0].name, count(last[0].count, tx("día"), tx("días"))) : names(last);
+        out.push({ at: at(date, on.streakAt), tag: `s:${date}`, title: tx("Hoy, o se rompe la racha"), body, url: "/habitos" });
       } else if (once.length) {
-        out.push({ at: at(date, on.streakAt), tag: `s:${date}`, title: "No falles dos veces", body: names(once), url: "/habitos" });
+        out.push({ at: at(date, on.streakAt), tag: `s:${date}`, title: tx("No falles dos veces"), body: names(once), url: "/habitos" });
       }
     }
 
     if (on.morning) {
       const parts = [
-        [events.filter((e) => isOn(e, date)).length, "evento", "eventos"],
-        [open.filter((t) => t.due && (n === 0 ? t.due <= date : t.due === date)).length, "tarea", "tareas"],
-        [due.length, "hábito", "hábitos"],
+        [events.filter((e) => isOn(e, date)).length, tx("evento"), tx("eventos")],
+        [open.filter((t) => t.due && (n === 0 ? t.due <= date : t.due === date)).length, tx("tarea"), tx("tareas")],
+        [due.length, tx("hábito"), tx("hábitos")],
       ] as const;
       const body = parts.filter(([k]) => k).map(([k, one, many]) => count(k, one, many));
       if (body.length) {
-        out.push({ at: at(date, on.morning), tag: `m:${date}`, title: `Buenos días, ${prefs?.name ?? "Fabian"}`, body: body.join(" · "), url: "/" });
+        out.push({ at: at(date, on.morning), tag: `m:${date}`, title: tx("Buenos días, {0}", prefs?.name ?? "Fabian"), body: body.join(" · "), url: "/" });
       }
     }
   }

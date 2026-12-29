@@ -1,5 +1,6 @@
 import { hhmm, isOn, type CalEvent } from "@/lib/calendar";
 import { addDays, day } from "@/lib/dates";
+import { tx } from "@/lib/i18n";
 import type { Item } from "@/lib/os";
 
 /** Something on one day of the planner. Minutes count from midnight; `start` is null for all-day entries. */
@@ -67,4 +68,4 @@ export function lanes(entries: Entry[]) {
   return out;
 }
 
-export const timeRange = (e: CalEvent) => `${hhmm(e.start)} a ${hhmm(e.end)}`;
+export const timeRange = (e: CalEvent) => tx("{0} a {1}", hhmm(e.start), hhmm(e.end));

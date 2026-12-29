@@ -3,6 +3,7 @@ import { DitherScene } from "../DitherScene";
 import { EyeIcon, EyeOffIcon } from "../icons";
 import { fmtPct, fmtSigned, fmtUsd, tone } from "../ui";
 import { KIND_LABEL, KINDS } from "./Positions";
+import { tx } from "@/lib/i18n";
 
 export interface Totals {
   value: number;
@@ -17,7 +18,7 @@ export interface Totals {
 /** Net worth over the dithered exchange, then the four figures behind it and the split by asset class. */
 export function Overview({ title, totals, closes, onCash }: { title: string; totals: Totals; closes: number; onCash: () => void }) {
   const hidden = useMoneyHidden();
-  const eye = hidden ? "Mostrar montos" : "Ocultar montos";
+  const eye = hidden ? tx("Mostrar montos") : tx("Ocultar montos");
   return (
     <>
       <header className="relative overflow-hidden rounded-2xl border border-line bg-surface">
@@ -26,7 +27,7 @@ export function Overview({ title, totals, closes, onCash }: { title: string; tot
           <h2 className="text-sm text-muted">{title}</h2>
           <div>
             <div className="flex items-center gap-1 text-sm text-muted">
-              Patrimonio
+              {tx("Patrimonio")}
               <button
                 onClick={toggleMoney}
                 aria-label={eye}
@@ -38,7 +39,7 @@ export function Overview({ title, totals, closes, onCash }: { title: string; tot
             </div>
             <div className="mt-1 text-4xl font-medium tracking-tight tabular-nums md:text-5xl">{fmtUsd(totals.value + totals.cash)}</div>
             <div className="mt-2 text-sm tabular-nums">
-              <span className={tone(totals.total)}>{fmtSigned(totals.total)}</span> <span className="text-muted">PnL total</span>
+              <span className={tone(totals.total)}>{fmtSigned(totals.total)}</span> <span className="text-muted">{tx("PnL total")}</span>
             </div>
           </div>
         </div>
@@ -46,22 +47,22 @@ export function Overview({ title, totals, closes, onCash }: { title: string; tot
 
       <section className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
         <button onClick={onCash} className="bg-surface p-4 text-left hover:bg-surface-2">
-          <div className="text-xs text-muted">Cash disponible</div>
+          <div className="text-xs text-muted">{tx("Cash disponible")}</div>
           <div className="num mt-2 text-lg">{fmtUsd(totals.cash)}</div>
-          <div className="mt-0.5 text-[11px] text-accent-ink">Agregar o editar</div>
+          <div className="mt-0.5 text-[11px] text-accent-ink">{tx("Agregar o editar")}</div>
         </button>
-        <Kpi label="Valor posiciones" value={fmtUsd(totals.value)} sub={`Costo ${fmtUsd(totals.cost)}`} />
+        <Kpi label={tx("Valor posiciones")} value={fmtUsd(totals.value)} sub={tx("Costo {0}", fmtUsd(totals.cost))} />
         <Kpi
-          label="PnL no realizado"
+          label={tx("PnL no realizado")}
           value={fmtSigned(totals.unrealized)}
           sub={totals.cost ? fmtPct(totals.unrealized / totals.cost) : "--"}
           tone={tone(totals.unrealized)}
         />
-        <Kpi label="PnL realizado" value={fmtSigned(totals.realized)} sub={`${closes} cierre${closes === 1 ? "" : "s"}`} tone={tone(totals.realized)} />
+        <Kpi label={tx("PnL realizado")} value={fmtSigned(totals.realized)} sub={tx("{0} cierre{1}", closes, closes === 1 ? "" : "s")} tone={tone(totals.realized)} />
       </section>
 
       {totals.value > 0 && (
-        <section aria-label="Distribución" className="px-1">
+        <section aria-label={tx("Distribución")} className="px-1">
           <div className="flex h-2 gap-0.5">
             {KINDS.map((k) =>
               totals.byKind[k] > 0 ? (

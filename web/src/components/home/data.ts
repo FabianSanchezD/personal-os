@@ -1,5 +1,6 @@
 import { toast } from "@/components/Toast";
-import { addDays, day, daysBetween, MONTHS, relDate, ymd } from "@/lib/dates";
+import { addDays, day, daysBetween, inline, MONTHS, relDate, ymd } from "@/lib/dates";
+import { tx } from "@/lib/i18n";
 import type { Countdown, Item } from "@/lib/os";
 import { parseQuick } from "@/lib/quickadd";
 import { create, getItems, nextOrder } from "@/lib/store";
@@ -12,7 +13,7 @@ export function addTask(text: string, today: string) {
   if (!title) return;
   const project = projects.find((p) => p.id === rest.project);
   create("task", { title, ...rest, column: project?.columns[0]?.id, order: nextOrder(getItems("task")), created: new Date().toISOString() });
-  toast(rest.due ? `Tarea agregada: ${relDate(rest.due).toLowerCase()}` : `Tarea agregada a ${project?.name ?? "la bandeja"}`);
+  toast(rest.due ? tx("Tarea agregada: {0}", inline(relDate(rest.due))) : tx("Tarea agregada a {0}", project?.name ?? tx("la bandeja")));
 }
 
 /** Next day a countdown falls on, or undefined when it has passed. */
@@ -33,7 +34,7 @@ export function upcoming(list: Item<"countdown">[], today: string) {
     .sort((a, b) => a.left - b.left);
 }
 
-export const inDays = (n: number) => (n === 0 ? "hoy" : n === 1 ? "mañana" : `en ${n} días`);
+export const inDays = (n: number) => (n === 0 ? tx("hoy") : n === 1 ? tx("mañana") : tx("en {0} días", n));
 
 /** The last six months as "YYYY-MM", oldest first. */
 export function lastMonths(today: string) {

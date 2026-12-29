@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Portfolio } from "@/lib/types";
 import { Button, Field, inputCls, Modal, plainUsd, Segmented } from "../ui";
+import { tx } from "@/lib/i18n";
 
 export type NameDialog =
   | { mode: "newProfile" }
@@ -38,12 +39,12 @@ function NameForm({
   const [name, setName] = useState("name" in dialog ? dialog.name : "");
   const [error, setError] = useState<string | null>(null);
   const title = {
-    newProfile: "Nuevo perfil",
-    renameProfile: "Renombrar perfil",
-    newPortfolio: "Nuevo subportafolio",
-    renamePortfolio: "Renombrar subportafolio",
+    newProfile: tx("Nuevo perfil"),
+    renameProfile: tx("Renombrar perfil"),
+    newPortfolio: tx("Nuevo subportafolio"),
+    renamePortfolio: tx("Renombrar subportafolio"),
   }[dialog.mode];
-  const placeholder = dialog.mode.includes("Profile") ? "Fabian Sanchez" : "Fondo de Emergencia";
+  const placeholder = dialog.mode.includes("Profile") ? "Fabian Sanchez" : tx("Fondo de Emergencia");
   return (
     <Modal open onClose={onClose} title={title}>
       <form
@@ -58,7 +59,7 @@ function NameForm({
           }
         }}
       >
-        <Field label="Nombre">
+        <Field label={tx("Nombre")}>
           <input className={inputCls} autoFocus placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
 
@@ -77,14 +78,14 @@ function NameForm({
                 }
               }}
             >
-              Eliminar
+              {tx("Eliminar")}
             </Button>
           )}
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button type="submit" disabled={!name.trim()}>
-            Guardar
+            {tx("Guardar")}
           </Button>
         </div>
       </form>
@@ -116,7 +117,7 @@ export function CashModal({
     : parsed.filter((c) => c.amount !== c.prev).map((c) => ({ type: "setCash", id: c.id, cash: c.amount }));
 
   return (
-    <Modal open onClose={onClose} title="Cash disponible">
+    <Modal open onClose={onClose} title={tx("Cash disponible")}>
       <form
         className="space-y-3"
         onSubmit={async (e) => {
@@ -136,8 +137,8 @@ export function CashModal({
         <Segmented
           value={mode}
           options={[
-            { value: "add", label: "Agregar" },
-            { value: "set", label: "Editar total" },
+            { value: "add", label: tx("Agregar") },
+            { value: "set", label: tx("Editar total") },
           ]}
           onChange={(m) => {
             if (m === mode) return;
@@ -180,10 +181,10 @@ export function CashModal({
         {error && <p className="text-xs text-down">{error}</p>}
         <div className="flex justify-end gap-2 pt-1 max-md:[&_button]:min-h-11">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
+            {tx("Cancelar")}
           </Button>
           <Button type="submit" disabled={!valid || busy || (adding && changes.length === 0)}>
-            {busy ? "Guardando" : adding ? "Agregar" : "Guardar"}
+            {busy ? tx("Guardando") : adding ? tx("Agregar") : tx("Guardar")}
           </Button>
         </div>
       </form>

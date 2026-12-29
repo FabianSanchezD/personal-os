@@ -5,6 +5,7 @@ import { ColorPicker, Empty, Page } from "@/components/kit";
 import { toast } from "@/components/Toast";
 import { Button, Field, inputCls, Modal } from "@/components/ui";
 import { day, MONTHS, shortDate } from "@/lib/dates";
+import { tx } from "@/lib/i18n";
 import { useToday } from "@/lib/now";
 import { colorVar, type Color, type Item } from "@/lib/os";
 import { create, patch, remove, useItems } from "@/lib/store";
@@ -38,16 +39,16 @@ export function Wins() {
 
   return (
     <Page
-      title="Logros"
+      title={tx("Logros")}
       actions={
         <Button className="flex items-center gap-1.5 pointer-coarse:h-11" onClick={() => setEditing("new")}>
           <PlusIcon size={14} />
-          Agregar logro
+          {tx("Agregar logro")}
         </Button>
       }
     >
       {!wins.length && (
-        <Empty action={<Button onClick={() => setEditing("new")}>Anotar el primero</Button>}>Anota lo que ya lograste para poder volver a verlo.</Empty>
+        <Empty action={<Button onClick={() => setEditing("new")}>{tx("Anotar el primero")}</Button>}>{tx("Anota lo que ya lograste para poder volver a verlo.")}</Empty>
       )}
       {years.map((year) => (
         <section key={year}>
@@ -74,8 +75,8 @@ export function Wins() {
       ))}
 
       <section className="pt-3">
-        <h2 className="text-sm font-medium">Marcas</h2>
-        <p className="mt-1 text-xs text-muted">Se ganan solas con tus rachas, metas, aprendizajes y entrenos.</p>
+        <h2 className="text-sm font-medium">{tx("Marcas")}</h2>
+        <p className="mt-1 text-xs text-muted">{tx("Se ganan solas con tus rachas, metas, aprendizajes y entrenos.")}</p>
         {ahead.length > 0 && (
           <ul className="mt-3 space-y-1.5">
             {ahead.map((a) => (
@@ -101,7 +102,7 @@ export function Wins() {
         )}
         {earned.length > FIRST_BADGES && (
           <Button variant="ghost" className="mt-3 pointer-coarse:h-11" onClick={() => setAll(!all)}>
-            {all ? "Ver menos" : `Ver las ${earned.length}`}
+            {all ? tx("Ver menos") : tx("Ver las {0}", earned.length)}
           </Button>
         )}
       </section>
@@ -122,23 +123,23 @@ function useBadges() {
   return useMemo(() => {
     const earned: Earned[] = [];
     const ahead: Ahead[] = [];
-    const left = (n: number, one: string, many: string) => (n === 1 ? `Te falta 1 ${one}` : `Te faltan ${n} ${many}`);
+    const left = (n: number, one: string, many: string) => (n === 1 ? tx("Te falta 1 {0}", one) : tx("Te faltan {0} {1}", n, many));
 
     for (const h of habits) {
       const s = streakOf(h, logs, today);
-      for (const r of s.reached) earned.push({ key: `s${h.id}${r.days}`, type: "streak", title: `${h.name}: ${r.days} días`, date: r.date, color: colorVar(h.color) });
+      for (const r of s.reached) earned.push({ key: `s${h.id}${r.days}`, type: "streak", title: tx("{0}: {1} días", h.name, r.days), date: r.date, color: colorVar(h.color) });
       // Marks are earned once, so aim at the first one the best streak never got to.
       const next = MILESTONES.find((m) => m > s.best);
       if (next && s.count && !h.archived)
-        ahead.push({ key: `s${h.id}`, type: "streak", left: next - s.count, text: `${left(next - s.count, "día", "días")} para ${next} en ${h.name}` });
+        ahead.push({ key: `s${h.id}`, type: "streak", left: next - s.count, text: tx("{0} para {1} en {2}", left(next - s.count, tx("día"), tx("días")), next, h.name) });
     }
     for (const g of goals) if (g.done) earned.push({ key: `g${g.id}`, type: "goal", title: g.name, date: g.done, color: colorVar(g.color) });
     for (const l of learning) if (l.done) earned.push({ key: `l${l.id}`, type: "learn", title: l.title, date: l.done, color: colorVar(l.color) });
 
     const days = workouts.map((w) => w.day).sort();
-    for (const n of WORKOUTS) if (days.length >= n) earned.push({ key: `w${n}`, type: "workout", title: `${n} entrenos`, date: days[n - 1], color: "var(--c-orange)" });
+    for (const n of WORKOUTS) if (days.length >= n) earned.push({ key: `w${n}`, type: "workout", title: tx("{0} entrenos", n), date: days[n - 1], color: "var(--c-orange)" });
     const next = WORKOUTS.find((n) => n > days.length);
-    if (next && days.length) ahead.push({ key: "w", type: "workout", left: next - days.length, text: `${left(next - days.length, "entreno", "entrenos")} para ${next}` });
+    if (next && days.length) ahead.push({ key: "w", type: "workout", left: next - days.length, text: tx("{0} para {1}", left(next - days.length, tx("entreno"), tx("entrenos")), next) });
 
     return {
       earned: earned.sort((a, b) => b.date.localeCompare(a.date)),
@@ -165,16 +166,16 @@ function WinForm({ win, onClose }: { win: Item<"win"> | null; onClose: () => voi
   }
 
   return (
-    <Modal open onClose={onClose} title={win ? "Editar logro" : "Nuevo logro"}>
+    <Modal open onClose={onClose} title={win ? tx("Editar logro") : tx("Nuevo logro")}>
       <form onSubmit={save} className="space-y-4">
-        <Field label="Qué lograste">
-          <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Primera media maratón" autoFocus={!win} />
+        <Field label={tx("Qué lograste")}>
+          <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tx("Primera media maratón")} autoFocus={!win} />
         </Field>
-        <Field label="Fecha">
+        <Field label={tx("Fecha")}>
           <input className={`${inputCls} num`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
         <ColorPicker value={color} onChange={setColor} />
-        <Field label="Nota" hint="Opcional">
+        <Field label={tx("Nota")} hint={tx("Opcional")}>
           <textarea className={inputCls} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
         <div className="flex gap-2">
@@ -184,15 +185,15 @@ function WinForm({ win, onClose }: { win: Item<"win"> | null; onClose: () => voi
               variant="danger"
               className="pointer-coarse:h-11"
               onClick={() => {
-                toast("Logro borrado", remove("win", win.id));
+                toast(tx("Logro borrado"), remove("win", win.id));
                 onClose();
               }}
             >
-              Borrar
+              {tx("Borrar")}
             </Button>
           )}
           <Button type="submit" className="ml-auto pointer-coarse:h-11" disabled={!valid}>
-            Guardar
+            {tx("Guardar")}
           </Button>
         </div>
       </form>
