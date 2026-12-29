@@ -1,7 +1,7 @@
 import { toast } from "@/components/Toast";
-import { addDays, day, daysBetween, inline, MONTHS, relDate, ymd } from "@/lib/dates";
+import { addDays, day, inline, MONTHS, relDate, ymd } from "@/lib/dates";
 import { tx } from "@/lib/i18n";
-import type { Countdown, Item } from "@/lib/os";
+import type { Countdown } from "@/lib/os";
 import { parseQuick } from "@/lib/quickadd";
 import { create, getItems, nextOrder } from "@/lib/store";
 import type { Snapshot, StateResponse } from "@/lib/types";
@@ -23,15 +23,6 @@ export function nextOf(c: Countdown, today: string) {
   const at = (year: number) => ymd(new Date(year, Number(c.date.slice(5, 7)) - 1, Number(c.date.slice(8))));
   const year = Number(today.slice(0, 4));
   return at(year) >= today ? at(year) : at(year + 1);
-}
-
-export function upcoming(list: Item<"countdown">[], today: string) {
-  return list
-    .flatMap((c) => {
-      const date = nextOf(c, today);
-      return date ? [{ ...c, date, left: daysBetween(today, date) }] : [];
-    })
-    .sort((a, b) => a.left - b.left);
 }
 
 export const inDays = (n: number) => (n === 0 ? tx("hoy") : n === 1 ? tx("mañana") : tx("en {0} días", n));

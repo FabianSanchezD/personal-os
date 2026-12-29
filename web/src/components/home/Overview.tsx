@@ -1,13 +1,11 @@
 import { useMemo } from "react";
-import { Bars, Link, Progress } from "@/components/kit";
-import { addDays, daysBetween, relDate, shortDate } from "@/lib/dates";
-import { goalSummary, useGoalProgress } from "@/lib/goals";
+import { Bars, Link } from "@/components/kit";
+import { addDays } from "@/lib/dates";
 import { colorVar } from "@/lib/os";
 import { useItems } from "@/lib/store";
 import { dayScore } from "@/lib/streak";
 import { tasksDone } from "@/lib/tasks";
-import { inDays, lastMonths, monthName, upcoming } from "./data";
-import { Block } from "./parts";
+import { lastMonths, monthName } from "./data";
 import { tx } from "@/lib/i18n";
 
 /** Four figures of the month against the five before it. Hidden until there is something to compare. */
@@ -72,64 +70,5 @@ export function Months({ today }: { today: string }) {
         );
       })}
     </section>
-  );
-}
-
-export function GoalsNext({ today }: { today: string }) {
-  const goals = useItems("goal").filter((g) => !g.done);
-  const progress = useGoalProgress(goals);
-  const next = goals.toSorted((a, b) => (a.due ?? "9").localeCompare(b.due ?? "9")).slice(0, 3);
-  if (!next.length) return null;
-  return (
-    <Block title={tx("Metas")} to="/metas">
-      <ul className="divide-y divide-line border-y border-line">
-        {next.map((g) => {
-          const p = progress(g);
-          return (
-            <li key={g.id}>
-              <Link to={`/metas/${g.id}`} className="block py-3 hover:bg-hover">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="truncate text-sm">{g.name}</span>
-                  {g.due && (
-                    <span className={`shrink-0 text-xs ${g.due < today ? "text-down" : "text-muted"}`}>
-                      {g.due < today ? tx("Venció el {0}", shortDate(g.due)) : daysBetween(today, g.due) < 31 ? inDays(daysBetween(today, g.due)) : relDate(g.due)}
-                    </span>
-                  )}
-                </div>
-                <Progress value={p.pct} color={colorVar(g.color)} className="my-2" />
-                <div className="flex justify-between gap-3 text-xs text-muted">
-                  <span className="truncate">{goalSummary(p)}</span>
-                  <span className="num">{Math.round(p.pct * 100)}%</span>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </Block>
-  );
-}
-
-export function CountdownsNext({ today }: { today: string }) {
-  const next = upcoming(useItems("countdown"), today).slice(0, 4);
-  if (!next.length) return null;
-  return (
-    <Block title={tx("Cuentas regresivas")} to="/cuentas">
-      <ul className="divide-y divide-line border-y border-line">
-        {next.map((c) => (
-          <li key={c.id} className="flex items-center gap-4 py-2.5">
-            <span className="num w-10 shrink-0 text-right text-xl" style={{ color: colorVar(c.color) }}>
-              {c.left}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm">{c.title}</span>
-              <span className="block text-xs text-muted">
-                {c.left === 1 ? tx("día") : tx("días")}, {shortDate(c.date)}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Block>
   );
 }

@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import { Garden } from "@/components/Garden";
 import { Agenda } from "@/components/home/Agenda";
 import { Focus } from "@/components/home/Focus";
-import { CountdownsNext, GoalsNext, Months } from "@/components/home/Overview";
+import { Months } from "@/components/home/Overview";
 import { HabitsToday, Money, Mood } from "@/components/home/Today";
 import { CountdownIcon, GoalsIcon, HabitsIcon, PlannerIcon } from "@/components/icons";
 import { Link } from "@/components/kit";
@@ -31,12 +31,8 @@ export function Home() {
           <Mood today={today} />
         </div>
       </div>
-      <div className="mt-8 space-y-8 empty:hidden">
+      <div className="mt-8 empty:hidden">
         <Months today={today} />
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
-          <GoalsNext today={today} />
-          <CountdownsNext today={today} />
-        </div>
       </div>
     </div>
   );

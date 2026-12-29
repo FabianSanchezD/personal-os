@@ -180,7 +180,6 @@ export const EN = {
   "{0}{1}{2} contra {3}": "{0}{1}{2} vs {3}",
   "Igual que en {0}": "Same as {0}",
   "Últimos seis meses: {0}": "Last six months: {0}",
-  "Venció el {0}": "Was due {0}",
   "Hábitos de hoy": "Today's habits",
   "Hoy no toca ningún hábito.": "No habits scheduled today.",
   "Hoy, o se pierden {0} {1}": "Today, or you lose {0} {1}",
