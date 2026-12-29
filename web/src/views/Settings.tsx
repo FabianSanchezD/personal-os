@@ -8,7 +8,7 @@ import { NotifyChoices, ThisDevice } from "@/components/settings/Notifications";
 import { Group, message } from "@/components/settings/parts";
 import { Button, inputCls, Segmented } from "@/components/ui";
 import { session } from "@/lib/session";
-import { tx } from "@/lib/i18n";
+import { lang, setLang, tx, type Lang } from "@/lib/i18n";
 import { sync, upsert, useItem, useSync } from "@/lib/store";
 import { setTheme, useTheme, type Theme } from "@/lib/theme";
 
@@ -16,6 +16,11 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: tx("Sistema") },
   { value: "light", label: tx("Claro") },
   { value: "dark", label: tx("Oscuro") },
+];
+
+const LANGS: { value: Lang; label: string }[] = [
+  { value: "en", label: "English" },
+  { value: "es", label: "Español" },
 ];
 
 const SYNC = {
@@ -38,6 +43,11 @@ export function Settings() {
       <div>
         <Group title={tx("Nombre")} about={tx("Aparece en el saludo y en el menú.")}>
           <NameField />
+        </Group>
+        <Group title={tx("Idioma")} about={tx("Se guarda en este dispositivo.")}>
+          <div className="max-w-xs pointer-coarse:[&_button]:min-h-11">
+            <Segmented value={lang} options={LANGS} onChange={setLang} />
+          </div>
         </Group>
         <Group title={tx("Apariencia")} about={tx("Se guarda en este dispositivo.")}>
           <div className="max-w-xs pointer-coarse:[&_button]:min-h-11">
