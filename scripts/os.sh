@@ -13,7 +13,7 @@ trap 'rm -f "$jar"' EXIT
 case $base in
   https://*)
     # The password comes from the Keychain and goes through stdin, so it never shows up in `ps`.
-    security find-generic-password -s fabian-os -w | node -e '
+    security find-generic-password -s fabian-os -a fabian -w | node -e '
       let p = ""; process.stdin.on("data", (c) => (p += c)).on("end", () => process.stdout.write(JSON.stringify({ password: p.trim() })))' |
       curl -fsS -c "$jar" -H "Origin: $base" -H "Content-Type: application/json" --data-binary @- "$base/api/login" >/dev/null
     ;;
