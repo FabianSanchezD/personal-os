@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addDays, daysBetween, startOfWeek, weekday } from "../src/lib/dates";
 import type { Habit, Item } from "../src/lib/os";
+import { parseQuick } from "../src/lib/quickadd";
 import { listReminders } from "../src/lib/reminders";
 import { nextDue, repeatText } from "../src/lib/repeat";
 import { dayScore, streakOf } from "../src/lib/streak";
@@ -76,6 +77,42 @@ test("an event and its repetitions share a color id the server accepts", () => {
   assert.equal(id("1abc@google.com_2026-12-29"), "1abc");
   assert.equal(id("1abc_R20261222T143000@google.com_2026-12-29T08:30"), "1abc");
   assert.match(id(`${"x".repeat(200)}{é}@outlook.com_2026-12-29T08:30`), /^[A-Za-z0-9:_-]{1,80}$/);
+});
+
+test("quick add reads dates, priority and repetition in English and Spanish", () => {
+  // Monday, December 28th 2026.
+  const q = (s: string) => {
+    const { title, due, time, priority, repeat } = parseQuick(s, "2026-12-28", []);
+    return [title, due, time, priority, repeat];
+  };
+  const cases: [string, string, string?, string?, number?, string?][] = [
+    ["Call mom next thursday p1", "Call mom", "2026-12-31", , 1],
+    ["Call mom next tursday", "Call mom", "2026-12-31"],
+    ["Pay rent tomorrow at 5pm p2", "Pay rent", "2026-12-29", "17:00", 2],
+    ["Gym every monday, wed and fri", "Gym", "2026-12-28", , , "days:0,2,4"],
+    ["Outreach every weekday at 6 p1", "Outreach", "2026-12-28", "18:00", 1, "weekdays"],
+    ["Backup every 2 weeks", "Backup", "2026-12-28", , , "2w"],
+    ["Water plants every other day", "Water plants", "2026-12-28", , , "2d"],
+    ["Review weekly", "Review", "2026-12-28", , , "weekly"],
+    ["Review weekly p3", "Review", "2026-12-28", , 3, "weekly"],
+    ["Weekly report friday", "Weekly report", "2027-01-01"],
+    ["IVA every 14th", "IVA", "2027-01-14", , , "monthly"],
+    ["IVA every month on the 14th", "IVA", "2027-01-14", , , "monthly"],
+    ["Taxes every year on March 15", "Taxes", "2027-03-15", , , "yearly"],
+    ["Trip Sep 8, 2027", "Trip", "2027-09-08"],
+    ["Dentist in 3 days", "Dentist", "2026-12-31"],
+    ["Plan next week p4", "Plan", "2027-01-04", , 4],
+    ["Review today's notes", "Review today's notes"],
+    ["Buy sun cream", "Buy sun cream"],
+    ["Pagar la renta el próximo jueves p1", "Pagar la renta", "2026-12-31", , 1],
+    ["Gym cada lunes y miércoles a las 5", "Gym", "2026-12-28", "17:00", , "days:0,2"],
+    ["Regar cada 3 días", "Regar", "2026-12-28", , , "3d"],
+    ["IVA cada mes el 14", "IVA", "2027-01-14", , , "monthly"],
+    ["Cumpleaños cada año el 4 de enero", "Cumpleaños", "2027-01-04", , , "yearly"],
+    ["RIDIVI 4 enero", "RIDIVI", "2027-01-04"],
+    ["Llamar pasado mañana", "Llamar", "2026-12-30"],
+  ];
+  for (const [text, ...want] of cases) assert.deepEqual(q(text), [...want, ...Array(5 - want.length)], text);
 });
 
 test("repetitions move to the right day", () => {
