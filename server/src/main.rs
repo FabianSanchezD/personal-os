@@ -8,6 +8,7 @@ mod ics;
 mod items;
 mod net;
 mod news;
+mod passkey;
 mod push;
 mod rank;
 mod rss;
@@ -137,6 +138,7 @@ fn gate(req: &Request) -> Result<usize, Reply> {
 fn auth_failed(e: auth::Fail) -> Reply {
     match e {
         auth::Fail::Wrong => reply(401, &json!({ "error": "Contraseña incorrecta" })),
+        auth::Fail::Passkey => reply(401, &json!({ "error": "No se pudo entrar con la llave de acceso" })),
         auth::Fail::Wait(s) => {
             let mut r = reply(429, &json!({ "error": format!("Demasiados intentos. Prueba de nuevo en {s} s.") }));
             r.headers = format!("Retry-After: {s}\r\n");
@@ -149,11 +151,13 @@ fn auth_failed(e: auth::Fail) -> Reply {
 
 fn post_auth(req: &Request, path: &str, body: &Value) -> Reply {
     let text = |k: &str| body[k].as_str().unwrap_or("");
-    if auth::cloud().is_none() {
+    let Some(host) = auth::cloud() else {
         return bad("Solo hace falta contraseña en la nube");
-    }
+    };
     let cookie = match path {
         "/api/login" => auth::login(text("password")),
+        "/api/login/passkey" => passkey::login(&db::db(), body, host, net::now_ms()),
+        "/api/passkeys" => return passkey::act(req, body, host).map_or_else(auth_failed, |v| reply(200, &v)),
         "/api/logout" => auth::logout(req).map_err(Into::into),
         _ => match auth::change_password(req, text("current"), text("next")) {
             Ok(()) => return done(),
@@ -196,6 +200,8 @@ fn handle(req: &Request) -> Reply {
 
     match (req.method.as_str(), path) {
         ("GET", "/api/session") => reply(200, &json!({ "cloud": auth::cloud().is_some(), "ok": auth::logged_in(req) })),
+        ("GET", "/api/login/challenge") => reply(200, &json!({ "challenge": passkey::login_challenge(net::now_ms()) })),
+        ("GET", "/api/passkeys") => db_reply(passkey::list(&db::db())),
         ("GET", "/api/os") => match items::read(&db::db(), param("since").parse().unwrap_or(0)) {
             Ok(b) => json_reply(200, b),
             Err(e) => db_reply::<()>(Err(e)),
@@ -258,7 +264,7 @@ fn post(req: &Request, path: &str, q: &str) -> Reply {
     }
     let body: Value = serde_json::from_slice(&req.body).unwrap_or_default();
     match path {
-        "/api/login" | "/api/logout" | "/api/password" => post_auth(req, path, &body),
+        "/api/login" | "/api/login/passkey" | "/api/logout" | "/api/password" | "/api/passkeys" => post_auth(req, path, &body),
         "/api/os" => match items::write(&mut db::db(), &body) {
             Ok(b) => json_reply(200, b),
             Err(items::Fail::Bad(msg)) => bad(&msg),

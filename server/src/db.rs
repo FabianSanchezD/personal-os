@@ -96,8 +96,43 @@ pub fn backup() -> Result<std::fs::File, Box<dyn std::error::Error>> {
     Ok(file?)
 }
 
+/// Everything that decides who can log in: the password, the sessions and the passkeys.
+struct Access {
+    password: Option<String>,
+    sessions: Vec<(String, i64)>,
+    passkeys: Vec<(String, Vec<u8>, String, i64, Option<i64>)>,
+}
+
+impl Access {
+    fn read(c: &Connection) -> rusqlite::Result<Self> {
+        Ok(Self {
+            password: meta_get(c, "password")?,
+            sessions: c.prepare("SELECT hash, created_at FROM sessions")?.query_map([], |r| r.try_into())?.collect::<Result<_, _>>()?,
+            passkeys: c
+                .prepare("SELECT id, public_key, name, created_at, used_at FROM passkeys")?
+                .query_map([], |r| r.try_into())?
+                .collect::<Result<_, _>>()?,
+        })
+    }
+
+    /// Replaces whatever access the database gives with this one.
+    fn write(self, c: &Connection) -> rusqlite::Result<()> {
+        c.execute_batch("DELETE FROM sessions; DELETE FROM passkeys; DELETE FROM meta WHERE key = 'password'")?;
+        for s in self.sessions {
+            c.execute("INSERT INTO sessions (hash, created_at) VALUES (?, ?)", s)?;
+        }
+        for p in self.passkeys {
+            c.execute("INSERT INTO passkeys (id, public_key, name, created_at, used_at) VALUES (?, ?, ?, ?, ?)", p)?;
+        }
+        if let Some(p) = self.password {
+            meta_set(c, "password", &p)?;
+        }
+        Ok(())
+    }
+}
+
 /// Replaces the whole database with a backup. The current one stays in the data folder as before-<date>.db.
-/// Who can log in belongs to the server, not to the backup, so the password and the sessions are kept.
+/// Who can log in belongs to the server, not to the backup (see Access).
 pub fn restore(copy: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
     use std::io::Write;
     let import = DATA_DIR.join("import.db");
@@ -115,9 +150,7 @@ pub fn restore(copy: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let mut c = db();
-    let password = meta_get(&c, "password")?;
-    let sessions: Vec<(String, i64)> =
-        c.prepare("SELECT hash, created_at FROM sessions")?.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<_, _>>()?;
+    let access = Access::read(&c)?;
     c.execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")?;
     // Closes the current file before it moves.
     *c = Connection::open_in_memory()?;
@@ -134,14 +167,7 @@ pub fn restore(copy: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     let tx = c.transaction()?;
-    tx.execute("DELETE FROM sessions", [])?;
-    tx.execute("DELETE FROM meta WHERE key = 'password'", [])?;
-    for s in &sessions {
-        tx.execute("INSERT INTO sessions (hash, created_at) VALUES (?, ?)", rusqlite::params![s.0, s.1])?;
-    }
-    if let Some(p) = password {
-        meta_set(&tx, "password", &p)?;
-    }
+    access.write(&tx)?;
     // Every device drops its copy and reads everything again.
     meta_set(&tx, "epoch", &uid())?;
     tx.commit()?;
@@ -215,6 +241,10 @@ CREATE TABLE IF NOT EXISTS items (
 );
 -- Only a SHA-256 of each session token, so a leaked backup can't be used to log in.
 CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL);
+-- id is the credential id in base64url, public_key its SPKI.
+CREATE TABLE IF NOT EXISTS passkeys (
+  id TEXT PRIMARY KEY, public_key BLOB NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL, used_at INTEGER
+);
 CREATE TABLE IF NOT EXISTS reminders (
   at INTEGER NOT NULL, tag TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, url TEXT NOT NULL
 );
@@ -232,3 +262,31 @@ CREATE INDEX IF NOT EXISTS idx_positions_portfolio ON positions(portfolio_id);
 CREATE INDEX IF NOT EXISTS idx_events_portfolio ON pnl_events(portfolio_id);
 CREATE INDEX IF NOT EXISTS idx_news_published ON news(published_at);
 ";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_backup_never_changes_who_can_log_in() {
+        let with = |name: &str, password: bool| {
+            let c = open().unwrap();
+            c.execute("INSERT INTO sessions (hash, created_at) VALUES (?, 1)", [name]).unwrap();
+            c.execute("INSERT INTO passkeys VALUES (?, x'01ff', 'Mac', 2, NULL)", [name]).unwrap();
+            c.execute("INSERT INTO passkeys VALUES (? || '2', x'02', 'iPhone', 3, 4)", [name]).unwrap();
+            if password {
+                meta_set(&c, "password", name).unwrap();
+            }
+            c
+        };
+        for own_password in [true, false] {
+            let (server, backup) = (with("own", own_password), with("backup", true));
+            Access::read(&server).unwrap().write(&backup).unwrap();
+            let (now, before) = (Access::read(&backup).unwrap(), Access::read(&server).unwrap());
+            assert_eq!(now.password, own_password.then(|| "own".to_string()));
+            assert_eq!(now.sessions, [("own".to_string(), 1)]);
+            assert_eq!(now.passkeys.len(), 2);
+            assert_eq!(now.passkeys, before.passkeys);
+        }
+    }
+}

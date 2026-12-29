@@ -1,5 +1,6 @@
 //! Who may talk to the server. Locally: only this computer's own pages, no login. In the cloud (OS_HOST
-//! is set): one hostname, one password, and a session cookie for everything that carries data.
+//! is set): one hostname, one user, and a session cookie for everything that carries data. A session starts
+//! with the password or with a passkey (see passkey.rs).
 use crate::db::{db, meta_get, meta_set};
 use crate::http::Request;
 use crate::net::now_ms;
@@ -80,13 +81,14 @@ fn access(req: &Request, port: u16, cloud: Option<&str>, session: impl Fn() -> b
         // Browsers always send Origin with a POST.
         None => require(req.method == "GET")?,
     }
-    let open = !path.starts_with("/api/") || matches!(path, "/api/session" | "/api/login" | "/api/logout");
+    let open = !path.starts_with("/api/")
+        || matches!(path, "/api/session" | "/api/login" | "/api/login/challenge" | "/api/login/passkey" | "/api/logout");
     if open || session() { Ok(()) } else { Err(Denied::Login) }
 }
 
 // ---- sessions ----
 
-fn random<const N: usize>() -> [u8; N] {
+pub fn random<const N: usize>() -> [u8; N] {
     let mut b = [0; N];
     SystemRandom::new().fill(&mut b).expect("sin números aleatorios");
     b
@@ -94,12 +96,12 @@ fn random<const N: usize>() -> [u8; N] {
 
 /// Hash of the session token in the request. Looking it up by hash also means the time the
 /// database takes says nothing about a stored token.
-fn token_hash(req: &Request) -> Option<String> {
+pub fn token_hash(req: &Request) -> Option<String> {
     let token = req.cookie.as_deref()?.split(';').find_map(|p| p.trim().strip_prefix("os="))?;
     Some(B64.encode(digest::digest(&digest::SHA256, token.as_bytes())))
 }
 
-fn has_session(c: &Connection, req: &Request) -> bool {
+pub fn has_session(c: &Connection, req: &Request) -> bool {
     let Some(hash) = token_hash(req) else { return false };
     let since = now_ms() - SESSION_SECS * 1000;
     c.query_row("SELECT 1 FROM sessions WHERE hash = ? AND created_at > ?", params![hash, since], |_| Ok(()))
@@ -110,6 +112,11 @@ fn has_session(c: &Connection, req: &Request) -> bool {
 /// What /api/session reports: whether this client may use the API.
 pub fn logged_in(req: &Request) -> bool {
     cloud().is_none() || has_session(&db(), req)
+}
+
+/// Logs in and returns the session cookie.
+pub fn open_session(c: &Connection) -> rusqlite::Result<String> {
+    Ok(cookie(&new_session(c)?, SESSION_SECS))
 }
 
 fn new_session(c: &Connection) -> rusqlite::Result<String> {
@@ -181,6 +188,8 @@ static HASHING: Mutex<()> = Mutex::new(());
 
 pub enum Fail {
     Wrong,
+    /// Never says why: whoever is asking may not be the owner.
+    Passkey,
     Wait(i64),
     Bad(String),
     Db(rusqlite::Error),
@@ -211,27 +220,30 @@ fn take_try() -> Result<(), Fail> {
 
 /// Returns the session cookie.
 pub fn login(password: &str) -> Result<String, Fail> {
+    with_password(password, || Ok(open_session(&db())?))
+}
+
+/// Runs something only the password allows.
+pub fn with_password<T>(password: &str, then: impl FnOnce() -> Result<T, Fail>) -> Result<T, Fail> {
     take_try()?;
     let _one = HASHING.lock().unwrap_or_else(|e| e.into_inner());
     verify(password)?;
-    Ok(cookie(&new_session(&db())?, SESSION_SECS))
+    then()
 }
 
-/// Ends every other session.
+/// Ends every other session. Passkeys stay: they are not derived from the password.
 pub fn change_password(req: &Request, current: &str, next: &str) -> Result<(), Fail> {
     if next.chars().count() < MIN_PASSWORD || next.len() > MAX_PASSWORD {
         return Err(Fail::Bad(format!("La contraseña nueva debe tener al menos {MIN_PASSWORD} caracteres")));
     }
-    take_try()?;
-    let _one = HASHING.lock().unwrap_or_else(|e| e.into_inner());
-    verify(current)?;
-    let record = derive(next);
-    let mut c = db();
-    let tx = c.transaction()?;
-    meta_set(&tx, "password", &record)?;
-    tx.execute("DELETE FROM sessions WHERE hash <> ?", [token_hash(req).unwrap_or_default()])?;
-    tx.commit()?;
-    Ok(())
+    with_password(current, || {
+        let record = derive(next);
+        let mut c = db();
+        let tx = c.transaction()?;
+        meta_set(&tx, "password", &record)?;
+        tx.execute("DELETE FROM sessions WHERE hash <> ?", [token_hash(req).unwrap_or_default()])?;
+        Ok(tx.commit()?)
+    })
 }
 
 #[cfg(test)]
@@ -262,13 +274,21 @@ mod tests {
         assert_eq!(go("GET", "/api/state?x=1", "os.test", None, true), Ok(()));
         assert_eq!(go("POST", "/api/os", "os.test", own, true), Ok(()));
         assert_eq!(go("GET", "/", "os.test", None, false), Ok(()));
-        assert_eq!(go("POST", "/api/login", "os.test", own, false), Ok(()));
-        for path in ["/api/state", "/api/backup", "/api/os?since=/api/login", "/api/sessionx", "/api/login/", "/api/unknown"] {
+        for path in ["/api/login", "/api/login/passkey"] {
+            assert_eq!(go("POST", path, "os.test", own, false), Ok(()), "{path}");
+        }
+        assert_eq!(go("GET", "/api/login/challenge", "os.test", None, false), Ok(()));
+        for path in [
+            "/api/state", "/api/backup", "/api/os?since=/api/login", "/api/sessionx", "/api/login/", "/api/unknown",
+            "/api/passkeys", "/api/login/passkeys", "/api/login/challenge/",
+        ] {
             assert_eq!(go("GET", path, "os.test", None, false), Err(Denied::Login), "{path}");
         }
+        assert_eq!(go("POST", "/api/passkeys", "os.test", own, false), Err(Denied::Login));
         for (m, u, h, o) in [
             ("GET", "/", "localhost:1", None), ("GET", "/", "os.test.evil.test", None), ("POST", "/api/os", "os.test", None),
             ("POST", "/api/os", "os.test", Some("http://os.test")), ("POST", "/api/os", "os.test", Some("https://evil.test")),
+            ("POST", "/api/login/passkey", "os.test", Some("https://evil.test")),
             ("GET", "/api/state", PROBE_HOST, None), ("GET", "/", PROBE_HOST, None), ("POST", "/api/session", PROBE_HOST, own),
         ] {
             assert_eq!(go(m, u, h, o, true), Err(Denied::Foreign), "{m} {u} {h} {o:?}");

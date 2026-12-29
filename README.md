@@ -12,6 +12,7 @@ Personal system: tasks, a planner with Google Calendar, habits with streaks, goa
 
 - The Mac app uses the server set in its **Server...** menu: the cloud, or "This Mac" to run everything locally (with a separate database).
 - Initial cloud password: `security find-generic-password -s fabian-os -w | pbcopy` copies it. Change it in Settings; if you do, update the Keychain too so `scripts/os.sh` keeps working.
+- Passkeys: Settings > Account adds one (it asks for the password), and the login screen then takes the device's fingerprint, face or PIN. Create and use them in a browser or on the phone; the Mac app only lists and deletes them. They belong to the `OS_HOST` domain, so changing it makes them useless. Changing the password keeps them, and restoring a backup keeps the server's own.
 - It works offline: changes are saved on the device and sent when the connection returns.
 - Backup: Settings > Download backup, or `scripts/os.sh backup backup.db`. Restore it in Settings.
 
@@ -25,7 +26,7 @@ ditto "desktop/build/Personal OS.app" "/Applications/Personal OS.app"
 railway up --service fabian-os   # deploys the server and the web app
 ```
 
-Server variables: `OS_HOST` (public domain; turns the password on), `OS_PASSWORD` (initial), `PORT`, `PORTFOLIO_DATA_DIR`. Without `OS_HOST` it only listens on this computer, on port 48620.
+Server variables: `OS_HOST` (public domain; turns the login on), `OS_PASSWORD` (initial), `PORT`, `PORTFOLIO_DATA_DIR`. Without `OS_HOST` it only listens on this computer, on port 48620.
 
 ## Streaks
 

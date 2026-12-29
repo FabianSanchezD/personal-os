@@ -4,6 +4,7 @@ import { wipe } from "@/lib/store";
 import { toast } from "../Toast";
 import { Button, Field, inputCls, Modal } from "../ui";
 import { message } from "./parts";
+import { Passkeys } from "./Passkeys";
 import { tx } from "@/lib/i18n";
 
 const MIN = 10;
@@ -11,29 +12,32 @@ const MIN = 10;
 export function Account() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex gap-2">
-      <Button variant="ghost" className="pointer-coarse:min-h-11" onClick={() => setOpen(true)}>
-        {tx("Cambiar contraseña")}
-      </Button>
-      <Button
-        variant="ghost"
-        className="pointer-coarse:min-h-11"
-        onClick={() =>
-          api("/api/logout", {})
-            .then(wipe)
-            .then(
-              () => {
-                localStorage.clear();
-                location.href = "/"; // starts over with nothing in memory
-              },
-              (e) => toast(message(e)),
-            )
-        }
-      >
-        {tx("Cerrar sesión")}
-      </Button>
+    <>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Button variant="ghost" className="pointer-coarse:min-h-11" onClick={() => setOpen(true)}>
+          {tx("Cambiar contraseña")}
+        </Button>
+        <Button
+          variant="ghost"
+          className="pointer-coarse:min-h-11"
+          onClick={() =>
+            api("/api/logout", {})
+              .then(wipe)
+              .then(
+                () => {
+                  localStorage.clear();
+                  location.href = "/"; // starts over with nothing in memory
+                },
+                (e) => toast(message(e)),
+              )
+          }
+        >
+          {tx("Cerrar sesión")}
+        </Button>
+      </div>
+      <Passkeys />
       {open && <PasswordModal onClose={() => setOpen(false)} />}
-    </div>
+    </>
   );
 }
 
