@@ -5,7 +5,7 @@
 #   scripts/os.sh del routine empuje
 #   scripts/os.sh backup copia.db
 set -e
-base=$(defaults read local.fabian.os serverURL 2>/dev/null || true)
+base=${OS_URL:-$(defaults read local.fabian.os serverURL 2>/dev/null || true)}
 base=${base:-http://localhost:48620}
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
