@@ -30,7 +30,7 @@ export function Switch({ on, label, onChange }: { on: boolean; label: string; on
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="-my-2 flex h-11 items-center">
       <span className={`flex h-5 w-9 items-center rounded-full border px-0.5 ${on ? "border-accent bg-accent" : "border-line-strong bg-surface-2"}`}>
-        <span className={`h-3.5 w-3.5 rounded-full transition-transform duration-150 motion-reduce:transition-none ${on ? "translate-x-4 bg-bg" : "bg-muted"}`} />
+        <span className={`h-3.5 w-3.5 rounded-full transition-transform duration-150 motion-reduce:transition-none ${on ? "translate-x-4 bg-on-accent" : "bg-muted"}`} />
       </span>
     </button>
   );

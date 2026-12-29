@@ -1,4 +1,5 @@
 import { CELL, CLOUD, FINE as F, FLAG, SKY, STAR, STILL, WATER, type Picture } from "@/lib/dots";
+import { isDark } from "@/lib/theme";
 
 /**
  * The picture of the banners: a lake at the hour it really is, with one plant per habit or with the stock exchange.
@@ -60,14 +61,14 @@ export const plantX = (i: number, n: number, w: number) => {
 };
 
 /** The colors of the current theme, for a canvas. */
-export function readTones(dark: boolean) {
+export function readTones() {
   const css = getComputedStyle(document.documentElement);
   const v = (name: string) => css.getPropertyValue(name).trim();
   const tones: Tones = {
-    dark,
+    dark: isDark(),
     fg: v("--fg"),
     faint: v("--faint"),
-    accent: v("--c-indigo"),
+    accent: v("--scene"),
     blue: v("--c-blue"),
     green: v("--c-green"),
     amber: v("--c-amber"),

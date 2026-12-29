@@ -67,7 +67,7 @@ export function Login() {
           void attempt(() => api("/api/login", { password }).then(() => true));
         }}
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#4a3fe6] text-white">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-logo text-on-logo">
           <Monogram size={31} />
         </span>
         <h1 className="text-xl font-medium tracking-tight">Personal OS</h1>

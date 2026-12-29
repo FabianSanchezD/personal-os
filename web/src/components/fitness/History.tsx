@@ -167,7 +167,7 @@ function UpdateRoutine({ w }: { w: Item<"workout"> }) {
                 onClick={() => setFlipped((f) => (f.includes(c.key) ? f.filter((k) => k !== c.key) : [...f, c.key]))}
                 className="flex min-h-14 w-full items-center gap-3 py-2 text-left text-sm"
               >
-                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${on ? "border-accent bg-accent text-bg" : "border-line-strong text-transparent"}`}>
+                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${on ? "border-accent bg-accent text-on-accent" : "border-line-strong text-transparent"}`}>
                   <CheckIcon size={14} />
                 </span>
                 <span className="min-w-0">

@@ -31,9 +31,16 @@ func origin(_ scheme: String?, _ host: String?, _ port: Int?) -> String {
 
 func origin(_ url: URL) -> String { origin(url.scheme, url.host, url.port) }
 
-func background(dark: Bool) -> NSColor {
-    let v: (CGFloat, CGFloat, CGFloat) = dark ? (11, 11, 12) : (245, 245, 244)
-    return NSColor(srgbRed: v.0 / 255, green: v.1 / 255, blue: v.2 / 255, alpha: 1)
+/// "#rrggbb" as a number; nil for anything else.
+func rgb(_ hex: String?) -> Int? {
+    guard let hex, hex.utf8.count == 7, hex.hasPrefix("#"), hex.dropFirst().allSatisfy({ $0.isASCII && $0.isHexDigit }) else { return nil }
+    return Int(hex.dropFirst(), radix: 16)
+}
+
+/// The background of the web app's theme, or the original one if it isn't known.
+func background(_ hex: String?, dark: Bool) -> NSColor {
+    let v = rgb(hex) ?? (dark ? 0x0b0b0c : 0xf5f5f4)
+    return NSColor(srgbRed: CGFloat(v >> 16) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1)
 }
 
 // MARK: - Bundled server
@@ -187,6 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     private var remote: URL? { defaults.string(forKey: "serverURL").flatMap(serverAddress) }
 
+    private var pageColor: NSColor { background(defaults.string(forKey: "background"), dark: dark) }
     private var dark: Bool {
         defaults.object(forKey: "dark") == nil
             ? NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
@@ -403,7 +411,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         view.autoresizingMask = [.width, .height]
         view.navigationDelegate = self
         view.uiDelegate = self
-        view.underPageBackgroundColor = background(dark: dark)
+        view.underPageBackgroundColor = pageColor
         view.pageZoom = defaults.object(forKey: "zoom") == nil ? 1 : defaults.double(forKey: "zoom")
         view.isHidden = true  // until there is something to paint, so there is no white flash
         window.contentView!.addSubview(view, positioned: .below, relativeTo: errorView)
@@ -613,6 +621,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil
         case "theme":
             defaults.set(body["dark"] as? Bool ?? false, forKey: "dark")
+            // Older web apps don't send the color.
+            let color = body["background"] as? String
+            defaults.set(rgb(color) == nil ? nil : color, forKey: "background")
             applyTheme()
         case "lang":
             guard let lang = body["lang"] as? String, ["en", "es"].contains(lang) else { return replyHandler(nil, "bad message") }
@@ -636,8 +647,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         if defaults.object(forKey: "dark") != nil {
             NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         }
-        window.backgroundColor = background(dark: dark)
-        webView?.underPageBackgroundColor = background(dark: dark)
+        window.backgroundColor = pageColor
+        webView?.underPageBackgroundColor = pageColor
     }
 
     // MARK: Notifications

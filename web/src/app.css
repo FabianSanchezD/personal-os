@@ -14,7 +14,15 @@
   font-display: swap;
 }
 
+/* What doesn't depend on the theme. */
 :root {
+  /* Height of the top bar, which floats over the page. */
+  --bar: calc(3.25rem + env(safe-area-inset-top, 0px));
+}
+
+/* The original theme, used when the root has no data-palette. */
+:root,
+[data-theme="light"] {
   --bg: #f5f5f4;
   --surface: #ffffff;
   --surface-2: #efeeec;
@@ -30,6 +38,13 @@
   --down: #c8323f;
   --accent: #4a3fe6;
   --accent-ink: #4a3fe6;
+  /* What goes on top of a fill of the accent. */
+  --on-accent: var(--bg);
+  --logo: #4a3fe6;
+  --on-logo: #ffffff;
+  /* Land and sky of the dotted pictures. */
+  --scene: var(--c-indigo);
+  --selection: rgba(109, 99, 255, 0.45);
   --kind-crypto: #5b50f0;
   --kind-stock: #b85c14;
   --kind-perp: #1b7f96;
@@ -47,12 +62,10 @@
   --rim: rgba(255, 255, 255, 0.95);
   --rim-low: rgba(20, 20, 30, 0.12);
   --glass-shadow: rgba(20, 20, 30, 0.14);
-  /* Height of the top bar, which floats over the page. */
-  --bar: calc(3.25rem + env(safe-area-inset-top, 0px));
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --bg: #0b0b0c;
   --surface: #111113;
   --surface-2: #18181b;
@@ -67,6 +80,11 @@
   --down: #f2616d;
   --accent: #6d63ff;
   --accent-ink: #a7a1ff;
+  --on-accent: var(--bg);
+  --logo: #4a3fe6;
+  --on-logo: #ffffff;
+  --scene: var(--c-indigo);
+  --selection: rgba(109, 99, 255, 0.45);
   /* Asset classes; validated together for color-blind separation on --surface. */
   --kind-crypto: #6d63ff;
   --kind-stock: #d9772b;
@@ -86,6 +104,200 @@
   color-scheme: dark;
 }
 
+/*
+ * Color themes. Each one gives its neutrals and its accent in both modes; the rest is derived below.
+ * The attributes go on the root (lib/theme.ts), and also on the previews in Settings.
+ */
+[data-theme="light"][data-palette="paper"] {
+  --bg: #f4ecdc;
+  --surface: #fcf8ef;
+  --surface-2: #ece2cf;
+  --fg: #2b2419;
+  --muted: #655a47;
+  --faint: #766a55;
+  --accent: #2c4c7c;
+  --accent-ink: #2c4c7c;
+}
+[data-theme="dark"][data-palette="paper"] {
+  --bg: #15120d;
+  --surface: #1c1812;
+  --surface-2: #26211a;
+  --fg: #ece3d2;
+  --muted: #a3977f;
+  --faint: #7f745f;
+  --accent: #8fb0e0;
+  --accent-ink: #a9c4ec;
+}
+[data-theme="light"][data-palette="forest"] {
+  --bg: #e7eee4;
+  --surface: #f5f9f2;
+  --surface-2: #dde7da;
+  --fg: #16241a;
+  --muted: #4c5f50;
+  --faint: #5e7162;
+  --accent: #23693f;
+  --accent-ink: #23693f;
+}
+[data-theme="dark"][data-palette="forest"] {
+  --bg: #0b1510;
+  --surface: #111d16;
+  --surface-2: #1a2920;
+  --fg: #e0ebe2;
+  --muted: #8ba393;
+  --faint: #6b8072;
+  --accent: #5fb880;
+  --accent-ink: #82cf9f;
+}
+[data-theme="light"][data-palette="ocean"] {
+  --bg: #e4edf5;
+  --surface: #f4f9fd;
+  --surface-2: #d9e5f0;
+  --fg: #10233a;
+  --muted: #475d76;
+  --faint: #5a6f86;
+  --accent: #0f6396;
+  --accent-ink: #0f6396;
+}
+[data-theme="dark"][data-palette="ocean"] {
+  --bg: #08131f;
+  --surface: #0e1c2b;
+  --surface-2: #17283a;
+  --fg: #dde9f5;
+  --muted: #869db5;
+  --faint: #667c93;
+  --accent: #45a5dc;
+  --accent-ink: #7cc3ec;
+}
+[data-theme="light"][data-palette="rose"] {
+  --bg: #f8e9ec;
+  --surface: #fef6f7;
+  --surface-2: #f1dde2;
+  --fg: #351a24;
+  --muted: #75515e;
+  --faint: #846270;
+  --accent: #b02e62;
+  --accent-ink: #b02e62;
+}
+[data-theme="dark"][data-palette="rose"] {
+  --bg: #190e13;
+  --surface: #22141a;
+  --surface-2: #2f1d25;
+  --fg: #f3e2e7;
+  --muted: #b08e99;
+  --faint: #8d6e79;
+  --accent: #e8749f;
+  --accent-ink: #f29cbb;
+}
+[data-theme="light"][data-palette="terracotta"] {
+  --bg: #f6e5d9;
+  --surface: #fdf4ed;
+  --surface-2: #eed8c9;
+  --fg: #351f14;
+  --muted: #74533f;
+  --faint: #80604c;
+  --accent: #a9441c;
+  --accent-ink: #9c3d17;
+}
+[data-theme="dark"][data-palette="terracotta"] {
+  --bg: #1a100b;
+  --surface: #241711;
+  --surface-2: #32211a;
+  --fg: #f3e4da;
+  --muted: #b39482;
+  --faint: #8f7362;
+  --accent: #e08457;
+  --accent-ink: #eda682;
+}
+[data-theme="light"][data-palette="graphite"] {
+  --bg: #e8e8e8;
+  --surface: #f6f6f6;
+  --surface-2: #dfdfdf;
+  --fg: #1a1a1a;
+  --muted: #545454;
+  --faint: #6a6a6a;
+  --accent: #303030;
+  --accent-ink: #303030;
+}
+[data-theme="dark"][data-palette="graphite"] {
+  --bg: #1a1a1a;
+  --surface: #222222;
+  --surface-2: #2a2a2a;
+  --fg: #e8e8e8;
+  --muted: #a6a6a6;
+  --faint: #828282;
+  --accent: #d0d0d0;
+  --accent-ink: #dedede;
+}
+
+[data-theme="light"][data-palette] {
+  --line: color-mix(in srgb, var(--fg) 11%, transparent);
+  --line-strong: color-mix(in srgb, var(--fg) 19%, transparent);
+  --hover: color-mix(in srgb, var(--fg) 5%, transparent);
+  --active: color-mix(in srgb, var(--fg) 10%, transparent);
+  /* A bit deeper, to read as well on tinted surfaces. */
+  --up: #0a6f48;
+  --down: #b52a37;
+  --rim-low: color-mix(in srgb, var(--fg) 12%, transparent);
+  --glass-shadow: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+[data-theme="dark"][data-palette] {
+  --line: color-mix(in srgb, var(--fg) 9%, transparent);
+  --line-strong: color-mix(in srgb, var(--fg) 15%, transparent);
+  --hover: color-mix(in srgb, var(--fg) 5%, transparent);
+  --active: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+/* The accent chosen apart from the theme: one of the item colors. */
+[data-accent="indigo"] {
+  --pick: var(--c-indigo);
+}
+[data-accent="blue"] {
+  --pick: var(--c-blue);
+}
+[data-accent="teal"] {
+  --pick: var(--c-teal);
+}
+[data-accent="green"] {
+  --pick: var(--c-green);
+}
+[data-accent="amber"] {
+  --pick: var(--c-amber);
+}
+[data-accent="orange"] {
+  --pick: var(--c-orange);
+}
+[data-accent="red"] {
+  --pick: var(--c-red);
+}
+[data-accent="pink"] {
+  --pick: var(--c-pink);
+}
+[data-accent="purple"] {
+  --pick: var(--c-purple);
+}
+[data-theme="light"][data-accent] {
+  --accent: color-mix(in oklab, var(--pick) 88%, black);
+  --accent-ink: color-mix(in oklab, var(--pick) 68%, var(--fg));
+}
+[data-theme="dark"][data-accent] {
+  --accent: var(--pick);
+  --accent-ink: color-mix(in oklab, var(--pick) 70%, var(--fg));
+}
+
+[data-palette],
+[data-accent] {
+  --logo: var(--accent);
+  --on-logo: var(--on-accent);
+  --scene: var(--accent);
+  --selection: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+[data-theme="light"]:is([data-palette], [data-accent]) {
+  --on-accent: #ffffff;
+}
+[data-theme="dark"]:is([data-palette], [data-accent]) {
+  --on-accent: #0b0b0c;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -101,6 +313,9 @@
   --color-down: var(--down);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-logo: var(--logo);
+  --color-on-logo: var(--on-logo);
   --font-sans: "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 }
@@ -191,7 +406,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 ::selection {
-  background: rgba(109, 99, 255, 0.45);
+  background: var(--selection);
 }
 
 * {

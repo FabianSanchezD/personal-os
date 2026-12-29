@@ -3,6 +3,7 @@ import { Page } from "@/components/kit";
 import { toast } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { Account } from "@/components/settings/Account";
+import { Appearance } from "@/components/settings/Appearance";
 import { Calendars } from "@/components/settings/Calendars";
 import { NotifyChoices, ThisDevice } from "@/components/settings/Notifications";
 import { Group, message } from "@/components/settings/parts";
@@ -10,13 +11,6 @@ import { Button, inputCls, Segmented } from "@/components/ui";
 import { session } from "@/lib/session";
 import { lang, setLang, tx, type Lang } from "@/lib/i18n";
 import { sync, upsert, useItem, useSync } from "@/lib/store";
-import { setTheme, useTheme, type Theme } from "@/lib/theme";
-
-const THEMES: { value: Theme; label: string }[] = [
-  { value: "system", label: tx("Sistema") },
-  { value: "light", label: tx("Claro") },
-  { value: "dark", label: tx("Oscuro") },
-];
 
 const LANGS: { value: Lang; label: string }[] = [
   { value: "en", label: "English" },
@@ -31,7 +25,6 @@ const SYNC = {
 };
 
 export function Settings() {
-  const theme = useTheme();
   const state = useSync();
   const [cloud, setCloud] = useState<boolean>();
   useEffect(() => {
@@ -50,9 +43,7 @@ export function Settings() {
           </div>
         </Group>
         <Group title={tx("Apariencia")} about={tx("Se guarda en este dispositivo.")}>
-          <div className="max-w-xs pointer-coarse:[&_button]:min-h-11">
-            <Segmented value={theme} options={THEMES} onChange={setTheme} />
-          </div>
+          <Appearance />
         </Group>
         <Group title="Google Calendar" about={tx("Solo lectura. Los cambios que hagas en Google tardan unos minutos en llegar.")}>
           <Calendars />

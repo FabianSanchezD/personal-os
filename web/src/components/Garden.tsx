@@ -3,7 +3,7 @@ import { useNow, useToday } from "@/lib/now";
 import type { Item } from "@/lib/os";
 import { useItems } from "@/lib/store";
 import { rescueOf, streakOf, type Streak } from "@/lib/streak";
-import { useDark } from "@/lib/theme";
+import { useLook } from "@/lib/theme";
 import { CELL, play } from "@/lib/dots";
 import { paint, plantSlot, plantX, readTones } from "./home/scene";
 import { Link } from "./kit";
@@ -37,7 +37,7 @@ export function Garden({ className = "" }: { className?: string }) {
   const touch = useRef(false);
   const list = useHabits();
   const hour = new Date(useNow()).getHours();
-  const dark = useDark();
+  const look = useLook();
   // Only what the picture depends on, so unrelated changes don't repaint it.
   const key = JSON.stringify(list.map(({ habit: h, streak: s, lost }) => [h.id, h.color ?? "indigo", lost || s.count, lost ? 1 : 0]));
 
@@ -45,11 +45,11 @@ export function Garden({ className = "" }: { className?: string }) {
     () =>
       play(canvas.current!, (width, height) => {
         setWidth(width);
-        const { tones, v } = readTones(dark);
+        const { tones, v } = readTones();
         const plants = (JSON.parse(key) as [string, string, number, number][]).map(([id, color, streak, misses]) => ({ id, color: v(`--c-${color}`), streak, misses }));
         return paint(width, height, hour, plants, tones);
       }),
-    [key, hour, dark],
+    [key, hour, look],
   );
 
   const cells = Math.ceil(width / CELL);

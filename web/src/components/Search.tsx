@@ -302,7 +302,7 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
     }
 
     for (const s of NAV.flatMap((g) => g.items)) add(tx("Secciones"), s.icon, `s:${s.path}`, s.label, to(`/${s.path}`));
-    add(tx("Secciones"), SettingsIcon, "s:ajustes", tx("Ajustes"), to("/ajustes"), { also: "configuracion notificaciones calendario contrasena respaldo" });
+    add(tx("Secciones"), SettingsIcon, "s:ajustes", tx("Ajustes"), to("/ajustes"), { also: "configuracion notificaciones calendario contrasena respaldo tema color acento apariencia" });
 
     const project = new Map(projects.map((p) => [p.id, p.name]));
     for (const t of tasks) {
