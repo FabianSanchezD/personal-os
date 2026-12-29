@@ -8,7 +8,7 @@ let desktop = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 let webStatic = desktop.deletingLastPathComponent().appendingPathComponent("web/static")
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
 
-/// The letter of icon.svg, on its 100x100 grid. Its path only uses absolute M, Q and Z.
+/// The letter of icon.svg, on its 100x100 grid. Its path only uses absolute M, L and Z.
 let letter: CGPath = {
     let svg = try! String(contentsOf: webStatic.appendingPathComponent("icon.svg"), encoding: .utf8)
     let data = svg.components(separatedBy: " d=\"")[1].components(separatedBy: "\"")[0]
@@ -18,9 +18,7 @@ let letter: CGPath = {
     while let command = scan.scanCharacter() {
         switch command {
         case "M": path.move(to: point())
-        case "Q":
-            let control = point()
-            path.addQuadCurve(to: point(), control: control)
+        case "L": path.addLine(to: point())
         case "Z": path.closeSubpath()
         default: fatalError("unexpected \(command) in icon.svg")
         }
