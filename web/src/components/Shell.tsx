@@ -137,12 +137,12 @@ function Main() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="drag pt-safe flex shrink-0 items-center gap-2 border-b border-line px-4 md:px-6">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <header className="top-bar drag pt-safe absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-4 md:px-6">
           <div className="flex h-13 flex-1 items-center gap-2">
             <button
               onClick={() => setSearching(true)}
-              className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-faint hover:border-line-strong hover:text-muted"
+              className="glass flex h-9 w-full max-w-md items-center gap-2 rounded-full px-3.5 text-sm text-muted hover:text-fg"
             >
               <SearchIcon size={16} />
               {tx("Buscar")}
@@ -153,7 +153,7 @@ function Main() {
           </div>
         </header>
 
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-5 pb-28 md:px-6 md:pb-10">
+        <main id="main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pt-(--bar) px-4 pt-[calc(var(--bar)+1.25rem)] pb-28 md:px-6 md:pb-10">
           <View key={section.path} />
         </main>
       </div>
@@ -279,7 +279,7 @@ function ThemeButton() {
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={label}
       title={label}
-      className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg"
+      className="glass ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:text-fg"
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>

@@ -171,14 +171,14 @@ export function Search({ onClose }: { onClose: () => void }) {
 
   if (task) return <TaskEditor task={task} onClose={onClose} />;
   return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-black/50 md:items-start md:pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex justify-center bg-black/50 md:items-start md:bg-black/30 md:pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         role="dialog"
         aria-modal
         aria-label={tx("Buscar")}
-        className="pt-safe flex h-dvh w-full flex-col bg-surface md:h-auto md:max-h-[70vh] md:max-w-xl md:overflow-hidden md:rounded-2xl md:border md:border-line-strong md:shadow-2xl"
+        className="pt-safe flex h-dvh w-full flex-col max-md:bg-surface md:glass md:h-auto md:max-h-[70vh] md:max-w-xl md:overflow-hidden md:rounded-3xl md:[--tint:72%]"
       >
-        <div className="flex shrink-0 items-center gap-2.5 border-b border-line px-4 text-muted">
+        <div className="flex shrink-0 items-center gap-2.5 px-4 text-muted max-md:border-b max-md:border-line">
           <SearchIcon />
           <input
             autoFocus
