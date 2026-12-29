@@ -35,7 +35,7 @@ self.addEventListener("push", (e) => {
     m = e.data.json();
   } catch {}
   e.waitUntil(
-    self.registration.showNotification(m.title || "Fabian OS", {
+    self.registration.showNotification(m.title || "Personal OS", {
       body: m.body || "",
       tag: m.tag,
       icon: "/icon-192.png",

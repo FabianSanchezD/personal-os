@@ -1,11 +1,11 @@
-# Fabian OS
+# Personal OS
 
 Personal system: tasks, a planner with Google Calendar, habits with streaks, goals, fitness, learning, subscriptions, a wishlist, achievements, countdowns, portfolio and news. A Mac app and a phone app on top of the same server.
 
 | Piece | What it is |
 |---|---|
 | Server | A single Rust binary with SQLite and the web app inside. Under 10 MB of RAM. On Railway, with a volume at `/data`. |
-| Mac | `/Applications/Fabian OS.app`, Swift with WKWebView, 3 MB. Native notifications. |
+| Mac | `/Applications/Personal OS.app`, Swift with WKWebView, 3 MB. Native notifications. |
 | Phone | The same web app, installed: open it in Safari, Share > Add to Home Screen. Push notifications. |
 
 ## Daily use
@@ -20,8 +20,8 @@ Personal system: tasks, a planner with Google Calendar, habits with streaks, goa
 ```bash
 npm run build            # creates ./fabian-os (needs Node and Rust)
 npm run check && npm test
-sh desktop/build.sh      # builds desktop/build/Fabian OS.app
-ditto "desktop/build/Fabian OS.app" "/Applications/Fabian OS.app"
+sh desktop/build.sh      # builds desktop/build/Personal OS.app
+ditto "desktop/build/Personal OS.app" "/Applications/Personal OS.app"
 railway up --service fabian-os   # deploys the server and the web app
 ```
 

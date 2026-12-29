@@ -4,7 +4,7 @@ import { yearProgress } from "@/lib/dates";
 import { useNow } from "@/lib/now";
 import { useReminders } from "@/lib/reminders";
 import { useRoute } from "@/lib/route";
-import { useItem, useSync } from "@/lib/store";
+import { useSync } from "@/lib/store";
 import { setTheme, useDark } from "@/lib/theme";
 import { Planner } from "@/views/Planner";
 import { Countdowns } from "@/views/Countdowns";
@@ -103,7 +103,7 @@ function Main() {
   useReminders();
 
   useEffect(() => {
-    document.title = section.path ? `${section.label} · Fabian OS` : "Fabian OS";
+    document.title = section.path ? `${section.label} · Personal OS` : "Personal OS";
   }, [section]);
 
   useEffect(() => {
@@ -211,13 +211,12 @@ function Main() {
 }
 
 function Brand() {
-  const name = useItem("prefs", "prefs")?.name ?? "Fabian";
   return (
     <div className="drag flex h-13 shrink-0 items-center gap-2.5 px-4">
       <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#4a3fe6] text-white">
         <Monogram size={17} />
       </span>
-      <span className="truncate text-[15px] font-semibold tracking-tight">{name} OS</span>
+      <span className="truncate text-[15px] font-semibold tracking-tight">Personal OS</span>
     </div>
   );
 }

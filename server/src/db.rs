@@ -111,7 +111,7 @@ pub fn restore(copy: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
     }
     if !matches!(check.as_deref(), Ok("ok")) {
         std::fs::remove_file(&import)?;
-        return Err("no es una copia de Fabian OS".into());
+        return Err("no es una copia de Personal OS".into());
     }
 
     let mut c = db();

@@ -1,4 +1,4 @@
-# Fabian OS for the cloud. Needs OS_HOST, OS_PASSWORD and a volume mounted at /data.
+# Personal OS for the cloud. Needs OS_HOST, OS_PASSWORD and a volume mounted at /data.
 FROM node:24-trixie-slim AS web
 WORKDIR /app
 COPY package.json package-lock.json ./

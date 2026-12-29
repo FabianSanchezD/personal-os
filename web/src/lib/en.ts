@@ -862,7 +862,7 @@ export const EN = {
   "Este navegador no admite notificaciones.": "This browser doesn't support notifications.",
   "Las notificaciones están activas en esta Mac.": "Notifications are on for this Mac.",
   "Activar en esta Mac": "Turn on for this Mac",
-  "macOS las tiene bloqueadas. Actívalas en Ajustes del Sistema > Notificaciones > Fabian OS.": "macOS is blocking them. Turn them on in System Settings > Notifications > Fabian OS.",
+  "macOS las tiene bloqueadas. Actívalas en Ajustes del Sistema > Notificaciones > Personal OS.": "macOS is blocking them. Turn them on in System Settings > Notifications > Personal OS.",
   "Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador.": "Notifications are blocked for this site. Allow them in your browser settings.",
   "Prueba enviada": "Test sent",
   "Activas en este dispositivo": "On for this device",

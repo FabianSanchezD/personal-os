@@ -91,7 +91,7 @@ function MacPermission() {
       <Button className="pointer-coarse:min-h-11" onClick={async () => setState((await native({ type: "notifyPermission" })) ?? "denied")}>
         {tx("Activar en esta Mac")}
       </Button>
-      {state === "denied" && <p className="mt-2 text-xs text-muted">{tx("macOS las tiene bloqueadas. Actívalas en Ajustes del Sistema > Notificaciones > Fabian OS.")}</p>}
+      {state === "denied" && <p className="mt-2 text-xs text-muted">{tx("macOS las tiene bloqueadas. Actívalas en Ajustes del Sistema > Notificaciones > Personal OS.")}</p>}
     </>
   );
 }

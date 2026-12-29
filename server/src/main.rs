@@ -176,7 +176,7 @@ fn backup() -> Reply {
             status: 200,
             mime: "application/octet-stream",
             cache: "no-store",
-            headers: format!("Content-Disposition: attachment; filename=\"fabian-os-{}.db\"\r\n", &db::now_iso()[..10]),
+            headers: format!("Content-Disposition: attachment; filename=\"personal-os-{}.db\"\r\n", &db::now_iso()[..10]),
             body: Body::File(f),
         },
         Err(e) => {
@@ -386,8 +386,8 @@ fn main() {
         std::process::exit(1);
     });
     match auth::cloud() {
-        Some(host) => println!("Fabian Sanchez OS en https://{host} (puerto {port})"),
-        None => println!("Fabian Sanchez OS en http://localhost:{port}"),
+        Some(host) => println!("Personal OS en https://{host} (puerto {port})"),
+        None => println!("Personal OS en http://localhost:{port}"),
     }
 
     keep_running(background);

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Reads and writes the items of Fabian OS from the terminal, on whichever server the Mac app uses.
+# Reads and writes the items of Personal OS from the terminal, on whichever server the Mac app uses.
 #   scripts/os.sh list routine             every item of a kind (kinds and fields: web/src/lib/os.ts)
 #   scripts/os.sh put routine empuje '{"name":"Empuje","order":1,"exercises":[...]}'    creates or merges
 #   scripts/os.sh del routine empuje

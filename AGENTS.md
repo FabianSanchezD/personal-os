@@ -6,6 +6,7 @@
 - `web/src/lib/pnl.ts` and `server/src/state.rs` have the same PnL formulas (the web app uses them for previews). Change both.
 - `npm run build` creates `./fabian-os` and deletes the build leftovers. `npm run check` and `npm test` validate.
 - Data lives in `~/Library/Application Support/Fabian OS` (or in `PORTFOLIO_DATA_DIR`; `/data` in the cloud). Never in git.
+- The app is called Personal OS. The folder above, the bundle id `local.fabian.os`, the binary, the Railway service and the Keychain entry keep the old name on purpose: renaming them would lose data, permissions and logins.
 
 # Personal data (tasks, habits, goals, routines...)
 

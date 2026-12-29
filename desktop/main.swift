@@ -1,4 +1,4 @@
-// Fabian OS for macOS: one WKWebView window over the same web app the phone uses.
+// Personal OS for macOS: one WKWebView window over the same web app the phone uses.
 // It loads a remote server (UserDefaults "serverURL") or runs the bundled one on this Mac.
 // Test overrides (launch arguments): -serverURL, -localPort, -dataDir, -downloadDir, -dropAfter.
 import AppKit
@@ -130,7 +130,7 @@ final class ErrorView: NSView {
 
     init(target: AnyObject, retry: Selector, server: Selector) {
         super.init(frame: .zero)
-        let title = NSTextField(labelWithString: tx("No se pudo abrir Fabian OS", "Couldn't open Fabian OS"))
+        let title = NSTextField(labelWithString: tx("No se pudo abrir Personal OS", "Couldn't open Personal OS"))
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         detail.alignment = .center
         detail.textColor = .secondaryLabelColor
@@ -205,7 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1360, height: 880),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
-        window.title = "Fabian OS"
+        window.title = "Personal OS"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
@@ -655,7 +655,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             .prefix(60)  // the system keeps at most 64
         for (at, item) in upcoming {
             let content = UNMutableNotificationContent()
-            content.title = item["title"] as? String ?? "Fabian OS"
+            content.title = item["title"] as? String ?? "Personal OS"
             content.body = item["body"] as? String ?? ""
             content.sound = .default
             content.userInfo = ["url": item["url"] as? String ?? "/"]
@@ -791,16 +791,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             if own { item.target = self }
             return item
         }
-        _ = menu("Fabian OS", [
-            item(tx("Acerca de Fabian OS", "About Fabian OS"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+        _ = menu("Personal OS", [
+            item(tx("Acerca de Personal OS", "About Personal OS"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
             .separator(),
             item(tx("Servidor...", "Server..."), #selector(chooseServer), ",", own: true),
             .separator(),
-            item(tx("Ocultar Fabian OS", "Hide Fabian OS"), #selector(NSApplication.hide(_:)), "h"),
+            item(tx("Ocultar Personal OS", "Hide Personal OS"), #selector(NSApplication.hide(_:)), "h"),
             item(tx("Ocultar otros", "Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
             item(tx("Mostrar todo", "Show All"), #selector(NSApplication.unhideAllApplications(_:))),
             .separator(),
-            item(tx("Salir de Fabian OS", "Quit Fabian OS"), #selector(NSApplication.terminate(_:)), "q"),
+            item(tx("Salir de Personal OS", "Quit Personal OS"), #selector(NSApplication.terminate(_:)), "q"),
         ])
         _ = menu(tx("Edición", "Edit"), [
             item(tx("Deshacer", "Undo"), Selector(("undo:")), "z"),
