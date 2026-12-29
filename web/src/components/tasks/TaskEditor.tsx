@@ -6,6 +6,7 @@ import { CloseIcon, TrashIcon } from "../icons";
 import { Check } from "../kit";
 import { Button, Field, inputCls, Modal } from "../ui";
 import { columnOf, complete, deleteTask, REPEAT } from "./actions";
+import { PRIORITY } from "./parts";
 
 /** What to edit: a task, or the starting fields of a new one (no id). */
 export type Editing = Partial<Item<"task">>;
@@ -81,18 +82,27 @@ export function TaskEditor({ task, onClose }: { task: Editing; onClose: () => vo
           <Field label="Hora">
             <input type="time" value={d.time ?? ""} onChange={(e) => set({ time: e.target.value || undefined })} className={inputCls} />
           </Field>
-          <Field label="Prioridad">
-            <select
-              value={d.priority ?? 4}
-              onChange={(e) => set({ priority: e.target.value === "4" ? undefined : (Number(e.target.value) as Task["priority"]) })}
-              className={inputCls}
-            >
-              <option value={1}>1, urgente</option>
-              <option value={2}>2, alta</option>
-              <option value={3}>3, media</option>
-              <option value={4}>Sin prioridad</option>
-            </select>
-          </Field>
+          <div className="col-span-2">
+            <div className="mb-1 text-xs text-muted">Prioridad</div>
+            <div role="group" aria-label="Prioridad" className="grid grid-cols-4 gap-2">
+              {([1, 2, 3, 4] as const).map((p) => {
+                const on = (d.priority ?? 4) === p;
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={`Prioridad ${p}`}
+                    onClick={() => set({ priority: p === 4 ? undefined : p })}
+                    className={`flex h-9 items-center justify-center gap-2 rounded-lg border text-sm max-md:h-11 ${on ? "border-line-strong bg-active text-fg" : "border-line text-muted hover:text-fg"}`}
+                  >
+                    <span className="size-2.5 rounded-full border-2" style={{ borderColor: PRIORITY[p], background: p < 4 ? PRIORITY[p] : undefined }} />
+                    <span className="num">P{p}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <Field label="Se repite">
             <select value={d.repeat ?? ""} onChange={(e) => set({ repeat: (e.target.value || undefined) as Task["repeat"] })} className={inputCls}>
               <option value="">No</option>

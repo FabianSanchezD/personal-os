@@ -9,7 +9,7 @@ import { Check } from "../kit";
 import { toast } from "../Toast";
 import { complete, REPEAT } from "./actions";
 
-const PRIORITY = { 1: "var(--down)", 2: "var(--c-amber)", 3: "var(--c-blue)", 4: "var(--faint)" };
+export const PRIORITY = { 1: "var(--down)", 2: "var(--c-amber)", 3: "var(--c-blue)", 4: "var(--faint)" };
 
 export function TaskCheck({ t, size }: { t: Item<"task">; size?: number }) {
   return (
