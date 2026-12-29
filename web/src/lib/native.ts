@@ -1,6 +1,7 @@
 /** Bridge to the Mac app (desktop/main.swift). Does nothing in a browser. */
 type Message =
   | { type: "theme"; dark: boolean }
+  | { type: "lang"; lang: "en" | "es" }
   | { type: "badge"; count: number }
   | { type: "reminders"; items: { at: number; tag: string; title: string; body: string; url: string }[] }
   | { type: "notifyPermission" };
