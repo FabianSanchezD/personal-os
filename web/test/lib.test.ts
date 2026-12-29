@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addDays, daysBetween, startOfWeek, weekday } from "../src/lib/dates";
+import { fmtChange, routineProgress } from "../src/lib/fitness";
 import type { Habit, Item } from "../src/lib/os";
 import { parseQuick } from "../src/lib/quickadd";
 import { listReminders } from "../src/lib/reminders";
@@ -181,3 +182,40 @@ function recent(offsets: number[]) {
   }
   return [...years.values()] as unknown as Item<"hlog">[];
 }
+
+test("a routine's progress is the average of its exercises since the start", () => {
+  const type = (ex: string) => (ex === "leg-raise" ? "body" : "weight");
+  const base = (kg: number | undefined, reps: number) => ({ day: "2026-12-29", sets: [{ kg: 200, reps: 5, warmup: true }, { kg, reps }] });
+  const plan = (withBase: boolean): Item<"routine"> => ({
+    id: "r",
+    name: "Legs",
+    order: 1,
+    exercises: [
+      { ex: "squat", sets: 1, reps: "10", ...(withBase ? { base: base(60, 10) } : {}) },
+      { ex: "leg-raise", sets: 1, reps: "20", ...(withBase ? { base: base(undefined, 20) } : {}) },
+    ],
+  });
+  const did = (day: string, kg: number, reps?: number, routine = "r"): Item<"workout"> => ({
+    id: day + routine,
+    name: "Legs",
+    routine,
+    day,
+    start: `${day}T15:00:00.000Z`,
+    end: `${day}T16:00:00.000Z`,
+    exercises: [{ ex: "squat", sets: [{ kg, reps: 10 }] }, ...(reps ? [{ ex: "leg-raise", sets: [{ reps }] }] : [])],
+  });
+  const near = (list: { v: number }[], want: number[]) => assert.deepEqual(list.map((p) => Math.round(p.v * 10) / 10), want);
+
+  assert.equal(routineProgress(plan(true), [], type).change, undefined);
+  // Out of order, from before the start and from another routine. The second one skips the leg raises.
+  const list = [did("2027-01-12", 72), did("2027-01-05", 66, 22), did("2026-12-01", 100, 90), did("2027-01-13", 200, 90, "other")];
+  const p = routineProgress(plan(true), list, type);
+  near(p.points, [0, 10, 15]);
+  assert.equal(fmtChange(p.change!), "+15%");
+  assert.deepEqual(p.exercises[0].first, { kg: 60, reps: 10 });
+
+  // Without starting numbers the first workout is the start.
+  assert.equal(routineProgress(plan(false), [did("2027-01-05", 60, 20)], type).change, undefined);
+  near(routineProgress(plan(false), [did("2027-01-12", 54, 20), did("2027-01-05", 60, 20)], type).points, [0, -5]);
+  assert.equal(fmtChange(-0.01), "0%");
+});

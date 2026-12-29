@@ -28,6 +28,8 @@ export interface DraftExercise {
   reps?: string;
   kg?: number;
   hint?: string;
+  /** What he lifted before using the app, until there is a workout to look at. */
+  base?: WorkoutSet[];
   note?: string;
 }
 export interface Draft {
@@ -98,7 +100,9 @@ export function startWorkout(routine?: Item<"routine">) {
     routine: routine?.id,
     start: Date.now(),
     exercises: (routine?.exercises ?? []).map((p) => ({
-      ...newExercise(p.ex, p.sets),
+      ...newExercise(p.ex, 0),
+      sets: [...(p.base?.sets ?? []).filter((s) => s.warmup).map(() => ({ ...newSet(), warmup: true })), ...Array.from({ length: p.sets }, newSet)],
+      base: p.base?.sets,
       rest: p.rest ?? DEFAULT_REST,
       plan: planText(p),
       reps: p.reps,
@@ -124,8 +128,9 @@ export type Ghost = { prev?: WorkoutSet; kg: string; amount: string };
 
 /** What each empty set would take: the same set last time, else the set above, else the routine's target. */
 export function ghostsOf(x: DraftExercise, e: Ex, last: Session | undefined): Ghost[] {
-  const warm = last?.sets.filter((s) => s.warmup) ?? [];
-  const work = working(last?.sets ?? []);
+  const past = last?.sets ?? x.base ?? [];
+  const warm = past.filter((s) => s.warmup);
+  const work = working(past);
   const target = targetAmount(x.reps ?? "", e.type);
   let above = { kg: e.type === "weight" ? text(x.kg) : "", amount: text(target && target / scale(e)) };
   return x.sets.map((s) => {

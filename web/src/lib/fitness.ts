@@ -1,3 +1,4 @@
+import { day } from "./dates";
 import { matchExercise, plain, type Ex } from "./exercises";
 import { tx } from "./i18n";
 import type { Exercise, Item, Routine, Workout, WorkoutSet } from "./os";
@@ -122,6 +123,76 @@ export function newRecords(w: Item<"workout">, all: Item<"workout">[], typeOf: (
     }
     return out;
   });
+}
+
+// ---- progress ----
+
+/** How strong a session was in one number: estimated 1RM, most reps or longest time. 0 when it can't be told. */
+export function scoreOf(sets: WorkoutSet[], type: Exercise["type"]) {
+  const b = bestOf(sets);
+  return type === "weight" ? b.e1rm : type === "time" ? b.secs : b.reps;
+}
+
+export interface ExerciseProgress {
+  ex: string;
+  first?: WorkoutSet;
+  /** Missing until there is something to compare. */
+  latest?: WorkoutSet;
+  /** Percent from the first to the latest. */
+  change?: number;
+}
+export interface Progress {
+  /** Percent over the start after each workout; the start itself is 0. */
+  points: { t: number; v: number; day: string }[];
+  exercises: ExerciseProgress[];
+  /** Percent now, missing until there is something to compare. */
+  change?: number;
+}
+
+/**
+ * Compares each exercise of a routine with where it started: its `base`, or the first workout with it.
+ * The total is the average of the exercises, and one that was skipped keeps its last value.
+ */
+export function routineProgress(routine: Item<"routine">, workouts: Item<"workout">[], typeOf: (ex: string) => Exercise["type"]): Progress {
+  const plan = new Map(routine.exercises.map((p) => [p.ex, p]));
+  const first = new Map<string, { score: number; set?: WorkoutSet }>();
+  const latest: typeof first = new Map();
+  const points: Progress["points"] = [];
+  const percent = (ex: string) => ((latest.get(ex) ?? first.get(ex)!).score / first.get(ex)!.score - 1) * 100;
+  const total = () => [...first.keys()].reduce((n, ex) => n + percent(ex), 0) / first.size;
+
+  for (const { ex, base } of plan.values()) {
+    const score = base ? scoreOf(base.sets, typeOf(ex)) : 0;
+    if (score) first.set(ex, { score, set: bestOf(base!.sets).set });
+  }
+  const start = [...plan.values()].flatMap((p) => p.base?.day ?? []).sort()[0];
+  if (first.size) points.push({ t: +day(start), v: 0, day: start });
+
+  for (const w of newestFirst(workouts).reverse()) {
+    if (w.routine !== routine.id) continue;
+    let counted = false;
+    for (const ex of new Set(w.exercises.map((e) => e.ex))) {
+      const p = plan.get(ex);
+      if (!p || (p.base && w.day < p.base.day)) continue;
+      const sets = w.exercises.filter((e) => e.ex === ex).flatMap((e) => e.sets);
+      const score = scoreOf(sets, typeOf(ex));
+      if (!score) continue;
+      (first.has(ex) ? latest : first).set(ex, { score, set: bestOf(sets).set });
+      counted = true;
+    }
+    if (counted) points.push({ t: Date.parse(w.start), v: total(), day: w.day });
+  }
+  return {
+    points,
+    exercises: [...plan.keys()].map((ex) => ({ ex, first: first.get(ex)?.set, latest: latest.get(ex)?.set, change: latest.has(ex) ? percent(ex) : undefined })),
+    change: latest.size ? total() : undefined,
+  };
+}
+
+/** 4.23 -> "+4.2%". */
+export function fmtChange(n: number) {
+  const r = Math.round(n * 10) / 10;
+  return `${r > 0 ? "+" : ""}${fmtNum(r || 0, 1)}%`;
 }
 
 // ---- routine <-> workout ----

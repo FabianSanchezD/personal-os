@@ -25,6 +25,7 @@ interface Row {
   kg: string;
   rest: number;
   note: string;
+  base?: Routine["exercises"][number]["base"];
   /** Original text of a pasted exercise. */
   line?: string;
 }
@@ -50,6 +51,7 @@ const fromRoutine = (r: Item<"routine">): Form => ({
     kg: p.kg === undefined ? "" : String(p.kg),
     rest: p.rest ?? DEFAULT_REST,
     note: p.note ?? "",
+    base: p.base,
   })),
 });
 
@@ -95,6 +97,7 @@ function toRoutines(forms: Form[]): Omit<Routine, "order">[] {
         rest: r.rest,
         ...(kg === undefined ? {} : { kg }),
         ...(r.note.trim() ? { note: r.note.trim() } : {}),
+        ...(r.base ? { base: r.base } : {}),
       };
     }),
   }));
@@ -271,7 +274,8 @@ function RoutineFields({ form, onChange, autoFocus }: { form: Form; onChange: (f
           title={tx("Cambiar ejercicio")}
           onClose={close}
           onPick={([ex]) => {
-            edit(open.replace, { ex });
+            // The starting numbers belong to the old exercise.
+            rows((l) => l.map((r) => (r.key === open.replace && r.ex !== ex ? { ...r, ex, base: undefined } : r)));
             close();
           }}
         />

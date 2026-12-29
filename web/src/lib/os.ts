@@ -189,6 +189,8 @@ export interface Routine {
     /** Seconds between sets. */
     rest?: number;
     note?: string;
+    /** What he was lifting on a day before using the app: the start of the progress and the first suggested sets. */
+    base?: { day: string; sets: WorkoutSet[] };
   }[];
 }
 

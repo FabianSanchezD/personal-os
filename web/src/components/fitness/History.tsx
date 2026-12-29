@@ -20,6 +20,7 @@ import {
   parseNum,
   planText,
   routineChanges,
+  scoreOf,
   sessionsOf,
   setCount,
   setText,
@@ -32,12 +33,13 @@ import { patch, remove, useItem, useItems, useSync } from "@/lib/store";
 import { finished, toDraft } from "./draft";
 import { big, capital } from "./Picker";
 import { WorkoutRow } from "./Home";
+import { Delta, ProgressCard } from "./Progress";
 import { SetsEditor } from "./Sets";
 import { tr, tx } from "@/lib/i18n";
 
 const longDate = (s: string) => `${capital(WEEKDAYS_LONG[weekday(s)])} ${shortDate(s)}`;
 
-function Back({ to, children }: { to: string; children: string }) {
+export function Back({ to, children }: { to: string; children: string }) {
   return (
     <Link to={to} className="-mt-2 mb-1 inline-flex items-center text-xs text-muted hover:text-fg max-md:h-11">
       {children}
@@ -129,6 +131,7 @@ export function Summary({ id }: { id: string | undefined }) {
       <Page title={tx("Entreno guardado")} sub={`${w.name}, ${inline(relDate(w.day))}`}>
         <Stats items={[[tx("Duración"), fmtMinutes(minutes(w))], [tx("Series"), String(setCount(w))], [tx("Volumen"), fmtVolume(volume(w))]]} />
         <Records w={w} />
+        <ProgressCard id={w.routine} />
         <UpdateRoutine w={w} />
         <div className="flex gap-2">
           <Button variant="ghost" className={big} onClick={() => go(`/fitness/historial/${w.id}`)}>
@@ -341,13 +344,9 @@ export function ExercisePage({ id }: { id: string }) {
   const sessions = useMemo(() => sessionsOf(workouts, id), [workouts, id]);
   const best = useMemo(() => bestOf(sessions.flatMap((s) => s.sets)), [sessions]);
   const weight = e.type === "weight";
-  const value = (s: WorkoutSet[]) => {
-    const b = bestOf(s);
-    return weight ? b.e1rm : e.type === "time" ? b.secs : b.reps;
-  };
   const fmt = (v: number) => (weight ? `${fmtNum(v, 1)} kg` : e.type === "time" ? fmtSecs(Math.round(v)) : fmtNum(v, 0));
   const points = sessions
-    .map((s) => ({ t: Date.parse(s.start), v: value(s.sets), s }))
+    .map((s) => ({ t: Date.parse(s.start), v: scoreOf(s.sets, e.type), s }))
     .filter((p) => p.v > 0)
     .reverse();
   const stats: [string, string][] = weight
@@ -377,7 +376,7 @@ export function ExercisePage({ id }: { id: string }) {
             <div className="gap-10 space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:space-y-0">
               <div className="space-y-6">
                 {points.length > 1 && (
-                  <Card title={weight ? tx("1RM estimado") : e.type === "time" ? tx("Mayor tiempo por sesión") : tx("Más repeticiones por sesión")}>
+                  <Card title={weight ? tx("1RM estimado") : e.type === "time" ? tx("Mayor tiempo por sesión") : tx("Más repeticiones por sesión")} action={<Delta value={(points.at(-1)!.v / points[0].v - 1) * 100} />}>
                     <LineChart
                       points={points}
                       height={220}

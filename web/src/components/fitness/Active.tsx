@@ -67,7 +67,9 @@ function Workout({ draft }: { draft: Draft }) {
   useWakeLock();
 
   const sessions = useMemo(() => lastSessions(workouts), [workouts]);
-  const last = (ex: string) => sessions.get(ex);
+  // The same exercise can go with other weights in another routine, so this routine's numbers come first.
+  const own = useMemo(() => lastSessions(draft.routine ? workouts.filter((w) => w.routine === draft.routine) : []), [workouts, draft.routine]);
+  const last = (ex: string) => own.get(ex) ?? (draft.exercises.some((x) => x.ex === ex && x.base) ? undefined : sessions.get(ex));
 
   const so = finished(draft.exercises, find, last);
   const planned = draft.exercises.reduce((n, x) => n + x.sets.length, 0);

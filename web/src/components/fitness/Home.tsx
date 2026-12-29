@@ -13,6 +13,7 @@ import { create, getItems, nextOrder, remove, useItems, useSync } from "@/lib/st
 import { Elapsed } from "./Active";
 import { setDraft, startWorkout, useDraft } from "./draft";
 import { big, iconBtn, Picker } from "./Picker";
+import { RoutinesProgress } from "./Progress";
 import { MenuItem } from "./Sets";
 import { tx } from "@/lib/i18n";
 
@@ -114,6 +115,7 @@ export function FitnessHome() {
         </div>
 
         <div className="space-y-6">
+          <RoutinesProgress />
           <Card title={tx("Esta semana")}>
             <dl className="grid grid-cols-[1fr_1fr_1.6fr] gap-3">
               {[
@@ -150,6 +152,7 @@ export function FitnessHome() {
       {menu && (
         <Modal open onClose={() => setMenu(null)} title={menu.name}>
           <div className="-mx-2 flex flex-col text-sm">
+            <MenuItem onClick={() => go(`/fitness/progreso/${menu.id}`)}>{tx("Ver progreso")}</MenuItem>
             <MenuItem onClick={() => go(`/fitness/rutina/${menu.id}`)}>{tx("Editar")}</MenuItem>
             <MenuItem
               onClick={() => {

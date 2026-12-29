@@ -557,6 +557,15 @@ export const EN = {
   "Más repeticiones con {0} kg": "Most reps with {0} kg",
   "libre": "free",
   "Ejercicio borrado": "Deleted exercise",
+  "Progreso": "Progress",
+  "Ver progreso": "See progress",
+  "Desde {0}": "Since {0}",
+  "Aún sin comparar": "Nothing to compare yet",
+  "Fuerza frente al inicio": "Strength compared with the start",
+  "Fuerza de {0}: {1} desde el inicio": "Strength of {0}: {1} since the start",
+  "Termina esta rutina y verás aquí cuánto avanzas desde tus pesos actuales.": "Finish this routine and you'll see here how much you improve over your current weights.",
+  "Termina esta rutina dos veces y verás aquí cuánto avanzas.": "Finish this routine twice and you'll see here how much you improve.",
+  "Promedio de tus ejercicios: 1RM estimado con peso, repeticiones o tiempo en los demás.": "Average of your exercises: estimated 1RM with weights, reps or time for the rest.",
 
   // ---- learning ----
   "Curso": "Course",
