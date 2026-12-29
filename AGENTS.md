@@ -1,29 +1,35 @@
-# Estructura
+# Structure
 
-- `server/`: servidor en Rust. API, sincronización, avisos, calendario, noticias y la web embebida en un solo binario. Objetivo: menos de 15 MB de RAM; mide con `footprint $(pgrep fabian-os)` antes de agregar dependencias.
-- `web/`: React + Tailwind, empaquetado con esbuild. No usa Next.js. Es también la app del teléfono (PWA).
-- `desktop/`: app de Mac en Swift (AppKit + WKWebView). `sh desktop/build.sh` la arma con `./fabian-os` adentro.
-- `web/src/lib/pnl.ts` y `server/src/state.rs` tienen las mismas fórmulas de PnL (la web las usa para vistas previas). Cambia ambas.
-- `npm run build` genera `./fabian-os` y borra los restos de compilación. `npm run check` y `npm test` validan.
-- Los datos viven en `~/Library/Application Support/Fabian OS` (o en `PORTFOLIO_DATA_DIR`; `/data` en la nube). Nunca en git.
+- `server/`: Rust server. API, sync, notifications, calendar, news and the embedded web app in a single binary. Target: under 15 MB of RAM; measure with `footprint $(pgrep fabian-os)` before adding dependencies.
+- `web/`: React + Tailwind, bundled with esbuild. It doesn't use Next.js. It is also the phone app (PWA).
+- `desktop/`: Mac app in Swift (AppKit + WKWebView). `sh desktop/build.sh` builds it with `./fabian-os` inside.
+- `web/src/lib/pnl.ts` and `server/src/state.rs` have the same PnL formulas (the web app uses them for previews). Change both.
+- `npm run build` creates `./fabian-os` and deletes the build leftovers. `npm run check` and `npm test` validate.
+- Data lives in `~/Library/Application Support/Fabian OS` (or in `PORTFOLIO_DATA_DIR`; `/data` in the cloud). Never in git.
 
-# Datos personales (tareas, hábitos, metas, rutinas...)
+# Personal data (tasks, habits, goals, routines...)
 
-Todo lo que no es portafolio, noticias ni calendario es un "item": `{k: tipo, i: id, d: campos}`. Los tipos y campos están en `web/src/lib/os.ts`; el servidor (`server/src/items.rs`) no los conoce. La web los lee con `useItems(tipo)` y escribe con `create`, `patch`, `upsert` y `remove` (`web/src/lib/store.ts`), que funcionan sin conexión y sincronizan solos. Para agregar una sección basta un tipo nuevo en `os.ts`, una vista en `web/src/views` y su línea en `NAV` (`web/src/components/Shell.tsx`).
+Everything that isn't portfolio, news or calendar is an "item": `{k: kind, i: id, d: fields}`. Kinds and fields are in `web/src/lib/os.ts`; the server (`server/src/items.rs`) doesn't know them. The web app reads them with `useItems(kind)` and writes with `create`, `patch`, `upsert` and `remove` (`web/src/lib/store.ts`), which work offline and sync on their own. Adding a section only takes a new kind in `os.ts`, a view in `web/src/views` and its line in `NAV` (`web/src/components/Shell.tsx`).
 
-`web/src/lib/reminders.ts` es el único lugar que decide qué avisar: calcula 14 días y los manda a la app de Mac (avisos nativos) y al servidor (push al teléfono).
+`web/src/lib/reminders.ts` is the only place that decides what to notify: it computes 14 days and sends them to the Mac app (native notifications) and to the server (push to the phone).
 
-## Agregar rutinas de ejercicio
+## Adding workout routines
 
-Si Fabian pasa rutinas en texto, puede pegarlas él en Fitness > Pegar rutina, o agrégalas tú (usa el servidor que tenga configurado la app):
+If Fabian shares routines as text, they can be pasted in Fitness > Paste routine, or you can add them (this uses the server configured in the app):
 
 ```bash
 scripts/os.sh list routine
 scripts/os.sh put routine empuje '{"name":"Empuje","order":1,"exercises":[{"ex":"press-banca","sets":4,"reps":"6-8","kg":70,"rest":150}]}'
 ```
 
-`ex` es un id de `web/src/lib/exercises.ts`. Si no existe, crea antes el ejercicio: `scripts/os.sh put exercise mi-ejercicio '{"name":"...","muscle":"espalda","type":"weight"}'`.
+`ex` is an id from `web/src/lib/exercises.ts`. If it doesn't exist, create the exercise first: `scripts/os.sh put exercise mi-ejercicio '{"name":"...","muscle":"espalda","type":"weight"}'`.
 
-# Diseño
+# App languages
 
-Colores solo con las variables de `web/src/app.css` (tema claro y oscuro). Sin degradados, brillos ni emojis; el color significa algo. Cada vista debe funcionar a 1440x900 y a 390x844.
+The app is in English and Spanish (Settings > Language, per device; English by default). Texts are written in Spanish with `tx("...")` and their English goes in `web/src/lib/en.ts`; without it, `npm run check` fails. Anything that comes from the server or from data goes through `tr()`. In the Mac app, `tx("es", "en")`.
+
+The task quick add line (`web/src/lib/quickadd.ts`) understands both languages at once: "next thursday p1", "every mon and wed", "cada 2 semanas". Repetitions are in `web/src/lib/repeat.ts`.
+
+# Design
+
+Colors only through the variables in `web/src/app.css` (light and dark themes). No gradients, glows or emojis; color means something. Every view must work at 1440x900 and at 390x844.
