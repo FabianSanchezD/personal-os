@@ -160,12 +160,12 @@ function Main() {
 
       <div className="relative flex min-w-0 flex-1 flex-col">
         <header className="top-bar drag pt-safe absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-4 md:px-6">
-          {/* Equal sides keep the search in the center. */}
-          <div className="grid h-13 flex-1 grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)]">
+          {/* Equal sides keep the search in the center; on the phone it takes all the width. */}
+          <div className="grid h-13 flex-1 grid-cols-[minmax(0,1fr)_2.25rem] items-center gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)]">
             <SyncState />
             <button
               onClick={() => setSearching(true)}
-              className="glass col-start-2 flex h-9 w-full items-center gap-2 rounded-full px-3.5 text-sm text-muted hover:text-fg"
+              className="glass flex h-9 w-full items-center gap-2 rounded-full md:col-start-2 px-3.5 text-sm text-muted hover:text-fg"
             >
               <SearchIcon size={16} />
               {tx("Buscar")}
@@ -175,60 +175,66 @@ function Main() {
           </div>
         </header>
 
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pt-(--bar) px-4 pt-[calc(var(--bar)+1.25rem)] pb-28 md:px-6 md:pb-10">
+        <main id="main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pt-(--bar) scroll-pb-(--tabs) px-4 pt-[calc(var(--bar)+1.25rem)] pb-[calc(var(--tabs)+1.5rem)] md:px-6 md:pb-10">
           <View key={section.path} />
         </main>
       </div>
 
       {menu && (
         <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMenuAt(null)}>
-          <nav
-            aria-label={tx("Más secciones")}
-            className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-1 rounded-t-2xl border-t border-line-strong bg-surface p-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))]"
-          >
-            {ALL.filter((s) => !TABS.includes(s.path)).map((s) => (
-              <Link
-                key={s.path}
-                to={`/${s.path}`}
-                className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-center text-xs ${s === section ? "bg-active text-fg" : "text-muted"}`}
-              >
-                <s.icon size={22} />
-                {s.label}
-              </Link>
-            ))}
-          </nav>
+          <div className="absolute inset-x-3 bottom-[calc(var(--tabs)+0.5rem)]">
+            <nav aria-label={tx("Más secciones")} className="glass grid grid-cols-3 gap-1 rounded-3xl p-2 [--frost:20px] [--tint:72%]">
+              {ALL.filter((s) => !TABS.includes(s.path)).map((s) => (
+                <Link
+                  key={s.path}
+                  to={`/${s.path}`}
+                  aria-current={s === section ? "page" : undefined}
+                  className={`flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center text-xs ${s === section ? "bg-active text-fg" : "text-muted"}`}
+                >
+                  <s.icon size={22} />
+                  {s.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       )}
-      <nav aria-label={tx("Principal")} className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface md:hidden">
-        <div className="flex h-15">
-          {TABS.map((path) => {
-            const s = ALL.find((x) => x.path === path)!;
-            return (
-              <Link
-                key={path}
-                to={`/${path}`}
-                aria-current={s === section && !menu ? "page" : undefined}
-                className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] ${s === section && !menu ? "text-fg" : "text-faint"}`}
-              >
-                <s.icon size={22} />
-                {s.label}
-              </Link>
-            );
-          })}
-          <button
-            onClick={() => setMenuAt(menu ? null : at)}
-            aria-expanded={menu}
-            className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] ${menu || !TABS.includes(section.path) ? "text-fg" : "text-faint"}`}
-          >
-            <MoreIcon size={22} />
-            {tx("Más")}
-          </button>
-        </div>
-      </nav>
+      <TabBar section={section} menu={menu} onMenu={(open) => setMenuAt(open ? at : null)} />
 
       <Toasts />
       {searching && <Search onClose={() => setSearching(false)} />}
     </div>
+  );
+}
+
+/** The phone's navigation: a pill of glass that floats over the page. */
+function TabBar({ section, menu, onMenu }: { section: Section; menu: boolean; onMenu: (open: boolean) => void }) {
+  const at = TABS.indexOf(section.path);
+  const current = menu || at < 0 ? TABS.length : at;
+  const item = (on: boolean) =>
+    `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium ${on ? "text-fg" : "text-muted"}`;
+  return (
+    // The strip around the pill lets touches through to the page.
+    <nav id="tabs" aria-label={tx("Principal")} className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-(--tabs) px-3 md:hidden">
+      <div className="glass pointer-events-auto mx-auto h-15.5 max-w-md rounded-full p-1 [--frost:14px] [--tint:58%]">
+        <div className="relative flex h-full">
+          <span aria-hidden className="lens absolute inset-y-0 left-0 w-1/5 rounded-full" style={{ transform: `translateX(${current * 100}%)` }} />
+          {TABS.map((path, i) => {
+            const s = ALL.find((x) => x.path === path)!;
+            return (
+              <Link key={path} to={`/${path}`} onClick={() => onMenu(false)} aria-current={i === current ? "page" : undefined} className={item(i === current)}>
+                <s.icon size={23} />
+                {s.label}
+              </Link>
+            );
+          })}
+          <button onClick={() => onMenu(!menu)} aria-expanded={menu} className={item(current === TABS.length)}>
+            <MoreIcon size={23} />
+            {tx("Más")}
+          </button>
+        </div>
+      </div>
+    </nav>
   );
 }
 
@@ -390,7 +396,7 @@ function ThemeButton() {
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={label}
       title={label}
-      className="glass col-start-3 flex h-9 w-9 justify-self-end shrink-0 items-center justify-center rounded-full text-muted hover:text-fg"
+      className="glass flex h-9 w-9 justify-self-end md:col-start-3 shrink-0 items-center justify-center rounded-full text-muted hover:text-fg"
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>

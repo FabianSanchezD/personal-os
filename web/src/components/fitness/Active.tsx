@@ -230,7 +230,7 @@ function Countdown({ rest }: { rest: NonNullable<Draft["rest"]> }) {
     <div
       role="timer"
       aria-label={tx("Descanso")}
-      className="fixed inset-x-0 bottom-[calc(3.75rem+1px+env(safe-area-inset-bottom))] z-30 border-t border-line-strong bg-surface md:bottom-0 md:left-56"
+      className="fixed z-30 border-line-strong bg-surface max-md:inset-x-3 max-md:bottom-[calc(var(--tabs)+0.5rem)] max-md:overflow-hidden max-md:rounded-2xl max-md:border md:right-0 md:bottom-0 md:left-56 md:border-t"
     >
       <div className="h-0.5 bg-active">
         <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${Math.min(1, Math.max(0, left / rest.total))})` }} />

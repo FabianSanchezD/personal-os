@@ -338,7 +338,7 @@ export function PasteRoutines() {
               )}
             </section>
           ))}
-          <div className="sticky bottom-[calc(-3.25rem+1px+env(safe-area-inset-bottom))] -mx-4 flex gap-2 border-t border-line bg-bg px-4 py-3 md:-bottom-10 md:mx-0 md:px-0">
+          <div className="sticky flex gap-2 border-line bg-bg py-3 max-md:-bottom-4 max-md:-mx-1 max-md:rounded-2xl max-md:border max-md:px-3 md:-bottom-10 md:border-t">
             <Button variant="ghost" className={big} onClick={() => setReview(null)}>
               {tx("Volver al texto")}
             </Button>

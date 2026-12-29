@@ -40,7 +40,7 @@ export function Board({ project, tasks, onOpen }: { project: Item<"project">; ta
     let to: Target;
     startDrag(e, {
       source: e.currentTarget,
-      scrollers: () => [{ el: board.current }, { el: document.getElementById("main"), bottom: innerWidth < 768 ? 60 : 0 }],
+      scrollers: () => [{ el: board.current }, { el: document.getElementById("main"), bottom: document.getElementById("tabs")?.offsetHeight }],
       move: (x, y) => {
         to = find(x, y, t.id);
         setDrag((old) => (old?.to.col === to.col && old.to.before === to.before ? old : { id: t.id, to }));
