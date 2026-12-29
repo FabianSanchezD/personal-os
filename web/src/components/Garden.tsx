@@ -5,7 +5,7 @@ import { useItems } from "@/lib/store";
 import { streakOf, type Streak } from "@/lib/streak";
 import { useDark } from "@/lib/theme";
 import { CELL, play } from "@/lib/dots";
-import { paint, plantX, readTones } from "./home/scene";
+import { paint, plantSlot, plantX, readTones } from "./home/scene";
 import { Link } from "./kit";
 import { tx } from "@/lib/i18n";
 
@@ -52,7 +52,7 @@ export function Garden({ className = "" }: { className?: string }) {
   );
 
   const cells = Math.ceil(width / CELL);
-  const slot = cells ? (Math.min(cells * 0.94, list.length * 40) / list.length) * CELL : 0;
+  const slot = cells ? plantSlot(list.length, cells) * CELL : 0;
   const active = list.findIndex(({ habit }) => habit.id === shown);
   const x = (i: number) => plantX(i, list.length, cells) * CELL + CELL / 2;
 
@@ -70,8 +70,6 @@ export function Garden({ className = "" }: { className?: string }) {
                 className="absolute bottom-0 h-[85%] rounded-lg"
                 style={{ left: x(i) - slot / 2, width: slot }}
                 onPointerDown={(e) => (touch.current = e.pointerType === "touch")}
-                onPointerEnter={(e) => e.pointerType === "mouse" && setShown(habit.id)}
-                onPointerLeave={(e) => e.pointerType === "mouse" && setShown(null)}
                 onFocus={(e) => e.currentTarget.matches(":focus-visible") && !touch.current && setShown(habit.id)}
                 onBlur={() => setShown(null)}
                 onClick={(e) => {

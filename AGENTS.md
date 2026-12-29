@@ -33,7 +33,7 @@ The task quick add line (`web/src/lib/quickadd.ts`) understands both languages a
 
 # Design
 
-Colors only through the variables in `web/src/app.css` (light and dark themes). No gradients, glows or emojis; color means something. The one exception is the `glass` utility (liquid glass), only for what floats over the page, like the search. Dotted pictures are painted in `web/src/components/home/scene.ts` and animated by `web/src/lib/dots.ts`. Every view must work at 1440x900 and at 390x844.
+Colors only through the variables in `web/src/app.css` (light and dark themes). No gradients, glows or emojis; color means something. The one exception is the `glass` utility (liquid glass), only for what floats over the page, like the search. Dotted pictures are painted in `web/src/components/home/scene.ts` and animated by `web/src/lib/dots.ts`; they never react to the pointer. Every view must work at 1440x900 and at 390x844.
 
 # Conventions
 
