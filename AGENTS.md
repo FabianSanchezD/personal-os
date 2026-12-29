@@ -5,8 +5,8 @@
 - `desktop/`: Mac app in Swift (AppKit + WKWebView). `sh desktop/build.sh` builds it with `./fabian-os` inside.
 - `web/src/lib/pnl.ts` and `server/src/state.rs` have the same PnL formulas (the web app uses them for previews). Change both.
 - `npm run build` creates `./fabian-os` and deletes the build leftovers. `npm run check` and `npm test` validate.
-- Data lives in `~/Library/Application Support/Fabian OS` (or in `PORTFOLIO_DATA_DIR`; `/data` in the cloud). Never in git.
-- The app is called Personal OS. The folder above, the bundle id `local.fabian.os`, the binary, the Railway service and the Keychain entry keep the old name on purpose: renaming them would lose data, permissions and logins.
+- Data lives in `~/Library/Application Support/Personal OS` (or in `PORTFOLIO_DATA_DIR`; `/data` in the cloud). Never in git. `npm run demo` runs the app with sample data in a temporary folder: use it to test and for screenshots, never real data.
+- The app was called Fabian OS. The bundle id `local.fabian.os` and the binary `fabian-os` keep that name on purpose, and an existing `Fabian OS` data folder or `fabian-os` Keychain entry is still used: renaming them would lose data, permissions and logins.
 
 # Personal data (tasks, habits, goals, routines...)
 
@@ -16,7 +16,7 @@ Everything that isn't portfolio, news or calendar is an "item": `{k: kind, i: id
 
 ## Adding workout routines
 
-If Fabian shares routines as text, they can be pasted in Fitness > Paste routine, or you can add them (this uses the server configured in the app):
+If the user shares routines as text, they can be pasted in Fitness > Paste routine, or you can add them (this uses the server configured in the app):
 
 ```bash
 scripts/os.sh list routine
@@ -37,6 +37,7 @@ Colors only through the variables in `web/src/app.css` (light and dark themes). 
 
 # Conventions
 
+- No personal data or secrets in the repository: no names, private domains, passwords or real amounts, not even as defaults or examples.
 - All code (names, comments, script output) and every README and doc is in English. The one exception is the Spanish text of the app itself: `tx("...")` keys and Spanish input the app understands.
 - One atomic commit per change, made as soon as the change is done and checked. Each commit should pass `npm run check` on its own.
 - Commit messages are a single line, `feat:`, `fix:`, `refactor:` or `chore:` plus a short summary in English. No description and no co-author or other attribution lines.
