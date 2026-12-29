@@ -1,14 +1,12 @@
 import type { ComponentType } from "react";
 import { Garden } from "@/components/Garden";
 import { Agenda } from "@/components/home/Agenda";
-import { inDays, upcoming } from "@/components/home/data";
 import { Focus } from "@/components/home/Focus";
 import { CountdownsNext, GoalsNext, Months } from "@/components/home/Overview";
 import { HabitsToday, Money, Mood } from "@/components/home/Today";
 import { CountdownIcon, GoalsIcon, HabitsIcon, PlannerIcon } from "@/components/icons";
 import { Link } from "@/components/kit";
 import { useCalendars } from "@/lib/calendar";
-import { daysBetween } from "@/lib/dates";
 import { locale, tx } from "@/lib/i18n";
 import { useNow, useToday } from "@/lib/now";
 import { useItem, useItems, useSync } from "@/lib/store";
@@ -20,7 +18,7 @@ export function Home() {
   return (
     <div className="mx-auto w-full max-w-6xl">
       <Garden className="h-[150px] md:h-[220px]" />
-      <Greeting today={today} />
+      <Greeting />
       <div className="mt-5 grid gap-6 md:mt-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-8">
         <div className="space-y-6">
           <Focus today={today} />
@@ -44,26 +42,18 @@ export function Home() {
   );
 }
 
-function Greeting({ today }: { today: string }) {
+function Greeting() {
   const now = new Date(useNow());
   const name = useItem("prefs", "prefs")?.name ?? "Fabian";
-  const next = upcoming(useItems("countdown"), today)[0];
   const hour = now.getHours();
   const hello = hour >= 5 && hour < 12 ? tx("Buenos días") : hour >= 12 && hour < 19 ? tx("Buenas tardes") : tx("Buenas noches");
   const date = now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const left = daysBetween(today, `${today.slice(0, 4)}-12-31`);
   return (
-    <header className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1 md:mt-6">
-      <div>
-        <h1 className="text-2xl font-medium tracking-tight">
-          {hello}, {name}
-        </h1>
-        <p className="mt-1 text-sm text-muted">{date[0].toUpperCase() + date.slice(1)}</p>
-      </div>
-      <p className="text-xs text-muted">
-        {left === 0 ? tx("Último día del año") : tx("{0} del año", left === 1 ? tx("Queda 1 día") : tx("Quedan {0} días", left))}
-        {next && `. ${next.title}, ${inDays(next.left)}`}
-      </p>
+    <header className="mt-4 md:mt-6">
+      <h1 className="text-2xl font-medium tracking-tight">
+        {hello}, {name}
+      </h1>
+      <p className="mt-1 text-sm text-muted">{date[0].toUpperCase() + date.slice(1)}</p>
     </header>
   );
 }

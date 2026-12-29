@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { useLocked } from "@/lib/api";
-import { yearProgress } from "@/lib/dates";
+import { daysBetween, yearProgress, ymd } from "@/lib/dates";
 import { useNow } from "@/lib/now";
 import { useReminders } from "@/lib/reminders";
 import { useRoute } from "@/lib/route";
@@ -234,17 +234,34 @@ function NavItem({ s, active }: { s: Section; active: boolean }) {
   );
 }
 
+/** The year so far. Hovering shows the days left; a click keeps them there. */
 function YearBar() {
   const now = new Date(useNow());
+  const [over, setOver] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const p = yearProgress(now);
+  const year = now.getFullYear();
+  const total = daysBetween(`${year}-01-01`, `${year + 1}-01-01`);
+  const left = daysBetween(ymd(now), `${year}-12-31`);
   return (
-    <div className="px-2.5">
-      <div className="mb-1.5 flex justify-between text-xs text-faint">
-        <span className="num">{now.getFullYear()}</span>
+    <button
+      type="button"
+      aria-pressed={pinned}
+      onClick={() => setPinned(!pinned)}
+      onPointerEnter={() => setOver(true)}
+      onPointerLeave={() => setOver(false)}
+      className="group block w-full rounded-lg px-2.5 py-1.5"
+    >
+      <span className="mb-1.5 flex justify-between text-xs whitespace-nowrap text-faint group-hover:text-fg">
+        {over || pinned ? (
+          <span className="tabular-nums">{left === 0 ? tx("Último día del año") : left === 1 ? tx("Queda 1 día de {0}", total) : tx("Quedan {0} días de {1}", left, total)}</span>
+        ) : (
+          <span className="num">{year}</span>
+        )}
         <span className="num">{(p * 100).toFixed(1)}%</span>
-      </div>
+      </span>
       <Progress value={p} />
-    </div>
+    </button>
   );
 }
 
