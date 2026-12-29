@@ -20,6 +20,7 @@ import { Settings } from "@/views/Settings";
 import { Subs } from "@/views/Subs";
 import { Tasks } from "@/views/Tasks";
 import { Wins } from "@/views/Wins";
+import { Wishes } from "@/views/Wishes";
 import {
   CountdownIcon,
   FinanceIcon,
@@ -40,6 +41,7 @@ import {
   SunIcon,
   TasksIcon,
   WinsIcon,
+  WishesIcon,
 } from "./icons";
 import { Link, Progress } from "./kit";
 import { Login } from "./Login";
@@ -67,6 +69,7 @@ export const NAV: { group: string; items: Section[] }[] = [
       { path: "fitness", label: "Fitness", icon: FitnessIcon, view: Fitness },
       { path: "finanzas", label: tx("Finanzas"), icon: FinanceIcon, view: Finance },
       { path: "suscripciones", label: tx("Suscripciones"), icon: SubsIcon, view: Subs },
+      { path: "deseos", label: tx("Lista de deseos"), icon: WishesIcon, view: Wishes },
       { path: "aprendizaje", label: tx("Aprendizaje"), icon: LearnIcon, view: Learning },
       { path: "news", label: "News", icon: NewsIcon, view: NewsPage },
     ],

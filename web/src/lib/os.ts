@@ -141,6 +141,18 @@ export interface Sub {
   canceled?: string;
 }
 
+/** Something he wants to buy. */
+export interface Wish {
+  name: string;
+  order: number;
+  /** In USD. */
+  price?: number;
+  url?: string;
+  notes?: string;
+  /** Day it was bought. */
+  bought?: string;
+}
+
 /** Color of a calendar event and its repetitions, id = `seriesOf(event)`. Google's iCal export doesn't include colors. */
 export interface EventColor {
   color: Color;
@@ -224,6 +236,7 @@ export interface Items {
   win: Win;
   countdown: Countdown;
   sub: Sub;
+  wish: Wish;
   evcolor: EventColor;
   exercise: Exercise;
   routine: Routine;

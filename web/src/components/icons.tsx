@@ -92,6 +92,7 @@ export const SubsIcon = icon(
     <path d="M2.8 8.5h14.4M5.8 12.5h3" />
   </>,
 );
+export const WishesIcon = icon(<path d="M4.5 7h11l.8 10H3.7zM7.2 9V6a2.8 2.8 0 0 1 5.6 0v3" />);
 export const SettingsIcon = icon(
   <>
     <path d="M3 6h8M15 6h2M3 14h2M9 14h8" />

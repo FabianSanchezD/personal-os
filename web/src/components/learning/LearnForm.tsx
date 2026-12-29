@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useToday } from "@/lib/now";
 import type { Color, Item, Learning } from "@/lib/os";
+import { webLink } from "@/lib/wishes";
 import { create, nextOrder, patch, remove, upsert, useItems } from "@/lib/store";
 import { ColorPicker } from "../kit";
 import { toast } from "../Toast";
@@ -37,7 +38,6 @@ export function LearnForm({ item, onClose }: { item?: Item<"learn">; onClose: ()
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    const link = url.trim();
     const data = {
       title: title.trim(),
       type,
@@ -46,8 +46,7 @@ export function LearnForm({ item, onClose }: { item?: Item<"learn">; onClose: ()
       current: number(current),
       total: number(total),
       unit: unit.trim() || (number(total) || number(current) ? usual : undefined),
-      // Only web links: the field is rendered as an href.
-      url: link ? (/^https?:\/\//i.test(link) ? link : `https://${link}`) : undefined,
+      url: webLink(url),
       notes: notes.trim() || undefined,
       done: status === "done" ? (item?.done ?? today) : undefined,
     };

@@ -647,6 +647,17 @@ export const EN = {
   "1 día antes": "1 day before",
   "{0} días antes": "{0} days before",
 
+  // ---- wishlist ----
+  "Lista de deseos": "Wishlist",
+  "{0} en total": "{0} in total",
+  "Agregar a la lista": "Add to the list",
+  "Maleta $80, o pega un enlace": "Suitcase $80, or paste a link",
+  "Lo que quieres comprar, con su precio y su enlace.": "What you want to buy, with its price and link.",
+  "Comprado": "Bought",
+  "Comprado ({0})": "Bought ({0})",
+  "Comprado: {0}": "Bought: {0}",
+  "De vuelta en la lista": "Back on the list",
+
   // ---- countdowns ----
   "Nueva fecha": "New date",
   "días atrás": "days ago",

@@ -31,6 +31,7 @@ import {
   SunIcon,
   TasksIcon,
   WinsIcon,
+  WishesIcon,
 } from "./icons";
 import { NAV } from "./Shell";
 import { TaskEditor } from "./tasks/TaskEditor";
@@ -264,6 +265,7 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
   const wins = useItems("win");
   const countdowns = useItems("countdown");
   const subs = useItems("sub");
+  const wishes = useItems("wish");
   const routines = useItems("routine");
   const workouts = useItems("workout");
   const { list: exercises } = useExercises();
@@ -314,8 +316,9 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
       add(tx("Cuentas regresivas"), CountdownIcon, c.id, c.title, to("/cuentas"), { sub: next ? inDays(daysBetween(today, next)) : tx("Ya pasó"), old: !next });
     }
     for (const s of subs) add(tx("Suscripciones"), SubsIcon, s.id, s.name, to("/suscripciones"), { sub: s.canceled ? tx("Cancelada") : relDate(chargeFrom(s, today)), also: s.notes, old: !!s.canceled });
+    for (const w of wishes) add(tx("Lista de deseos"), WishesIcon, w.id, w.name, to("/deseos"), { sub: w.bought ? tx("Comprado") : undefined, also: w.notes, old: !!w.bought });
     for (const w of wins) add(tx("Logros"), WinsIcon, w.id, w.title, to("/logros"), { sub: shortDate(w.date), also: w.note });
 
     return out.map((entry) => ({ entry, group: entry.group, title: plain(entry.title), rest: plain(entry.also ?? "") }));
-  }, [today, dark, theme, training, tasks, projects, habits, goals, learning, wins, countdowns, subs, routines, workouts, exercises, portfolio, events, onClose, openTask]);
+  }, [today, dark, theme, training, tasks, projects, habits, goals, learning, wins, countdowns, subs, wishes, routines, workouts, exercises, portfolio, events, onClose, openTask]);
 }

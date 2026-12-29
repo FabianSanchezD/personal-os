@@ -7,6 +7,7 @@ import { listReminders } from "../src/lib/reminders";
 import { nextDue, repeatText } from "../src/lib/repeat";
 import { dayScore, streakOf } from "../src/lib/streak";
 import { chargeFrom, inTrial, perMonth } from "../src/lib/subs";
+import { parseWish } from "../src/lib/wishes";
 import { seriesOf, toLocal } from "../src/lib/calendar";
 
 const ALL = [0, 1, 2, 3, 4, 5, 6];
@@ -91,6 +92,15 @@ test("a subscription warns before its charge, unless it is canceled", () => {
   assert.match(list({ trial: true })[0], /^Free trial ends on /);
   assert.deepEqual(list({ canceled: iso() }), []);
   assert.equal(inTrial({ ...sub, trial: true }, sub.date), false);
+});
+
+test("a wish reads its link and price from the text", () => {
+  const url = "https://www.uniqlo.com/us/en/products/E465185-000/00?colorDisplayCode=39&sizeDisplayCode=003";
+  assert.deepEqual(parseWish(`More AIRism shirts ${url} $19.90`), { name: "More AIRism shirts", url, price: 19.9 });
+  assert.deepEqual(parseWish("Macbook Pro (2,499$)"), { name: "Macbook Pro", url: undefined, price: 2499 });
+  assert.deepEqual(parseWish("iPhone 17"), { name: "iPhone 17", url: undefined, price: undefined });
+  assert.equal(parseWish(url).name, "uniqlo.com");
+  assert.equal(parseWish("  ").name, "");
 });
 
 test("an event and its repetitions share a color id the server accepts", () => {
