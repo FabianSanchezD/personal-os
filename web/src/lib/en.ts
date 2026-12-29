@@ -226,6 +226,9 @@ export const EN = {
 
   // ---- tasks ----
   "Editar proyecto": "Edit project",
+  "Todas": "All",
+  "Sin fecha": "No date",
+  "No hay tareas pendientes.": "No pending tasks.",
   "Ver las tareas de hoy": "See today's tasks",
   "Este proyecto ya no existe.": "This project no longer exists.",
   "Bandeja": "Inbox",

@@ -42,14 +42,16 @@ export function Tasks() {
     >
       <Tabs at={at} tasks={tasks} inbox={inbox} projects={projects} onNew={() => setModal("new")} />
       {at === "" ? (
-        <Today tasks={tasks} projects={projects} onOpen={setEditing} />
+        <Dated all tasks={tasks.filter((t) => t.due || !projects.find((p) => p.id === t.project)?.archived)} projects={projects} onOpen={setEditing} />
+      ) : at === "hoy" ? (
+        <Dated tasks={tasks} projects={projects} onOpen={setEditing} />
       ) : at === "inbox" ? (
         <Inbox tasks={inbox} onOpen={setEditing} />
       ) : project ? (
         <Board key={at} project={project} tasks={tasks.filter((t) => t.project === at)} onOpen={setEditing} />
       ) : (
         !loading && (
-          <Empty action={<Link to="/tareas" className="py-3 text-fg underline underline-offset-4">{tx("Ver las tareas de hoy")}</Link>}>
+          <Empty action={<Link to="/tareas/hoy" className="py-3 text-fg underline underline-offset-4">{tx("Ver las tareas de hoy")}</Link>}>
             {tx("Este proyecto ya no existe.")}
           </Empty>
         )
@@ -89,7 +91,8 @@ function Tabs({ at, tasks, inbox, projects, onNew }: { at: string; tasks: T[]; i
 
   return (
     <nav ref={nav} aria-label={tx("Proyectos")} className="relative -mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-6 md:px-6">
-      {tab("", tx("Hoy"), open(tasks.filter((t) => t.due && t.due <= today)))}
+      {tab("", tx("Todas"), open(tasks.filter((t) => t.due || !old.some((p) => p.id === t.project))))}
+      {tab("hoy", tx("Hoy"), open(tasks.filter((t) => t.due && t.due <= today)))}
       {tab("inbox", tx("Bandeja"), open(inbox))}
       {projects.filter((p) => !p.archived || showOld).map((p) => tab(p.id, p.name, open(tasks.filter((t) => t.project === p.id)), colorVar(p.color)))}
       <button type="button" onClick={onNew} className={button}>
@@ -117,9 +120,13 @@ function Group({ title, note, late, children }: { title: string; note?: string; 
   );
 }
 
-function Today({ tasks, projects, onOpen }: { tasks: T[]; projects: P[]; onOpen: (t: T) => void }) {
+/** Tasks by day: up to a week ahead, or every pending one with `all`. */
+function Dated({ all, tasks, projects, onOpen }: { all?: boolean; tasks: T[]; projects: P[]; onOpen: (t: T) => void }) {
   const today = useToday();
-  const open = tasks.filter((t) => !t.done && t.due).sort(byUrgency);
+  const pending = tasks.filter((t) => !t.done).sort(byUrgency);
+  const open = pending.filter((t) => t.due);
+  const later = all ? open.filter((t) => t.due! > addDays(today, 7)) : [];
+  const undated = all ? pending.filter((t) => !t.due) : [];
   const late = open.filter((t) => t.due! < today);
   const now = open.filter((t) => t.due === today);
   const done = tasks.filter((t) => t.done && ymd(new Date(t.done)) === today);
@@ -130,15 +137,18 @@ function Today({ tasks, projects, onOpen }: { tasks: T[]; projects: P[]; onOpen:
 
   return (
     <div className="max-w-3xl space-y-7">
-      <QuickAdd defaults={{ due: today }} placeholder={tx("Añadir tarea para hoy")} />
+      {all ? <QuickAdd /> : <QuickAdd defaults={{ due: today }} placeholder={tx("Añadir tarea para hoy")} />}
+      {all && !pending.length && <Empty>{tx("No hay tareas pendientes.")}</Empty>}
       {late.length > 0 && (
         <Group title={tx("Vencidas")} late>
           {late.map(row(false))}
         </Group>
       )}
-      <Group title={tx("Hoy")} note={shortDate(today)}>
-        {now.length ? now.map(row(true)) : <li className="py-3 text-sm text-muted">{tx("Nada pendiente para hoy.")}</li>}
-      </Group>
+      {(!all || now.length > 0) && (
+        <Group title={tx("Hoy")} note={shortDate(today)}>
+          {now.length ? now.map(row(true)) : <li className="py-3 text-sm text-muted">{tx("Nada pendiente para hoy.")}</li>}
+        </Group>
+      )}
       {next.map(({ day, list }) => {
         if (!list.length) return null;
         const name = relDate(day);
@@ -149,6 +159,8 @@ function Today({ tasks, projects, onOpen }: { tasks: T[]; projects: P[]; onOpen:
           </Group>
         );
       })}
+      {later.length > 0 && <Group title={tx("Después")}>{later.map(row(false))}</Group>}
+      {undated.length > 0 && <Group title={tx("Sin fecha")}>{undated.map(row(false))}</Group>}
       {done.length > 0 && (
         <Fold label={tx("Completadas hoy ({0})", done.length)}>
           <ul>{done.map(row(true))}</ul>
