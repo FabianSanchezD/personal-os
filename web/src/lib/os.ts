@@ -63,10 +63,6 @@ export type HabitLog = Record<string, number>;
 export interface Day {
   /** 1 (difícil) ... 5 (excelente). */
   mood?: number;
-  /** The one thing for the day: a task id or free text. */
-  focus?: string;
-  /** Set when a typed focus is finished; a task keeps its own state. */
-  focusDone?: 1;
   note?: string;
   /** Ids of tasks completed that day, so repeating ones count too. Keyed for merging. */
   [taskDone: `t:${string}`]: 1;

@@ -9,6 +9,7 @@ import { useNow } from "@/lib/now";
 import { colorVar, type Item } from "@/lib/os";
 import { useItem, useItems } from "@/lib/store";
 import { byUrgency, tasksDone } from "@/lib/tasks";
+import { useTodayColumn } from "./Focus";
 import { Block } from "./parts";
 import { tx } from "@/lib/i18n";
 
@@ -28,7 +29,8 @@ export function Agenda({ today }: { today: string }) {
   const [all, setAll] = useState(false);
 
   // The focus of the day is right above.
-  const due = tasks.filter((t) => !t.done && t.id !== day?.focus && t.due && t.due <= today).sort(byUrgency);
+  const { top } = useTodayColumn();
+  const due = tasks.filter((t) => !t.done && !top.some((x) => x.id === t.id) && t.due && t.due <= today).sort(byUrgency);
   const timed = due.filter((t) => t.due === today && t.time);
   const rows: Row[] = [
     ...events.filter((e) => e.allDay).map((event) => ({ time: "", event })),

@@ -21,7 +21,7 @@ export function Home() {
       <Greeting />
       <div className="mt-5 grid gap-6 md:mt-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-8">
         <div className="space-y-6">
-          <Focus today={today} />
+          <Focus />
           <Agenda today={today} />
         </div>
         <div className="space-y-6">
