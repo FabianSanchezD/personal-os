@@ -48,7 +48,7 @@ export function dayText(h: Habit, value: number, date: string, today: string, sa
   if (goalOf(h) > 1 && value > 0 && !savers.some((x) => x.day === date)) return tx("{0} de {1} {2}", value, h.target, h.unit ?? "").trim();
   if (value >= goalOf(h)) return tx("hecho");
   if (!h.days.includes(weekday(date))) return tx("no tocaba");
-  if (savers.some((x) => x.day === date)) return tx("salvado");
+  if (date >= h.created && savers.some((x) => x.day === date)) return tx("salvado");
   return date === today ? tx("pendiente") : tx("sin hacer");
 }
 

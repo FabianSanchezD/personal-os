@@ -87,7 +87,7 @@ export function WeekDots({ h, values, today }: Props) {
         const value = values.get(date) ?? 0;
         const done = value >= goalOf(h);
         const due = h.days.includes(weekday(date));
-        const saved = due && !done && savers.some((x) => x.day === date);
+        const saved = due && !done && date >= h.created && savers.some((x) => x.day === date);
         const text = `${longDate(date)}: ${dayText(h, value, date, today, savers)}`;
         return (
           <button
