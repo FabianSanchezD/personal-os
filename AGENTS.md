@@ -33,3 +33,9 @@ The task quick add line (`web/src/lib/quickadd.ts`) understands both languages a
 # Design
 
 Colors only through the variables in `web/src/app.css` (light and dark themes). No gradients, glows or emojis; color means something. Every view must work at 1440x900 and at 390x844.
+
+# Conventions
+
+- All code (names, comments, script output) and every README and doc is in English. The one exception is the Spanish text of the app itself: `tx("...")` keys and Spanish input the app understands.
+- One atomic commit per change, made as soon as the change is done and checked. Each commit should pass `npm run check` on its own.
+- Commit messages are a single line, `feat:`, `fix:`, `refactor:` or `chore:` plus a short summary in English. No description and no co-author or other attribution lines.
