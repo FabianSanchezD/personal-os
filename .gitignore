@@ -1,0 +1,10 @@
+.DS_Store
+.env*
+/node_modules
+/data
+/web/dist
+/server/target
+/fabian-os
+/desktop/build
+*.db
+*.db-*

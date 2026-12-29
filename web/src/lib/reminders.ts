@@ -1,0 +1,140 @@
+import { useEffect } from "react";
+import { api } from "./api";
+import { hhmm, isOn, useEvents, type CalEvent } from "./calendar";
+import { addDays, day, today, weekday } from "./dates";
+import { native } from "./native";
+import { useToday } from "./now";
+import type { Item, Prefs } from "./os";
+import { session } from "./session";
+import { useItem, useItems } from "./store";
+import { MISSES_TO_BREAK, streakOf, type Logs } from "./streak";
+
+/**
+ * The only place that decides what to notify. It lists every reminder for the next two weeks; the Mac app
+ * schedules the list natively and the server pushes it to the phone (see AGENTS.md).
+ */
+const DAYS = 14;
+
+export interface Reminder {
+  at: number;
+  tag: string;
+  title: string;
+  body: string;
+  url: string;
+}
+
+export const NOTIFY_DEFAULTS: Required<NonNullable<Prefs["notify"]>> = {
+  events: 10,
+  tasks: true,
+  habits: true,
+  streakAt: "20:30",
+  morning: "08:00",
+};
+
+const at = (date: string, time: string) => {
+  const [h, m] = time.split(":").map(Number);
+  const d = day(date);
+  d.setHours(h, m);
+  return +d;
+};
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const names = (l: { name: string }[]) => new Intl.ListFormat("es").format(l.map((x) => x.name));
+
+export function listReminders(
+  prefs: Prefs | undefined,
+  tasks: Item<"task">[],
+  habits: Item<"habit">[],
+  logs: Logs,
+  events: CalEvent[],
+  now = Date.now(),
+): Reminder[] {
+  const on = { ...NOTIFY_DEFAULTS, ...prefs?.notify };
+  const out: Reminder[] = [];
+  const first = today();
+  const open = tasks.filter((t) => !t.done);
+  const active = habits.filter((h) => !h.archived).map((h) => ({ ...h, streak: streakOf(h, logs) }));
+
+  if (on.events) {
+    for (const e of events) {
+      if (e.allDay) continue;
+      out.push({ at: +e.start - on.events * 60_000, tag: `e:${e.id}`, title: e.title, body: `${hhmm(e.start)}${e.location ? ` · ${e.location}` : ""}`, url: "/planner" });
+    }
+  }
+  if (on.tasks) {
+    for (const t of open) {
+      if (t.due && t.time) out.push({ at: at(t.due, t.time), tag: `t:${t.id}`, title: t.title, body: "Tarea para ahora", url: "/tareas" });
+    }
+  }
+
+  for (let n = 0; n < DAYS; n++) {
+    const date = addDays(first, n);
+    const due = active.filter((h) => h.days.includes(weekday(date)) && !(n === 0 && h.streak.doneToday));
+
+    if (on.habits) {
+      const byHour = Map.groupBy(due.filter((h) => h.remind), (h) => h.remind!);
+      for (const [time, list] of byHour) {
+        const tiny = list.length === 1 && list[0].tiny;
+        out.push({ at: at(date, time), tag: `h:${date}:${time}`, title: names(list), body: tiny ? `Empieza por: ${tiny}` : "Es la hora", url: "/habitos" });
+      }
+    }
+
+    if (on.streakAt) {
+      // Misses each habit would have by that evening if nothing is done from now on.
+      const missed = due
+        .filter((h) => h.streak.count > 0)
+        .map((h) => {
+          let misses = h.streak.doneToday ? 0 : h.streak.misses;
+          for (let k = 0; k < n; k++) if (h.days.includes(weekday(addDays(first, k))) && !(k === 0 && h.streak.doneToday)) misses++;
+          return { name: h.name, misses, count: h.streak.count };
+        });
+      const last = missed.filter((h) => h.misses === MISSES_TO_BREAK - 1);
+      const once = missed.filter((h) => h.misses === 1);
+      if (last.length) {
+        const body = last.length === 1 ? `${last[0].name}: ${count(last[0].count, "día", "días")} en juego` : names(last);
+        out.push({ at: at(date, on.streakAt), tag: `s:${date}`, title: "Hoy, o se rompe la racha", body, url: "/habitos" });
+      } else if (once.length) {
+        out.push({ at: at(date, on.streakAt), tag: `s:${date}`, title: "No falles dos veces", body: names(once), url: "/habitos" });
+      }
+    }
+
+    if (on.morning) {
+      const parts = [
+        [events.filter((e) => isOn(e, date)).length, "evento", "eventos"],
+        [open.filter((t) => t.due && (n === 0 ? t.due <= date : t.due === date)).length, "tarea", "tareas"],
+        [due.length, "hábito", "hábitos"],
+      ] as const;
+      const body = parts.filter(([k]) => k).map(([k, one, many]) => count(k, one, many));
+      if (body.length) {
+        out.push({ at: at(date, on.morning), tag: `m:${date}`, title: `Buenos días, ${prefs?.name ?? "Fabian"}`, body: body.join(" · "), url: "/" });
+      }
+    }
+  }
+  return out.filter((r) => r.at > now).sort((a, b) => a.at - b.at).slice(0, 400);
+}
+
+let sent = "";
+
+/** Keeps the Mac app and the server up to date. Mount once. */
+export function useReminders() {
+  const from = useToday();
+  const tasks = useItems("task");
+  const habits = useItems("habit");
+  const logs = useItems("hlog");
+  const prefs = useItem("prefs", "prefs");
+  const events = useEvents(from, addDays(from, DAYS));
+
+  useEffect(() => {
+    native({ type: "badge", count: tasks.filter((t) => !t.done && t.due && t.due <= from).length });
+    const t = setTimeout(async () => {
+      const items = listReminders(prefs, tasks, habits, logs, events);
+      const key = JSON.stringify(items);
+      if (key === sent) return;
+      native({ type: "reminders", items });
+      try {
+        if ((await session).cloud) await api("/api/reminders", { items });
+        sent = key;
+      } catch {} // retried with the next change
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [from, tasks, habits, logs, prefs, events]);
+}

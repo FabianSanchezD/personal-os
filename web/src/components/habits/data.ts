@@ -1,0 +1,50 @@
+import { toast } from "@/components/Toast";
+import { shortDate, WEEKDAYS_LONG, weekday } from "@/lib/dates";
+import type { Habit, Item } from "@/lib/os";
+import { getItems, remove } from "@/lib/store";
+import { MILESTONES, setValue, streakOf, type Logs } from "@/lib/streak";
+
+/** Every logged day of one habit, "YYYY-MM-DD" -> amount. */
+export function valuesOf(logs: Logs, habitId: string) {
+  const out = new Map<string, number>();
+  for (const l of logs) {
+    const [id, year] = l.id.split(":");
+    if (id !== habitId) continue;
+    for (const [k, v] of Object.entries(l)) if (k !== "id") out.set(`${year}-${k}`, v as number);
+  }
+  return out;
+}
+
+export const goalOf = (h: Habit) => h.target || 1;
+
+/** Saves a day and announces a milestone when this change reaches it. */
+export function logDay(h: Item<"habit">, date: string, value: number, now: string) {
+  const before = streakOf(h, getItems("hlog"), now).count;
+  setValue(h.id, date, value);
+  const after = streakOf(h, getItems("hlog"), now).count;
+  const hit = MILESTONES.filter((m) => m > before && m <= after).pop();
+  if (hit) toast(`${h.name}: ${hit} días de racha`);
+}
+
+export function deleteHabit(id: string) {
+  const undos = getItems("hlog")
+    .filter((l) => l.id.startsWith(`${id}:`))
+    .map((l) => remove("hlog", l.id));
+  undos.push(remove("habit", id));
+  toast("Hábito borrado", () => undos.forEach((u) => u()));
+}
+
+/** "Lunes 28 dic". */
+export function longDate(date: string) {
+  const name = WEEKDAYS_LONG[weekday(date)];
+  return `${name[0].toUpperCase()}${name.slice(1)} ${shortDate(date)}`;
+}
+
+/** What a day looks like for one habit, in words. */
+export function dayText(h: Habit, value: number, date: string, today: string) {
+  if (date > today) return "todavía no llega";
+  if (goalOf(h) > 1 && value > 0) return `${value} de ${h.target} ${h.unit ?? ""}`.trim();
+  if (value >= goalOf(h)) return "hecho";
+  if (!h.days.includes(weekday(date))) return "no tocaba";
+  return date === today ? "pendiente" : "sin hacer";
+}

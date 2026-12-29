@@ -1,0 +1,264 @@
+import { useEffect, useState, type ComponentType } from "react";
+import { useLocked } from "@/lib/api";
+import { yearProgress } from "@/lib/dates";
+import { useNow } from "@/lib/now";
+import { useReminders } from "@/lib/reminders";
+import { useRoute } from "@/lib/route";
+import { useItem, useSync } from "@/lib/store";
+import { setTheme, useDark } from "@/lib/theme";
+import { Planner } from "@/views/Planner";
+import { Countdowns } from "@/views/Countdowns";
+import { Finance } from "@/views/Finance";
+import { Fitness } from "@/views/Fitness";
+import { Goals } from "@/views/Goals";
+import { Habits } from "@/views/Habits";
+import { Home } from "@/views/Home";
+import { Learning } from "@/views/Learning";
+import { NewsPage } from "@/views/NewsPage";
+import { Pixels } from "@/views/Pixels";
+import { Settings } from "@/views/Settings";
+import { Tasks } from "@/views/Tasks";
+import { Wins } from "@/views/Wins";
+import {
+  CountdownIcon,
+  FinanceIcon,
+  FitnessIcon,
+  GoalsIcon,
+  HabitsIcon,
+  HomeIcon,
+  LearnIcon,
+  Monogram,
+  MoonIcon,
+  MoreIcon,
+  NewsIcon,
+  PixelsIcon,
+  PlannerIcon,
+  SearchIcon,
+  SettingsIcon,
+  SunIcon,
+  TasksIcon,
+  WinsIcon,
+} from "./icons";
+import { Link, Progress } from "./kit";
+import { Login } from "./Login";
+import { Search } from "./Search";
+import { Toasts } from "./Toast";
+
+type Section = { path: string; label: string; icon: ComponentType<{ size?: number }>; view: ComponentType };
+
+/** Every section of the app; the sidebar, the phone menu and the search all read this list. */
+export const NAV: { group: string; items: Section[] }[] = [
+  {
+    group: "Hoy",
+    items: [
+      { path: "", label: "Inicio", icon: HomeIcon, view: Home },
+      { path: "planner", label: "Planner", icon: PlannerIcon, view: Planner },
+      { path: "tareas", label: "Tareas", icon: TasksIcon, view: Tasks },
+      { path: "habitos", label: "Hábitos", icon: HabitsIcon, view: Habits },
+    ],
+  },
+  {
+    group: "Seguimiento",
+    items: [
+      { path: "metas", label: "Metas", icon: GoalsIcon, view: Goals },
+      { path: "fitness", label: "Fitness", icon: FitnessIcon, view: Fitness },
+      { path: "finanzas", label: "Finanzas", icon: FinanceIcon, view: Finance },
+      { path: "aprendizaje", label: "Aprendizaje", icon: LearnIcon, view: Learning },
+      { path: "news", label: "News", icon: NewsIcon, view: NewsPage },
+    ],
+  },
+  {
+    group: "Revisión",
+    items: [
+      { path: "pixeles", label: "Año en píxeles", icon: PixelsIcon, view: Pixels },
+      { path: "logros", label: "Logros", icon: WinsIcon, view: Wins },
+      { path: "cuentas", label: "Cuentas regresivas", icon: CountdownIcon, view: Countdowns },
+    ],
+  },
+];
+const SETTINGS: Section = { path: "ajustes", label: "Ajustes", icon: SettingsIcon, view: Settings };
+const ALL = [...NAV.flatMap((g) => g.items), SETTINGS];
+const TABS = ["", "tareas", "habitos", "fitness"];
+
+export function Shell() {
+  const locked = useLocked();
+  return locked ? <Login /> : <Main />;
+}
+
+function Main() {
+  const [at = ""] = useRoute();
+  const [searching, setSearching] = useState(false);
+  // The phone menu belongs to the section it was opened in, so navigating closes it.
+  const [menuAt, setMenuAt] = useState<string | null>(null);
+  const menu = menuAt === at;
+  const section = ALL.find((s) => s.path === at) ?? ALL[0];
+  const View = section.view;
+  useReminders();
+
+  useEffect(() => {
+    document.title = section.path ? `${section.label} · Fabian OS` : "Fabian OS";
+  }, [section]);
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearching((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, []);
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <aside className="mac-inset hidden w-56 shrink-0 flex-col border-r border-line md:flex">
+        <Brand />
+        <nav aria-label="Principal" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-2.5 py-3">
+          {NAV.map((g) => (
+            <div key={g.group}>
+              <div className="mb-1 px-2.5 text-xs text-faint">{g.group}</div>
+              {g.items.map((s) => (
+                <NavItem key={s.path} s={s} active={s === section} />
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="space-y-3 px-2.5 pb-4">
+          <NavItem s={SETTINGS} active={section === SETTINGS} />
+          <YearBar />
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="drag pt-safe flex shrink-0 items-center gap-2 border-b border-line px-4 md:px-6">
+          <div className="flex h-13 flex-1 items-center gap-2">
+            <button
+              onClick={() => setSearching(true)}
+              className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-faint hover:border-line-strong hover:text-muted"
+            >
+              <SearchIcon size={16} />
+              Buscar
+              <kbd className="num ml-auto text-xs max-md:hidden">⌘K</kbd>
+            </button>
+            <SyncState />
+            <ThemeButton />
+          </div>
+        </header>
+
+        <main id="main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-5 pb-28 md:px-6 md:pb-10">
+          <View key={section.path} />
+        </main>
+      </div>
+
+      {menu && (
+        <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMenuAt(null)}>
+          <nav
+            aria-label="Más secciones"
+            className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-1 rounded-t-2xl border-t border-line-strong bg-surface p-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))]"
+          >
+            {ALL.filter((s) => !TABS.includes(s.path)).map((s) => (
+              <Link
+                key={s.path}
+                to={`/${s.path}`}
+                className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-center text-xs ${s === section ? "bg-active text-fg" : "text-muted"}`}
+              >
+                <s.icon size={22} />
+                {s.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
+      <nav aria-label="Principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface md:hidden">
+        <div className="flex h-15">
+          {TABS.map((path) => {
+            const s = ALL.find((x) => x.path === path)!;
+            return (
+              <Link
+                key={path}
+                to={`/${path}`}
+                aria-current={s === section && !menu ? "page" : undefined}
+                className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] ${s === section && !menu ? "text-fg" : "text-faint"}`}
+              >
+                <s.icon size={22} />
+                {s.label}
+              </Link>
+            );
+          })}
+          <button
+            onClick={() => setMenuAt(menu ? null : at)}
+            aria-expanded={menu}
+            className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] ${menu || !TABS.includes(section.path) ? "text-fg" : "text-faint"}`}
+          >
+            <MoreIcon size={22} />
+            Más
+          </button>
+        </div>
+      </nav>
+
+      <Toasts />
+      {searching && <Search onClose={() => setSearching(false)} />}
+    </div>
+  );
+}
+
+function Brand() {
+  const name = useItem("prefs", "prefs")?.name ?? "Fabian";
+  return (
+    <div className="drag flex h-13 shrink-0 items-center gap-2.5 px-4">
+      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#4a3fe6] text-white">
+        <Monogram size={17} />
+      </span>
+      <span className="truncate text-[15px] font-semibold tracking-tight">{name} OS</span>
+    </div>
+  );
+}
+
+function NavItem({ s, active }: { s: Section; active: boolean }) {
+  return (
+    <Link
+      to={`/${s.path}`}
+      aria-current={active ? "page" : undefined}
+      className={`flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-sm ${active ? "bg-active text-fg" : "text-muted hover:bg-hover hover:text-fg"}`}
+    >
+      <s.icon size={17} />
+      {s.label}
+    </Link>
+  );
+}
+
+function YearBar() {
+  const now = new Date(useNow());
+  const p = yearProgress(now);
+  return (
+    <div className="px-2.5">
+      <div className="mb-1.5 flex justify-between text-xs text-faint">
+        <span className="num">{now.getFullYear()}</span>
+        <span className="num">{(p * 100).toFixed(1)}%</span>
+      </div>
+      <Progress value={p} />
+    </div>
+  );
+}
+
+function SyncState() {
+  const s = useSync();
+  if (s !== "offline") return null;
+  return <span className="ml-auto shrink-0 text-xs text-muted">Sin conexión. Se guarda aquí.</span>;
+}
+
+function ThemeButton() {
+  const dark = useDark();
+  const label = dark ? "Modo claro" : "Modo oscuro";
+  return (
+    <button
+      onClick={() => setTheme(dark ? "light" : "dark")}
+      aria-label={label}
+      title={label}
+      className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg"
+    >
+      {dark ? <SunIcon /> : <MoonIcon />}
+    </button>
+  );
+}

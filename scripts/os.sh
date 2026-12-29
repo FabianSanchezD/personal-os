@@ -1,0 +1,38 @@
+#!/bin/sh
+# Reads and writes the items of Fabian OS from the terminal, on whichever server the Mac app uses.
+#   scripts/os.sh list routine             every item of a kind (kinds and fields: web/src/lib/os.ts)
+#   scripts/os.sh put routine empuje '{"name":"Empuje","order":1,"exercises":[...]}'    creates or merges
+#   scripts/os.sh del routine empuje
+#   scripts/os.sh backup copia.db
+set -e
+base=$(defaults read local.fabian.os serverURL 2>/dev/null || true)
+base=${base:-http://localhost:48620}
+jar=$(mktemp)
+trap 'rm -f "$jar"' EXIT
+case $base in
+  https://*)
+    # The password comes from the Keychain and goes through stdin, so it never shows up in `ps`.
+    security find-generic-password -s fabian-os -w | node -e '
+      let p = ""; process.stdin.on("data", (c) => (p += c)).on("end", () => process.stdout.write(JSON.stringify({ password: p.trim() })))' |
+      curl -fsS -c "$jar" -H "Origin: $base" -H "Content-Type: application/json" --data-binary @- "$base/api/login" >/dev/null
+    ;;
+esac
+call() { curl -fsS -b "$jar" -H "Origin: $base" "$@"; }
+[ $# -ge 2 ] || { sed -n '2,7p' "$0"; exit 1; }
+case $1 in
+  list)
+    call "$base/api/os?since=0" | KIND=$2 node -e '
+      let s = ""; process.stdin.on("data", (c) => (s += c)).on("end", () => {
+        for (const x of JSON.parse(s).items) if (x.k === process.env.KIND) console.log(x.i, JSON.stringify(x.d));
+      })'
+    ;;
+  put | del)
+    OP=$1 K=$2 I=$3 D=$4 node -e '
+      const { OP, K, I, D } = process.env;
+      console.log(JSON.stringify({ since: 0, ops: [OP === "del" ? { k: K, i: I, x: true } : { k: K, i: I, d: JSON.parse(D), n: true }] }));' |
+      call -H 'Content-Type: application/json' --data-binary @- -o /dev/null "$base/api/os"
+    echo "listo"
+    ;;
+  backup) call -o "$2" "$base/api/backup" && ls -lh "$2" ;;
+  *) sed -n '2,7p' "$0"; exit 1 ;;
+esac
