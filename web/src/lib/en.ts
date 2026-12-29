@@ -227,6 +227,8 @@ export const EN = {
   // ---- tasks ----
   "Editar proyecto": "Edit project",
   "Todas": "All",
+  "Lista": "List",
+  "Esta columna es fija: sus tres primeras tareas son el enfoque de hoy en Inicio.": "This column is fixed: its first three tasks are today's focus on the home page.",
   "Sin fecha": "No date",
   "No hay tareas pendientes.": "No pending tasks.",
   "Ver las tareas de hoy": "See today's tasks",

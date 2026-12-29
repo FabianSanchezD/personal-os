@@ -91,7 +91,7 @@ function Tabs({ at, tasks, inbox, projects, onNew }: { at: string; tasks: T[]; i
 
   return (
     <nav ref={nav} aria-label={tx("Proyectos")} className="relative -mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-6 md:px-6">
-      {tab("", tx("Todas"), open(tasks.filter((t) => t.due || !old.some((p) => p.id === t.project))))}
+      {tab("", tx("Lista"), open(tasks.filter((t) => t.due || !old.some((p) => p.id === t.project))))}
       {tab("hoy", tx("Hoy"), open(tasks.filter((t) => t.due && t.due <= today)))}
       {tab("inbox", tx("Bandeja"), open(inbox))}
       {projects.filter((p) => !p.archived || showOld).map((p) => tab(p.id, p.name, open(tasks.filter((t) => t.project === p.id)), colorVar(p.color)))}

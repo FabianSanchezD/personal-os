@@ -1,9 +1,10 @@
 import { useRef, useState, type PointerEvent } from "react";
 import type { Item } from "@/lib/os";
 import { newId, patch } from "@/lib/store";
+import { columnOf } from "@/lib/tasks";
 import { MoreIcon, PlusIcon } from "../icons";
 import { inputCls } from "../ui";
-import { columnOf, moveTask } from "./actions";
+import { moveTask } from "./actions";
 import { startDrag, useDragging } from "./drag";
 import { Fold, QuickAdd, TaskCheck, TaskMeta, TaskRow } from "./parts";
 import { ColumnModal } from "./ProjectModals";

@@ -5,6 +5,7 @@ import { useNow } from "@/lib/now";
 import { useReminders } from "@/lib/reminders";
 import { useRoute } from "@/lib/route";
 import { useSync } from "@/lib/store";
+import { useMainBoard } from "@/lib/tasks";
 import { setTheme, useDark } from "@/lib/theme";
 import { Planner } from "@/views/Planner";
 import { Countdowns } from "@/views/Countdowns";
@@ -101,6 +102,7 @@ function Main() {
   const section = ALL.find((s) => s.path === at) ?? ALL[0];
   const View = section.view;
   useReminders();
+  useMainBoard();
 
   useEffect(() => {
     document.title = section.path ? `${section.label} · Personal OS` : "Personal OS";

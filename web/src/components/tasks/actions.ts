@@ -1,17 +1,12 @@
 import { inline, relDate, today } from "@/lib/dates";
-import type { Item, Project, Task } from "@/lib/os";
-import { getItems, newId, nextOrder, patch, patchMany, remove, upsert } from "@/lib/store";
-import { toggleTask } from "@/lib/tasks";
+import type { Item } from "@/lib/os";
+import { getItems, nextOrder, patch, patchMany, remove, upsert } from "@/lib/store";
+import { columnOf, toggleTask } from "@/lib/tasks";
 import { toast } from "../Toast";
 import { tx } from "@/lib/i18n";
 
 type T = Item<"task">;
 type P = Item<"project">;
-
-export const newColumns = (): Project["columns"] => [tx("Por hacer"), tx("En curso"), tx("Listo")].map((name) => ({ id: newId(), name }));
-
-/** Column the task shows in; one that no longer exists falls back to the first. */
-export const columnOf = (t: Pick<Task, "column">, p: P) => p.columns.find((c) => c.id === t.column)?.id ?? p.columns[0]?.id;
 
 /** Completes or reopens. Completing can be undone, also when a repeating task moved to its next date. */
 export function complete(t: T) {

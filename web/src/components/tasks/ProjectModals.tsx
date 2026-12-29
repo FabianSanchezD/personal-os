@@ -2,10 +2,11 @@ import { useState, type FormEvent } from "react";
 import type { Color, Item } from "@/lib/os";
 import { go } from "@/lib/route";
 import { create, nextOrder, patch, patchMany, useItems } from "@/lib/store";
+import { columnOf, MAIN, newColumns, TODAY } from "@/lib/tasks";
 import { ColorPicker } from "../kit";
 import { toast } from "../Toast";
 import { Button, Field, inputCls, Modal } from "../ui";
-import { columnOf, deleteColumn, deleteProject, neighbour, newColumns, shifted } from "./actions";
+import { deleteColumn, deleteProject, neighbour, shifted } from "./actions";
 import { tx } from "@/lib/i18n";
 
 const count = (n: number) => (n === 1 ? tx("1 tarea") : tx("{0} tareas", n));
@@ -82,7 +83,7 @@ export function ProjectModal({ project, onClose }: { project?: Item<"project">; 
           </div>
         )}
         <div className="flex items-center gap-2 pt-1 max-md:*:h-11">
-          {project && (
+          {project && project.id !== MAIN && (
             <>
               <Button type="button" variant="danger" onClick={() => (tasks ? setDeleting(true) : del(true))}>
                 {tx("Borrar")}
@@ -107,6 +108,7 @@ export function ColumnModal({ project, column, onClose }: { project: Item<"proje
   const tasks = useItems("task").filter((t) => t.project === project.id && columnOf(t, project) === column).length;
   const to = neighbour(project, column);
   const last = project.columns.length - 1;
+  const fixed = project.id === MAIN && column === TODAY;
   const move = (by: number) => patch("project", project.id, { columns: shifted(project.columns, at, by) });
 
   return (
@@ -132,13 +134,13 @@ export function ColumnModal({ project, column, onClose }: { project: Item<"proje
           </Button>
         </div>
         <p className="text-xs text-muted">
-          {!last ? tx("Es la única columna, así que no se puede borrar.") : tasks ? tx("Al borrarla, {0} {1} a {2}.", count(tasks), tasks === 1 ? tx("pasa") : tx("pasan"), to.name) : tx("Está vacía.")}
+          {fixed ? tx("Esta columna es fija: sus tres primeras tareas son el enfoque de hoy en Inicio.") : !last ? tx("Es la única columna, así que no se puede borrar.") : tasks ? tx("Al borrarla, {0} {1} a {2}.", count(tasks), tasks === 1 ? tx("pasa") : tx("pasan"), to.name) : tx("Está vacía.")}
         </p>
         <div className="flex justify-between gap-2 max-md:*:h-11">
           <Button
             type="button"
             variant="danger"
-            disabled={!last}
+            disabled={!last || fixed}
             className="disabled:opacity-40"
             onClick={() => {
               onClose();
