@@ -114,12 +114,12 @@ try {
   await call("/api/os", { since: 0, ops });
   const { portfolios } = await call("/api/state");
   const portfolioId = portfolios[0].id;
-  await call("/api/action", { type: "setCash", id: portfolioId, cash: 6200 });
+  await call("/api/action", { type: "setCash", id: portfolioId, cash: 1750 });
   for (const p of [
-    { kind: "crypto", symbol: "BTC", qty: 0.18, entry: 61000 },
-    { kind: "crypto", symbol: "ETH", qty: 2.4, entry: 2650 },
-    { kind: "stock", symbol: "AAPL", qty: 22, entry: 188 },
-    { kind: "stock", symbol: "VOO", qty: 14, entry: 470 },
+    { kind: "crypto", symbol: "BTC", qty: 0.05, entry: 61000 },
+    { kind: "crypto", symbol: "ETH", qty: 0.7, entry: 2650 },
+    { kind: "stock", symbol: "AAPL", qty: 6, entry: 188 },
+    { kind: "stock", symbol: "VOO", qty: 4, entry: 470 },
   ]) await call("/api/action", { type: "addPosition", portfolioId, ...p });
   console.log(`Personal OS demo at ${base} (Ctrl+C stops it and deletes its data)`);
 } catch (e) {
