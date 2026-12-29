@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 rm -rf web/dist && mkdir -p web/dist && cp web/static/* web/dist/
 npm run --silent check
 npx tailwindcss -i web/src/app.css -o web/dist/app.css --minify
-npx esbuild web/src/main.tsx --bundle --minify --format=esm --target=safari17,chrome120 \
+npx esbuild web/src/main.tsx --bundle --minify --format=esm --target=safari17,chrome120 --loader:.webp=dataurl \
   --define:process.env.NODE_ENV='"production"' --outfile=web/dist/app.js
 # The binary carries these two compressed. -n leaves out the date, so equal code gives equal files.
 gzip -9nf web/dist/app.js web/dist/app.css

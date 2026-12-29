@@ -56,6 +56,8 @@
   --c-red: #c93a48;
   --c-pink: #b93e8c;
   --c-purple: #9333b5;
+  /* Dotted pictures. */
+  --dots: #2a3fe0;
   /* Light on the rim of glass, and the shadow under it. */
   --rim: rgba(255, 255, 255, 0.95);
   --rim-low: rgba(20, 20, 30, 0.12);
@@ -95,6 +97,7 @@
   --c-red: #ec626d;
   --c-pink: #db6bb1;
   --c-purple: #bd6be0;
+  --dots: #2f45ff;
   --rim: rgba(255, 255, 255, 0.32);
   --rim-low: rgba(255, 255, 255, 0.07);
   --glass-shadow: rgba(0, 0, 0, 0.45);

@@ -1,13 +1,11 @@
 /**
- * Plays a dithered picture: the dots shimmer and sway on their own and ignore the pointer.
+ * Plays a dithered picture: the dots shimmer on their own and ignore the pointer.
  * With "reduce motion" on, it draws the picture once and leaves it still.
  */
+
 /** Pixels between dots. */
 export const CELL = 2;
-/** Dots per unit: pictures are drawn in units of 4 px, so a finer grid adds detail without shrinking anything. */
-export const FINE = 4 / CELL;
-const SOFT = CELL * 0.62;
-const SOLID = CELL * 0.8;
+const DOT = CELL * 0.72;
 const BAYER = [
   [0, 32, 8, 40, 2, 34, 10, 42],
   [48, 16, 56, 24, 50, 18, 58, 26],
@@ -19,34 +17,16 @@ const BAYER = [
   [63, 31, 55, 23, 61, 29, 53, 21],
 ];
 
-/** How a cell moves. */
-export const STILL = 0;
-export const SKY = 1;
-export const STAR = 2;
-export const CLOUD = 3;
-export const WATER = 4;
-export const FLAG = 5;
-
-/** A picture as a grid of cells; each array has one entry per cell. */
+/** A picture as a grid of cells. */
 export interface Picture {
   w: number;
   h: number;
+  /** How likely each cell is to have a dot, from 0 to 1. */
   ink: Float32Array;
-  color: string[];
-  /** 1 for bigger dots without dithering. */
-  solid: Uint8Array;
-  motion: Uint8Array;
-  /** How much the wind moves it: 0 at the root of a plant, near 1 at the top. For FLAG, how far it is from the pole. */
-  lift: Float32Array;
+  color: string;
 }
 
 const FRAME = 1000 / 30;
-
-interface Group {
-  color: string;
-  alpha: number;
-  cells: number[];
-}
 
 /** `paint` gets the size in pixels and is called again when it changes. Returns the function that stops it. */
 export function play(canvas: HTMLCanvasElement, paint: (width: number, height: number) => Picture) {
@@ -54,7 +34,6 @@ export function play(canvas: HTMLCanvasElement, paint: (width: number, height: n
   if (!ctx) return () => {};
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   let pic: Picture | null = null;
-  let groups: Group[] = [];
   let width = 0;
   let height = 0;
   let frame = 0;
@@ -69,62 +48,27 @@ export function play(canvas: HTMLCanvasElement, paint: (width: number, height: n
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.scale(dpr, dpr);
-    const p = (pic = paint(width, height));
-    // Grouped by color, because changing it is the slow part of drawing.
-    const by = new Map<string, Group>();
-    for (let i = 0; i < p.ink.length; i++) {
-      const v = p.ink[i];
-      if (v <= 0.01) continue;
-      const alpha = !p.solid[i] ? 1 : v < 0.5 ? 0.4 : v < 0.9 ? 0.7 : 1;
-      const key = `${p.solid[i]}${alpha}${p.color[i]}`;
-      const g = by.get(key) ?? by.set(key, { color: p.color[i], alpha, cells: [] }).get(key)!;
-      g.cells.push(i);
-    }
-    // Solid dots go on top of the landscape they sway over.
-    groups = [...by].sort((a, b) => a[0].charCodeAt(0) - b[0].charCodeAt(0)).map(([, g]) => g);
+    pic = paint(width, height);
     draw(performance.now());
   };
 
   const draw = (now: number) => {
     if (!pic) return;
-    const { w, ink, solid, motion, lift } = pic;
+    const { w, ink, color } = pic;
     const t = calm.matches ? 0 : now / 1000;
-    const drift = Math.sin(t * 0.16) * 9;
     ctx.clearRect(0, 0, width, height);
-    for (const g of groups) {
-      ctx.fillStyle = g.color;
-      ctx.globalAlpha = g.alpha;
-      for (const i of g.cells) {
-        const cx = i % w;
-        const cy = (i - cx) / w;
-        const px = cx * CELL;
-        const py = cy * CELL;
-        let x = px;
-        let y = py;
-        let v = ink[i];
-        let size = solid[i] ? SOLID : SOFT;
-        const kind = motion[i];
-
-        if (kind === SKY) v += 0.07 * Math.sin(px * 0.0175 + py * 0.04 - t * 0.7);
-        else if (kind === WATER) v += 0.2 * Math.sin(px * 0.075 + py * 0.425 + t * 1.5);
-        else if (kind === STAR) size = 1.3 + 0.8 * Math.sin(t * 1.4 + i);
-        else if (kind === CLOUD) x += drift;
-        else if (kind === FLAG) y += Math.sin(t * 4.5 - px * 0.2) * 3 * lift[i];
-        if (kind !== FLAG && lift[i] > 0) {
-          const wind = Math.sin(t * 1.25 + px * 0.0125) * (0.65 + 0.35 * Math.sin(t * 0.4 + px * 0.00275));
-          x += wind * lift[i] ** 1.4 * 13;
-        }
-
-        if (!solid[i]) {
-          const over = v - (BAYER[cy & 7][cx & 7] + 0.5) / 64;
-          if (over <= 0) continue;
-          // Dots grow into place instead of blinking.
-          if (over < 0.04) size *= over / 0.04;
-        }
-        ctx.fillRect(x, y, size, size);
-      }
+    ctx.fillStyle = color;
+    for (let i = 0; i < ink.length; i++) {
+      if (ink[i] <= 0.01) continue;
+      const cx = i % w;
+      const cy = (i - cx) / w;
+      const shimmer = 0.03 * Math.sin(cx * 0.035 + cy * 0.08 - t * 0.7);
+      const over = ink[i] + shimmer - (BAYER[cy & 7][cx & 7] + 0.5) / 64;
+      if (over <= 0) continue;
+      // Dots grow into place instead of blinking.
+      const size = over < 0.04 ? (DOT * over) / 0.04 : DOT;
+      ctx.fillRect(cx * CELL, cy * CELL, size, size);
     }
-    ctx.globalAlpha = 1;
   };
 
   const loop = (now: number) => {

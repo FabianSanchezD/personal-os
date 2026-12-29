@@ -33,7 +33,7 @@ The task quick add line (`web/src/lib/quickadd.ts`) understands both languages a
 
 # Design
 
-Colors only through the variables in `web/src/app.css` (light and dark themes). No gradients, glows or emojis; color means something. To add a color theme, write its light and dark blocks in `app.css` (`[data-theme][data-palette]`: neutrals and accent, the rest is derived) and add its id to `web/src/lib/palettes.ts`, with its name, and to `web/static/theme.js`; `npm test` checks that the lists match and that the contrast is enough. The one exception is the `glass` utility (liquid glass), only for what floats over the page, like the search. Dotted pictures are painted in `web/src/components/home/scene.ts` and animated by `web/src/lib/dots.ts`; they never react to the pointer. Every view must work at 1440x900 and at 390x844.
+Colors only through the variables in `web/src/app.css` (light and dark themes). No gradients, glows or emojis; color means something. To add a color theme, write its light and dark blocks in `app.css` (`[data-theme][data-palette]`: neutrals and accent, the rest is derived) and add its id to `web/src/lib/palettes.ts`, with its name, and to `web/static/theme.js`; `npm test` checks that the lists match and that the contrast is enough. The one exception is the `glass` utility (liquid glass), only for what floats over the page, like the search. Dotted pictures are cut-out photos (`.webp`, light on top and mask below) turned into dots in `web/src/components/home/scene.ts` and animated by `web/src/lib/dots.ts`; they never react to the pointer. Every view must work at 1440x900 and at 390x844.
 
 # Conventions
 
