@@ -6,6 +6,7 @@ import { parseQuick } from "../src/lib/quickadd";
 import { listReminders } from "../src/lib/reminders";
 import { nextDue, repeatText } from "../src/lib/repeat";
 import { dayScore, streakOf } from "../src/lib/streak";
+import { chargeFrom, inTrial, perMonth } from "../src/lib/subs";
 import { seriesOf, toLocal } from "../src/lib/calendar";
 
 const ALL = [0, 1, 2, 3, 4, 5, 6];
@@ -64,11 +65,32 @@ test("calendar times convert from their zone, also around daylight saving", () =
 
 test("reminders warn about the second and third miss", () => {
   const day = 86_400_000;
-  const list = listReminders({ notify: { morning: "", habits: false } }, [], [habit({ created: addDays(iso(), -5) })], recent([-3, -2, -1]), [], Date.now());
+  const list = listReminders({ notify: { morning: "", habits: false } }, [], [habit({ created: addDays(iso(), -5) })], recent([-3, -2, -1]), [], [], Date.now());
   const titles = list.map((r) => [Math.round((r.at - Date.now()) / day), r.title]);
   // Done until yesterday: if today and tomorrow are missed, tomorrow warns once and the day after is the last chance.
   assert.deepEqual(titles.map((t) => t[1]), ["Don't miss twice", "Today, or the streak breaks"]);
   assert.ok(list.every((r) => r.at > Date.now()));
+});
+
+test("subscriptions charge on their day, also after a short month", () => {
+  const end = { date: "2027-01-31", every: "monthly" } as const;
+  assert.equal(chargeFrom(end, "2026-12-28"), "2027-01-31");
+  assert.equal(chargeFrom(end, "2027-02-01"), "2027-02-28");
+  assert.equal(chargeFrom(end, "2027-03-01"), "2027-03-31");
+  assert.equal(chargeFrom({ date: "2027-01-01", every: "weekly" }, "2027-01-02"), "2027-01-08");
+  assert.equal(chargeFrom({ date: "2026-01-19", every: "yearly" }, "2026-01-20"), "2027-01-19");
+  assert.equal(perMonth({ amount: 120, every: "yearly" }), 10);
+  assert.equal(perMonth({ amount: 30, every: "3m" }), 10);
+});
+
+test("a subscription warns before its charge, unless it is canceled", () => {
+  const sub = { id: "s", name: "iCloud+", amount: 2.99, every: "yearly", date: addDays(iso(), 5) } as const;
+  const list = (x: object) => listReminders({ notify: { morning: "" } }, [], [], [], [], [{ ...sub, ...x }], Date.now()).map((r) => r.body);
+  assert.equal(list({}).length, 1);
+  assert.match(list({})[0], /^Charged on .* · \$2\.99$/);
+  assert.match(list({ trial: true })[0], /^Free trial ends on /);
+  assert.deepEqual(list({ canceled: iso() }), []);
+  assert.equal(inTrial({ ...sub, trial: true }, sub.date), false);
 });
 
 test("an event and its repetitions share a color id the server accepts", () => {

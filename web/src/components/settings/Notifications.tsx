@@ -50,6 +50,16 @@ export function NotifyChoices() {
       <Row label={tx("Hábitos")} about={tx("A la hora que elegiste en cada uno")}>
         <Switch label={tx("Hábitos")} on={on.habits} onChange={(habits) => set({ habits })} />
       </Row>
+      <Row label={tx("Suscripciones")} about={tx("Antes de cada cobro o fin de prueba")}>
+        <select aria-label={tx("Aviso antes de un cobro")} value={on.subs} onChange={(e) => set({ subs: Number(e.target.value) })} className={`${inputCls} w-auto! py-1.5! pointer-coarse:h-11`}>
+          <option value={0}>{tx("Sin aviso")}</option>
+          {[1, 3, 7].map((d) => (
+            <option key={d} value={d}>
+              {d === 1 ? tx("1 día antes") : tx("{0} días antes", d)}
+            </option>
+          ))}
+        </select>
+      </Row>
       <Row label={tx("Racha en riesgo")} about={tx("Solo si queda algo pendiente")}>
         {hour("streakAt", tx("Racha en riesgo"))}
       </Row>

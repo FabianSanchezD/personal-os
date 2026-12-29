@@ -10,6 +10,7 @@ import { parseQuick } from "@/lib/quickadd";
 import { go } from "@/lib/route";
 import { useItems } from "@/lib/store";
 import { setTheme, useDark, useTheme } from "@/lib/theme";
+import { chargeFrom } from "@/lib/subs";
 import type { NewsItem, NewsResponse } from "@/lib/types";
 import { useDraft } from "./fitness/draft";
 import { addTask, inDays, nextOf } from "./home/data";
@@ -26,6 +27,7 @@ import {
   PlusIcon,
   SearchIcon,
   SettingsIcon,
+  SubsIcon,
   SunIcon,
   TasksIcon,
   WinsIcon,
@@ -261,6 +263,7 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
   const learning = useItems("learn");
   const wins = useItems("win");
   const countdowns = useItems("countdown");
+  const subs = useItems("sub");
   const routines = useItems("routine");
   const workouts = useItems("workout");
   const { list: exercises } = useExercises();
@@ -310,8 +313,9 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
       const next = nextOf(c, today);
       add(tx("Cuentas regresivas"), CountdownIcon, c.id, c.title, to("/cuentas"), { sub: next ? inDays(daysBetween(today, next)) : tx("Ya pasó"), old: !next });
     }
+    for (const s of subs) add(tx("Suscripciones"), SubsIcon, s.id, s.name, to("/suscripciones"), { sub: s.canceled ? tx("Cancelada") : relDate(chargeFrom(s, today)), also: s.notes, old: !!s.canceled });
     for (const w of wins) add(tx("Logros"), WinsIcon, w.id, w.title, to("/logros"), { sub: shortDate(w.date), also: w.note });
 
     return out.map((entry) => ({ entry, group: entry.group, title: plain(entry.title), rest: plain(entry.also ?? "") }));
-  }, [today, dark, theme, training, tasks, projects, habits, goals, learning, wins, countdowns, routines, workouts, exercises, portfolio, events, onClose, openTask]);
+  }, [today, dark, theme, training, tasks, projects, habits, goals, learning, wins, countdowns, subs, routines, workouts, exercises, portfolio, events, onClose, openTask]);
 }

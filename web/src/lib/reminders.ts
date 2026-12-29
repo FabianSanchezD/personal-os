@@ -1,14 +1,16 @@
 import { useEffect } from "react";
 import { api } from "./api";
 import { hhmm, isOn, useEvents, type CalEvent } from "./calendar";
-import { addDays, day, today, weekday } from "./dates";
+import { addDays, day, shortDate, today, weekday } from "./dates";
 import { locale, tx } from "./i18n";
 import { native } from "./native";
 import { useToday } from "./now";
 import type { Item, Prefs } from "./os";
+import { moneyHidden } from "./privacy";
 import { session } from "./session";
 import { useItem, useItems } from "./store";
 import { MISSES_TO_BREAK, streakOf, type Logs } from "./streak";
+import { chargeFrom, inTrial } from "./subs";
 
 /**
  * The only place that decides what to notify. It lists every reminder for the next two weeks; the Mac app
@@ -28,9 +30,13 @@ export const NOTIFY_DEFAULTS: Required<NonNullable<Prefs["notify"]>> = {
   events: 10,
   tasks: true,
   habits: true,
+  subs: 3,
   streakAt: "20:30",
   morning: "08:00",
 };
+
+/** Hour of the subscription notices. */
+const SUBS_AT = "09:00";
 
 const at = (date: string, time: string) => {
   const [h, m] = time.split(":").map(Number);
@@ -47,6 +53,7 @@ export function listReminders(
   habits: Item<"habit">[],
   logs: Logs,
   events: CalEvent[],
+  subs: Item<"sub">[],
   now = Date.now(),
 ): Reminder[] {
   const on = { ...NOTIFY_DEFAULTS, ...prefs?.notify };
@@ -70,6 +77,16 @@ export function listReminders(
   for (let n = 0; n < DAYS; n++) {
     const date = addDays(first, n);
     const due = active.filter((h) => h.days.includes(weekday(date)) && !(n === 0 && h.streak.doneToday));
+
+    if (on.subs) {
+      const charge = addDays(date, on.subs);
+      for (const s of subs) {
+        if (s.canceled || chargeFrom(s, charge) !== charge) continue;
+        const when = on.subs === 1 ? tx("mañana") : tx("el {0}", shortDate(charge));
+        const text = inTrial(s, date) ? tx("La prueba gratis termina {0}", when) : tx("Se cobra {0}", when);
+        out.push({ at: at(date, SUBS_AT), tag: `c:${s.id}:${charge}`, title: s.name, body: moneyHidden() ? text : `${text} · $${s.amount.toFixed(2)}`, url: "/suscripciones" });
+      }
+    }
 
     if (on.habits) {
       const byHour = Map.groupBy(due.filter((h) => h.remind), (h) => h.remind!);
@@ -121,13 +138,14 @@ export function useReminders() {
   const tasks = useItems("task");
   const habits = useItems("habit");
   const logs = useItems("hlog");
+  const subs = useItems("sub");
   const prefs = useItem("prefs", "prefs");
   const events = useEvents(from, addDays(from, DAYS));
 
   useEffect(() => {
     native({ type: "badge", count: tasks.filter((t) => !t.done && t.due && t.due <= from).length });
     const t = setTimeout(async () => {
-      const items = listReminders(prefs, tasks, habits, logs, events);
+      const items = listReminders(prefs, tasks, habits, logs, events, subs);
       const key = JSON.stringify(items);
       if (key === sent) return;
       native({ type: "reminders", items });
@@ -137,5 +155,5 @@ export function useReminders() {
       } catch {} // retried with the next change
     }, 2500);
     return () => clearTimeout(t);
-  }, [from, tasks, habits, logs, prefs, events]);
+  }, [from, tasks, habits, logs, prefs, events, subs]);
 }

@@ -86,6 +86,12 @@ export const CountdownIcon = icon(
     <path d="M10 7.5V11l2 1.5M8 2.8h4" />
   </>,
 );
+export const SubsIcon = icon(
+  <>
+    <rect x="2.8" y="4.8" width="14.4" height="10.8" rx="1.5" />
+    <path d="M2.8 8.5h14.4M5.8 12.5h3" />
+  </>,
+);
 export const SettingsIcon = icon(
   <>
     <path d="M3 6h8M15 6h2M3 14h2M9 14h8" />

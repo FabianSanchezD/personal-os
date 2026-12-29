@@ -127,6 +127,20 @@ export interface Countdown {
   yearly?: boolean;
 }
 
+/** Something paid again and again, in USD. Dates and totals: lib/subs.ts. */
+export interface Sub {
+  name: string;
+  amount: number;
+  every: "weekly" | "monthly" | "3m" | "6m" | "yearly";
+  /** A day it is charged; the next ones are counted from it. */
+  date: string;
+  /** Free until `date`. */
+  trial?: boolean;
+  notes?: string;
+  /** Day it was canceled. */
+  canceled?: string;
+}
+
 /** Color of a calendar event and its repetitions, id = `seriesOf(event)`. Google's iCal export doesn't include colors. */
 export interface EventColor {
   color: Color;
@@ -189,6 +203,8 @@ export interface Prefs {
     events?: number;
     tasks?: boolean;
     habits?: boolean;
+    /** Days before a subscription is charged; 0 turns them off. */
+    subs?: number;
     /** Hour of the "streak at risk" warning, "" turns it off. */
     streakAt?: string;
     /** Hour of the morning summary, "" turns it off. */
@@ -207,6 +223,7 @@ export interface Items {
   slog: StudyLog;
   win: Win;
   countdown: Countdown;
+  sub: Sub;
   evcolor: EventColor;
   exercise: Exercise;
   routine: Routine;

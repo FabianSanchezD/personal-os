@@ -1,6 +1,6 @@
 # Fabian OS
 
-Personal system: tasks, a planner with Google Calendar, habits with streaks, goals, fitness, learning, achievements, countdowns, portfolio and news. A Mac app and a phone app on top of the same server.
+Personal system: tasks, a planner with Google Calendar, habits with streaks, goals, fitness, learning, subscriptions, achievements, countdowns, portfolio and news. A Mac app and a phone app on top of the same server.
 
 | Piece | What it is |
 |---|---|
