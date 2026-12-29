@@ -177,7 +177,7 @@ fn sync_in_background() {
         match std::panic::catch_unwind(|| sync_where(Calendar::is_stale)) {
             Ok(Err(e)) => eprintln!("[calendar] {e}"),
             Ok(Ok(())) => {}
-            Err(_) => eprintln!("[calendar] error interno"),
+            Err(_) => eprintln!("[calendar] internal error"),
         }
         RUNNING.store(false, Ordering::Relaxed);
         crate::release_memory();

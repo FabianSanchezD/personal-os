@@ -40,14 +40,14 @@ export function Home() {
 
 function Greeting() {
   const now = new Date(useNow());
-  const name = useItem("prefs", "prefs")?.name ?? "Fabian";
+  const name = useItem("prefs", "prefs")?.name;
   const hour = now.getHours();
   const hello = hour >= 5 && hour < 12 ? tx("Buenos días") : hour >= 12 && hour < 19 ? tx("Buenas tardes") : tx("Buenas noches");
   const date = now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return (
     <header className="mt-4 md:mt-6">
       <h1 className="text-2xl font-medium tracking-tight">
-        {hello}, {name}
+        {name ? `${hello}, ${name}` : hello}
       </h1>
       <p className="mt-1 text-sm text-muted">{date[0].toUpperCase() + date.slice(1)}</p>
     </header>

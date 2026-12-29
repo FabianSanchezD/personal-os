@@ -77,7 +77,7 @@ export function Settings() {
 }
 
 function NameField() {
-  const name = useItem("prefs", "prefs")?.name ?? "Fabian";
+  const name = useItem("prefs", "prefs")?.name ?? "";
   return (
     <input
       key={name}
@@ -87,7 +87,7 @@ function NameField() {
       maxLength={40}
       onBlur={(e) => {
         const next = e.target.value.trim();
-        if (next && next !== name) upsert("prefs", "prefs", { name: next });
+        if (next !== name) upsert("prefs", "prefs", { name: next });
         else e.target.value = name;
       }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}

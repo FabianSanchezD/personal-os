@@ -53,7 +53,7 @@ export async function createPasskey(name: string, password: string): Promise<boo
         challenge: decode(challenge),
         rp: { name: "Personal OS" },
         // Always the same id, so a new passkey replaces a forgotten one in the same password manager.
-        user: { id: new TextEncoder().encode("personal-os"), name: "fabian", displayName: "Fabian" },
+        user: { id: new TextEncoder().encode("personal-os"), name: "personal-os", displayName: "Personal OS" },
         pubKeyCredParams: [-7, -257].map((alg) => ({ type: "public-key", alg })),
         authenticatorSelection: { residentKey: "required", requireResidentKey: true, userVerification: "required" },
         excludeCredentials: known.map((k) => ({ type: "public-key", id: decode(k.id) })),

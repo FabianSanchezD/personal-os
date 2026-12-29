@@ -388,12 +388,12 @@ fn main() {
     let port = *PORT.get_or_init(|| std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(DEFAULT_PORT));
     let address = if auth::cloud().is_some() { "0.0.0.0" } else { "127.0.0.1" };
     let listener = std::net::TcpListener::bind((address, port)).unwrap_or_else(|e| {
-        eprintln!("No se pudo abrir el puerto {port}: {e}");
+        eprintln!("Could not open port {port}: {e}");
         std::process::exit(1);
     });
     match auth::cloud() {
-        Some(host) => println!("Personal OS en https://{host} (puerto {port})"),
-        None => println!("Personal OS en http://localhost:{port}"),
+        Some(host) => println!("Personal OS at https://{host} (port {port})"),
+        None => println!("Personal OS at http://localhost:{port}"),
     }
 
     keep_running(background);

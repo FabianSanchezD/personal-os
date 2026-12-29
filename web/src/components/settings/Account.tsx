@@ -64,7 +64,7 @@ function PasswordModal({ onClose }: { onClose: () => void }) {
           }
         }}
       >
-        <input type="text" name="username" autoComplete="username" value="fabian" readOnly hidden />
+        <input type="text" name="username" autoComplete="username" value="personal-os" readOnly hidden />
         <Field label={tx("Contraseña actual")}>
           <input className={inputCls} type="password" autoComplete="current-password" autoFocus value={current} onChange={(e) => setCurrent(e.target.value)} />
         </Field>

@@ -6,11 +6,17 @@ use std::sync::{LazyLock, Mutex, MutexGuard};
 pub static DATA_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
     let set = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     set("PORTFOLIO_DATA_DIR")
-        .or_else(|| set("HOME").filter(|_| cfg!(target_os = "macos")).map(|h| h.join("Library/Application Support/Fabian OS")))
+        .or_else(|| set("HOME").filter(|_| cfg!(target_os = "macos")).map(|h| mac_dir(&h.join("Library/Application Support"))))
         .unwrap_or_else(|| PathBuf::from("data"))
 });
 
-static DB: LazyLock<Mutex<Connection>> = LazyLock::new(|| Mutex::new(open().expect("no se pudo abrir la base de datos")));
+/// The app was called Fabian OS: a folder with that name keeps being used. Same rule in desktop/main.swift.
+fn mac_dir(support: &std::path::Path) -> PathBuf {
+    let old = support.join("Fabian OS");
+    if old.is_dir() { old } else { support.join("Personal OS") }
+}
+
+static DB: LazyLock<Mutex<Connection>> = LazyLock::new(|| Mutex::new(open().expect("could not open the database")));
 
 /// The one shared connection. Never hold it across a network call.
 pub fn db() -> MutexGuard<'static, Connection> {
@@ -52,13 +58,8 @@ fn open() -> rusqlite::Result<Connection> {
     let profiles: i64 = c.query_row("SELECT COUNT(*) FROM profiles", [], |r| r.get(0))?;
     if profiles == 0 {
         let (id, now) = (uid(), now_iso());
-        c.execute("INSERT INTO profiles (id, name, created_at) VALUES (?, 'Fabian Sanchez', ?)", [&id, &now])?;
-        for name in ["Personal", "Oppia", "Fondo de Emergencia"] {
-            c.execute(
-                "INSERT INTO portfolios (id, profile_id, name, created_at) VALUES (?, ?, ?, ?)",
-                [&uid(), &id, name, &now],
-            )?;
-        }
+        c.execute("INSERT INTO profiles (id, name, created_at) VALUES (?, 'Personal', ?)", [&id, &now])?;
+        c.execute("INSERT INTO portfolios (id, profile_id, name, created_at) VALUES (?, ?, 'Personal', ?)", [&uid(), &id, &now])?;
     }
     Ok(c)
 }
@@ -186,7 +187,7 @@ pub fn iso(t: chrono::DateTime<chrono::Utc>) -> String {
 pub fn uid() -> String {
     use std::io::Read;
     let mut b = [0u8; 16];
-    std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b)).expect("sin /dev/urandom");
+    std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b)).expect("no /dev/urandom");
     b[6] = (b[6] & 0x0f) | 0x40;
     b[8] = (b[8] & 0x3f) | 0x80;
     let h: String = b.iter().map(|x| format!("{x:02x}")).collect();

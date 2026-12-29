@@ -5,15 +5,21 @@
 #   scripts/os.sh del routine empuje
 #   scripts/os.sh import data.json        creates or merges many at once: [{"k":"routine","i":"empuje","d":{...}}, ...]
 #   scripts/os.sh backup backup.db
+# OS_URL picks another server. Its password is OS_PASSWORD or, on a Mac, the Keychain entry "personal-os".
 set -e
 base=${OS_URL:-$(defaults read local.fabian.os serverURL 2>/dev/null || true)}
 base=${base:-http://localhost:48620}
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
+password() {
+  if [ -n "$OS_PASSWORD" ]; then printf %s "$OS_PASSWORD"; return; fi
+  # The second one is the entry from when the app was called Fabian OS.
+  security find-generic-password -s personal-os -w 2>/dev/null || security find-generic-password -s fabian-os -a fabian -w
+}
 case $base in
   https://*)
-    # The password comes from the Keychain and goes through stdin, so it never shows up in `ps`.
-    security find-generic-password -s fabian-os -a fabian -w | node -e '
+    # The password goes through stdin, so it never shows up in `ps`.
+    password | node -e '
       let p = ""; process.stdin.on("data", (c) => (p += c)).on("end", () => process.stdout.write(JSON.stringify({ password: p.trim() })))' |
       curl -fsS -c "$jar" -H "Origin: $base" -H "Content-Type: application/json" --data-binary @- "$base/api/login" >/dev/null
     ;;

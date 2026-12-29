@@ -81,9 +81,11 @@ final class LocalServer {
 
     private func spawn() {
         guard !stopped, !running, let binary = Bundle.main.url(forResource: "fabian-os", withExtension: nil) else { return }
+        // The app was called Fabian OS: a folder with that name keeps being used. Same rule in server/src/db.rs.
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let old = support.appendingPathComponent("Fabian OS")
         let data = defaults.string(forKey: "dataDir").map { URL(fileURLWithPath: $0) }
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("Fabian OS")
+            ?? (FileManager.default.fileExists(atPath: old.path) ? old : support.appendingPathComponent("Personal OS"))
         try? FileManager.default.createDirectory(at: data, withIntermediateDirectories: true,
                                                  attributes: [.posixPermissions: 0o700])
         var env = ProcessInfo.processInfo.environment
@@ -386,7 +388,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let bound = Bundle.main.object(forInfoDictionaryKey: "WKAppBoundDomains") as? [String] ?? []
         configuration.limitsNavigationsToAppBoundDomains = bound.contains(base?.host?.lowercased() ?? "")
         configuration.preferences.isElementFullscreenEnabled = true
-        configuration.applicationNameForUserAgent = "FabianOS/1.0"
+        configuration.applicationNameForUserAgent = "PersonalOS/1.0"
 
         let controller = configuration.userContentController
         controller.addUserScript(WKUserScript(source: "document.documentElement.classList.add(\"mac-app\")",
@@ -718,7 +720,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let there = NSButton(radioButtonWithTitle: tx("Otro servidor (https)", "Another server (https)"), target: self, action: #selector(picked))
         radios = [here, there]
         serverField = NSTextField(string: text)
-        serverField.placeholderString = "https://ejemplo.up.railway.app"
+        serverField.placeholderString = "https://os.example.com"
         serverField.lineBreakMode = .byTruncatingTail
         (text.isEmpty ? here : there).state = .on
         serverField.isEnabled = !text.isEmpty

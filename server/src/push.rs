@@ -67,7 +67,7 @@ fn encrypt(phone_key: &[u8], auth: &[u8], text: &[u8]) -> Option<Vec<u8>> {
 fn vapid_key(c: &Connection) -> rusqlite::Result<EcdsaKeyPair> {
     let rng = SystemRandom::new();
     let stored = meta(c, "vapid", || {
-        B64.encode(EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_FIXED_SIGNING, &rng).expect("sin números aleatorios"))
+        B64.encode(EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_FIXED_SIGNING, &rng).expect("no random numbers"))
     })?;
     let der = B64.decode(stored).unwrap_or_default();
     EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_FIXED_SIGNING, &der, &rng)

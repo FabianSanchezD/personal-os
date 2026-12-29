@@ -44,7 +44,7 @@ function NameForm({
     newPortfolio: tx("Nuevo subportafolio"),
     renamePortfolio: tx("Renombrar subportafolio"),
   }[dialog.mode];
-  const placeholder = dialog.mode.includes("Profile") ? "Fabian Sanchez" : tx("Fondo de Emergencia");
+  const placeholder = dialog.mode.includes("Profile") ? "Personal" : tx("Fondo de Emergencia");
   return (
     <Modal open onClose={onClose} title={title}>
       <form

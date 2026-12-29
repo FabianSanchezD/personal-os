@@ -121,7 +121,7 @@ export function listReminders(
       ] as const;
       const body = parts.filter(([k]) => k).map(([k, one, many]) => count(k, one, many));
       if (body.length) {
-        out.push({ at: at(date, on.morning), tag: `m:${date}`, title: tx("Buenos días, {0}", prefs?.name ?? "Fabian"), body: body.join(" · "), url: "/" });
+        out.push({ at: at(date, on.morning), tag: `m:${date}`, title: prefs?.name ? tx("Buenos días, {0}", prefs.name) : tx("Buenos días"), body: body.join(" · "), url: "/" });
       }
     }
   }

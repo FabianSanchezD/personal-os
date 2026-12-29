@@ -72,7 +72,7 @@ export function Login() {
         </span>
         <h1 className="text-xl font-medium tracking-tight">Personal OS</h1>
         {/* Lets the password manager save the entry. */}
-        <input type="text" name="username" autoComplete="username" value="fabian" readOnly hidden />
+        <input type="text" name="username" autoComplete="username" value="personal-os" readOnly hidden />
         <Field label={tx("Contraseña")}>
           <input className={inputCls} type="password" name="password" autoComplete="current-password webauthn" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>

@@ -98,7 +98,7 @@ function AddModal({ onClose, onDone }: ModalProps) {
         <Field label={tx("Nombre")}>
           <input className={inputCls} value={name} maxLength={MAX_NAME} autoComplete="off" onChange={(e) => setName(e.target.value)} />
         </Field>
-        <input type="text" name="username" autoComplete="username" value="fabian" readOnly hidden />
+        <input type="text" name="username" autoComplete="username" value="personal-os" readOnly hidden />
         <Field label={tx("Contraseña actual")}>
           <input className={inputCls} type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>

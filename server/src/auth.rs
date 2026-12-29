@@ -38,15 +38,15 @@ fn env_password() -> Option<String> {
 pub fn check_config() -> Result<(), String> {
     let Some(host) = cloud() else { return Ok(()) };
     if !host.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-') {
-        return Err("OS_HOST debe ser solo el dominio, sin https:// ni rutas".into());
+        return Err("OS_HOST must be only the domain, without https:// or a path".into());
     }
     if meta_get(&db(), "password").map_err(|e| e.to_string())?.is_some() {
         return Ok(());
     }
     match env_password() {
         Some(p) if p.chars().count() >= MIN_PASSWORD && p.len() <= MAX_PASSWORD => Ok(()),
-        Some(_) => Err(format!("OS_PASSWORD debe tener entre {MIN_PASSWORD} caracteres y {MAX_PASSWORD} bytes")),
-        None => Err("Falta OS_PASSWORD: no hay contraseña guardada".into()),
+        Some(_) => Err(format!("OS_PASSWORD must have at least {MIN_PASSWORD} characters and at most {MAX_PASSWORD} bytes")),
+        None => Err("OS_PASSWORD is missing: no password is stored yet".into()),
     }
 }
 
@@ -90,7 +90,7 @@ fn access(req: &Request, port: u16, cloud: Option<&str>, session: impl Fn() -> b
 
 pub fn random<const N: usize>() -> [u8; N] {
     let mut b = [0; N];
-    SystemRandom::new().fill(&mut b).expect("sin números aleatorios");
+    SystemRandom::new().fill(&mut b).expect("no random numbers");
     b
 }
 
