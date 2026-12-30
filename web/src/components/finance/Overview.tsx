@@ -16,7 +16,7 @@ export interface Totals {
 }
 
 /** Net worth over the dithered exchange, then the four figures behind it and the split by asset class. */
-export function Overview({ title, totals, closes, onCash }: { title: string; totals: Totals; closes: number; onCash: () => void }) {
+export function Overview({ title, totals, closes, onCash, onHistory }: { title: string; totals: Totals; closes: number; onCash: () => void; onHistory: () => void }) {
   const hidden = useMoneyHidden();
   const eye = hidden ? tx("Mostrar montos") : tx("Ocultar montos");
   return (
@@ -41,6 +41,9 @@ export function Overview({ title, totals, closes, onCash }: { title: string; tot
             <div className="mt-2 text-sm tabular-nums">
               <span className={tone(totals.total)}>{fmtSigned(totals.total)}</span> <span className="text-muted">{tx("PnL total")}</span>
             </div>
+            <button onClick={onHistory} className="-mb-2 mt-1 py-2 text-xs text-accent-ink hover:underline max-md:min-h-11">
+              {tx("Historial de patrimonio")}
+            </button>
           </div>
         </div>
       </header>

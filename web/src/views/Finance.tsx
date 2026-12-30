@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { AssetDrawer } from "@/components/AssetDrawer";
 import { ProfileSwitcher, Subportfolios } from "@/components/finance/Accounts";
 import { CashModal, NameModal, type NameDialog } from "@/components/finance/Dialogs";
+import { NetWorthHistory } from "@/components/finance/NetWorthHistory";
 import { Overview } from "@/components/finance/Overview";
 import { Positions } from "@/components/finance/Positions";
 import { Page } from "@/components/kit";
@@ -32,6 +33,7 @@ export function Finance() {
   const [increasing, setIncreasing] = useState<PositionView | null>(null);
   const [nameDialog, setNameDialog] = useState<NameDialog | null>(null);
   const [editingCash, setEditingCash] = useState(false);
+  const [showingHistory, setShowingHistory] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const closeDetail = useCallback(() => setDetailId(null), []);
 
@@ -155,6 +157,7 @@ export function Finance() {
             totals={totals}
             closes={events.length}
             onCash={() => setEditingCash(true)}
+            onHistory={() => setShowingHistory(true)}
           />
 
           {data.missingPrices.length > 0 && (
@@ -244,6 +247,9 @@ export function Finance() {
           setTab("realized");
         }}
       />
+      {showingHistory && (
+        <NetWorthHistory profileId={data.profileId} portfolioId={selected === "all" ? "" : selected} onClose={() => setShowingHistory(false)} />
+      )}
       {editingCash && (
         <CashModal
           portfolios={portfolios.filter((pf) => inScope(pf.id))}

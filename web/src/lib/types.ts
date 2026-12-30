@@ -66,6 +66,17 @@ export interface Snapshot {
   realized_usd: number;
 }
 
+/** One day of the net worth history. `day` is in UTC; the local date comes from `at`, its last reading. */
+export interface NetWorthDay {
+  day: string;
+  at: string;
+  cash: number;
+  value_usd: number;
+}
+
+/** A position as it was on a day of the history. */
+export type HeldAsset = Pick<Position, "kind" | "symbol" | "quote" | "side" | "leverage" | "qty"> & { price: number; value_usd: number };
+
 export interface PositionView extends Position {
   price: number | null;
   inverse: boolean;

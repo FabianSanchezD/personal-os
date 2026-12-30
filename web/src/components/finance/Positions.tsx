@@ -12,7 +12,7 @@ export const KINDS = ["crypto", "stock", "perp"] as const;
 const th = "px-2 first:pl-4 last:pr-3 py-2.5 text-left text-[11px] font-normal text-faint whitespace-nowrap";
 const td = "px-2 first:pl-4 last:pr-3 py-2.5 whitespace-nowrap";
 
-function AssetCell({
+export function AssetCell({
   p,
   portfolio,
 }: {

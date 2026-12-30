@@ -3,6 +3,7 @@
 mod auth;
 mod calendar;
 mod db;
+mod history;
 mod http;
 mod ics;
 mod items;
@@ -218,6 +219,11 @@ fn handle(req: &Request) -> Reply {
             r
         }
         ("GET", "/api/state") => db_reply(state::build(&param("profile"))),
+        // The totals of every day or, with a day, what was held on it.
+        ("GET", "/api/history") => match param("day").as_str() {
+            "" => db_reply(history::days(&db::db(), &param("profile"), &param("portfolio"))),
+            day => db_reply(history::assets(&db::db(), &param("profile"), &param("portfolio"), day)),
+        },
         ("GET", "/api/news") => db_reply(news::read(&q())),
         ("GET", "/api/price") => {
             let key = net::price_key(&param("kind"), &symbol());
@@ -353,7 +359,7 @@ fn background() {
         }
         let now = db::now_iso()[..13].to_string();
         if now != hour {
-            // Records the hourly PnL snapshot for every profile, even with no browser open.
+            // Records the hourly PnL snapshot and the day's net worth for every profile, even with no browser open.
             for id in state::profile_ids().unwrap_or_default() {
                 if let Err(e) = state::build(&id) {
                     eprintln!("[snapshot] {e}");

@@ -226,6 +226,12 @@ CREATE TABLE IF NOT EXISTS snapshots (
   bucket TEXT NOT NULL, value_usd REAL NOT NULL, unrealized_usd REAL NOT NULL, realized_usd REAL NOT NULL,
   PRIMARY KEY (portfolio_id, bucket)
 );
+-- One row per day with what each sub-portfolio held, used for the net worth history. assets is a JSON list.
+CREATE TABLE IF NOT EXISTS net_worth_days (
+  portfolio_id TEXT NOT NULL REFERENCES portfolios(id) ON DELETE CASCADE,
+  day TEXT NOT NULL, at TEXT NOT NULL, cash REAL NOT NULL, value_usd REAL NOT NULL, assets TEXT NOT NULL,
+  PRIMARY KEY (portfolio_id, day)
+);
 CREATE TABLE IF NOT EXISTS news (
   id TEXT PRIMARY KEY, url TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL,
   source TEXT NOT NULL, category TEXT NOT NULL, feed_symbol TEXT, published_at TEXT NOT NULL, read_at TEXT

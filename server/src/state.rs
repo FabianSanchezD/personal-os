@@ -1,4 +1,5 @@
 use crate::db::{db, iso, now_iso, uid};
+use crate::history;
 use crate::net::{get_prices, price_key};
 use chrono::{Duration, Utc};
 use rusqlite::{params, params_from_iter, Connection, OptionalExtension, Row};
@@ -142,6 +143,17 @@ pub struct View {
     liq_price: Option<f64>,
 }
 
+impl View {
+    /// What the net worth history keeps of an open position.
+    fn asset(&self) -> Value {
+        let p = &self.position;
+        json!({
+            "kind": p.kind, "symbol": p.symbol, "quote": p.quote, "side": p.side, "leverage": p.leverage,
+            "qty": p.qty, "price": self.price, "value_usd": self.value_usd,
+        })
+    }
+}
+
 #[derive(Serialize)]
 pub struct Event {
     id: String,
@@ -192,7 +204,7 @@ pub fn profile_ids() -> rusqlite::Result<Vec<String>> {
     all(&db(), "SELECT id FROM profiles", &[], |r| r.get(0))
 }
 
-/// Everything the dashboard needs for one profile. Also records the current hour's snapshot.
+/// Everything the dashboard needs for one profile. Also records the current hour's snapshot and the day's net worth.
 pub fn build(requested: &str) -> rusqlite::Result<State> {
     let c = db();
     let profiles = all(&c, "SELECT id, name, created_at FROM profiles ORDER BY created_at", &[], |r| {
@@ -244,10 +256,16 @@ pub fn build(requested: &str) -> rusqlite::Result<State> {
         .collect();
 
     let c = db();
-    let bucket = &now_iso()[..13];
+    let now = now_iso();
+    let bucket = &now[..13];
     for pf in &portfolios {
         let open: Vec<&View> =
             positions.iter().filter(|v| v.position.portfolio_id == pf.id && v.position.status == "open").collect();
+        // A day needs every price of the profile, or its total would be missing a sub-portfolio.
+        if missing.is_empty() {
+            let assets = open.iter().map(|v| v.asset()).collect();
+            history::record(&c, &pf.id, &now, pf.cash, open.iter().map(|v| v.value_usd).sum(), &assets)?;
+        }
         if open.iter().any(|v| v.price.is_none()) {
             continue; // don't record a snapshot with stale data
         }
