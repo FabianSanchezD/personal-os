@@ -9,6 +9,7 @@ import { usePortfolio } from "@/lib/portfolio";
 import { parseQuick } from "@/lib/quickadd";
 import { go } from "@/lib/route";
 import { toggleSidebar, useRail, wide } from "@/lib/sidebar";
+import { STAGES } from "@/lib/content";
 import { useItems } from "@/lib/store";
 import { setTheme, useDark, useTheme } from "@/lib/theme";
 import { chargeFrom } from "@/lib/subs";
@@ -16,6 +17,7 @@ import type { NewsItem, NewsResponse } from "@/lib/types";
 import { useDraft } from "./fitness/draft";
 import { addTask, inDays, nextOf } from "./home/data";
 import {
+  ContentIcon,
   CountdownIcon,
   FinanceIcon,
   FitnessIcon,
@@ -269,6 +271,7 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
   const countdowns = useItems("countdown");
   const subs = useItems("sub");
   const wishes = useItems("wish");
+  const content = useItems("content");
   const routines = useItems("routine");
   const workouts = useItems("workout");
   const { list: exercises } = useExercises();
@@ -327,8 +330,9 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
     }
     for (const s of subs) add(tx("Suscripciones"), SubsIcon, s.id, s.name, to("/suscripciones"), { sub: s.canceled ? tx("Cancelada") : relDate(chargeFrom(s, today)), also: s.notes, old: !!s.canceled });
     for (const w of wishes) add(tx("Lista de deseos"), WishesIcon, w.id, w.name, to("/deseos"), { sub: w.bought ? tx("Comprado") : undefined, also: w.notes, old: !!w.bought });
+    for (const c of content) add(tx("Contenido"), ContentIcon, c.id, c.title, to(`/contenido/${c.id}`), { sub: STAGES.find((s) => s.value === c.stage)?.label, also: c.notes, old: c.stage === "post" });
     for (const w of wins) add(tx("Logros"), WinsIcon, w.id, w.title, to("/logros"), { sub: shortDate(w.date), also: w.note });
 
     return out.map((entry) => ({ entry, group: entry.group, title: plain(entry.title), rest: plain(entry.also ?? "") }));
-  }, [today, dark, theme, rail, training, tasks, projects, habits, goals, learning, wins, countdowns, subs, wishes, routines, workouts, exercises, portfolio, events, onClose, openTask]);
+  }, [today, dark, theme, rail, training, tasks, projects, habits, goals, learning, wins, countdowns, subs, wishes, content, routines, workouts, exercises, portfolio, events, onClose, openTask]);
 }

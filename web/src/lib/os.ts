@@ -159,6 +159,23 @@ export interface Wish {
   bought?: string;
 }
 
+/** A piece of content, the same item from the idea to the published post. Also written by scripts/mcp.mjs. */
+export interface Content {
+  title: string;
+  stage: "idea" | "script" | "post";
+  script?: string;
+  notes?: string;
+  /** A reference for the idea. */
+  url?: string;
+  /** The published post. */
+  postUrl?: string;
+  /** Day it was published. */
+  posted?: string;
+  created: string;
+  /** ISO time it entered its stage, when it didn't start there. */
+  moved?: string;
+}
+
 /** Color of a calendar event and its repetitions, id = `seriesOf(event)`. Google's iCal export doesn't include colors. */
 export interface EventColor {
   color: Color;
@@ -246,6 +263,7 @@ export interface Items {
   countdown: Countdown;
   sub: Sub;
   wish: Wish;
+  content: Content;
   evcolor: EventColor;
   exercise: Exercise;
   routine: Routine;

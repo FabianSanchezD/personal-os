@@ -28,7 +28,7 @@ Open <http://localhost:48630>. To use it for real, run `./fabian-os` and open <h
 ## What's inside
 
 - **Today:** tasks with boards, a planner that shows Google Calendar, and habits with streaks.
-- **Tracking:** goals, workouts, learning, subscriptions, a wishlist, and a crypto and stock portfolio with news.
+- **Tracking:** goals, workouts, learning, subscriptions, a wishlist, content (ideas, scripts and posts), and a crypto and stock portfolio with news.
 - **Review:** your year in pixels, achievements and countdowns.
 - **Everywhere:** browser, Mac app and phone, with notifications. It works offline and syncs later. English and Spanish.
 

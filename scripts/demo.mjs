@@ -90,6 +90,14 @@ add("countdown", "trip", { title: "Trip to Rome", date: day(48), color: "teal" }
 add("win", "launch", { title: "Launched the first version", date: day(-20), color: "blue" });
 add("sub", "music", { name: "Music", amount: 10.99, every: "monthly", date: day(6) });
 add("sub", "cloud", { name: "Cloud storage", amount: 29.99, every: "yearly", date: day(40) });
+[
+  ["How to plan a week in ten minutes", "idea"],
+  ["Three tools I stopped using", "idea"],
+  ["A day building in public", "idea", { notes: "Film it with the phone, no voice-over" }],
+  ["Why I track my habits", "script", { script: "Hook: I missed one day and nothing happened.\n\nThen show the year grid and explain the streak saver." }],
+  ["My desk setup", "script"],
+  ...[2, 6, 11, 17].map((ago, n) => [["What I learned from my first launch", "Morning routine, honestly", "Five books in one minute", "How I train at home"][n], "post", { postUrl: "https://example.com/post", posted: day(-ago) }]),
+].forEach(([title, stage, more], n) => add("content", `content-${n}`, { title, stage, created, ...more }));
 add("wish", "chair", { name: "Desk chair", order: 1, price: 420 });
 
 const set = (kg, reps) => ({ kg, reps, done: true });

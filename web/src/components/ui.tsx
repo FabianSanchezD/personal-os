@@ -48,11 +48,14 @@ export function Modal({
   open,
   onClose,
   title,
+  wide,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** For long texts. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   useEffect(() => {
@@ -72,7 +75,7 @@ export function Modal({
         role="dialog"
         aria-modal
         aria-label={title}
-        className="max-h-[88dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-line-strong bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl"
+        className={`max-h-[88dvh] w-full ${wide ? "max-w-2xl" : "max-w-md"} overflow-y-auto overscroll-contain rounded-t-2xl border border-line-strong bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl`}
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-medium">{title}</h2>

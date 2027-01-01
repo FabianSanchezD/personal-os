@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addDays, daysBetween, startOfWeek, weekday } from "../src/lib/dates";
 import { fmtChange, routineProgress } from "../src/lib/fitness";
+import { inStage, parseContent } from "../src/lib/content";
 import type { Habit, Item } from "../src/lib/os";
+import { unlinked } from "../src/lib/posts";
 import { parseQuick } from "../src/lib/quickadd";
 import { listReminders } from "../src/lib/reminders";
 import { nextDue, repeatText } from "../src/lib/repeat";
@@ -218,4 +220,29 @@ test("a routine's progress is the average of its exercises since the start", () 
   assert.equal(routineProgress(plan(false), [did("2027-01-05", 60, 20)], type).change, undefined);
   near(routineProgress(plan(false), [did("2027-01-12", 54, 20), did("2027-01-05", 60, 20)], type).points, [0, -5]);
   assert.equal(fmtChange(-0.01), "0%");
+});
+
+test("a content idea splits its link from the title", () => {
+  assert.deepEqual(parseContent("How to keep up https://a.test/x?y=1 with AI"), { title: "How to keep up with AI", url: "https://a.test/x?y=1" });
+  assert.deepEqual(parseContent("https://www.a.test/x"), { title: "a.test", url: "https://www.a.test/x" });
+  assert.deepEqual(parseContent("From $0 to $100"), { title: "From $0 to $100", url: undefined });
+  assert.equal(parseContent("  ").title, "");
+});
+
+test("the last piece published is first, even if its idea is older", () => {
+  const post = { title: "x", stage: "post" as const, posted: "2026-12-31" };
+  const list = [
+    { ...post, id: "new-idea", created: "2026-12-30T10:00:00Z", moved: "2026-12-31T09:00:00Z" },
+    { ...post, id: "old-idea", created: "2026-01-01T10:00:00Z", moved: "2026-12-31T18:00:00Z" },
+    { ...post, id: "yesterday", posted: "2026-12-30", created: "2026-12-31T20:00:00Z" },
+  ];
+  assert.deepEqual(inStage(list, "post").map((c) => c.id), ["old-idea", "new-idea", "yesterday"]);
+});
+
+test("a post that a piece links to isn't shown twice", () => {
+  const post = (id: string, url: string) => ({ id, url, platform: "instagram", title: "", publishedAt: "2026-12-30T12:00:00Z" });
+  const posts = [post("a", "https://www.instagram.com/reel/AAA/"), post("b", "https://www.instagram.com/reel/BBB/")];
+  const piece = { title: "x", stage: "post" as const, created: "", postUrl: "https://instagram.com/p/AAA?igsh=1" };
+  assert.deepEqual(unlinked(posts, [piece]).map((p) => p.id), ["b"]);
+  assert.deepEqual(unlinked(posts, [{ ...piece, stage: "script" }]).map((p) => p.id), ["a", "b"]);
 });

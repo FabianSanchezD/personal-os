@@ -9,6 +9,7 @@ import { useSync } from "@/lib/store";
 import { useMainBoard } from "@/lib/tasks";
 import { setTheme, useDark } from "@/lib/theme";
 import { Planner } from "@/views/Planner";
+import { Content } from "@/views/Content";
 import { Countdowns } from "@/views/Countdowns";
 import { Finance } from "@/views/Finance";
 import { Fitness } from "@/views/Fitness";
@@ -24,6 +25,7 @@ import { Tasks } from "@/views/Tasks";
 import { Wins } from "@/views/Wins";
 import { Wishes } from "@/views/Wishes";
 import {
+  ContentIcon,
   CountdownIcon,
   FinanceIcon,
   FitnessIcon,
@@ -74,6 +76,7 @@ export const NAV: { group: string; items: Section[] }[] = [
       { path: "suscripciones", label: tx("Suscripciones"), icon: SubsIcon, view: Subs },
       { path: "deseos", label: tx("Lista de deseos"), icon: WishesIcon, view: Wishes },
       { path: "aprendizaje", label: tx("Aprendizaje"), icon: LearnIcon, view: Learning },
+      { path: "contenido", label: tx("Contenido"), icon: ContentIcon, view: Content },
       { path: "news", label: "News", icon: NewsIcon, view: NewsPage },
     ],
   },
