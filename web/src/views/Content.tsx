@@ -208,11 +208,27 @@ function QuickAdd({ stage, title, platform, posts }: { stage: Stage; title: stri
   );
 }
 
+function Cover({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <img
+      src={`/api/cover?url=${encodeURIComponent(url)}`}
+      alt=""
+      loading="lazy"
+      draggable={false}
+      className="mb-3 aspect-video w-full rounded-lg bg-surface-2 object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 /** A piece as a small window. Without `grab` it is a post from a social account: it opens there and can't be moved. */
 function Card({ c, grab, dragged }: { c: Item<"content">; grab?: Grab; dragged: boolean }) {
   const detail = c.stage === "script" ? plainText(c.script ?? "") || tx("Sin texto todavía") : c.notes;
   const url = c.stage === "post" ? c.postUrl : c.url;
   const tag = platformOf(c);
+  const cover = url && /^https?:\/\//i.test(url) && <Cover key={url} url={url} />;
   // Opens it to write the script, or to paste the link of the post.
   const advance = () => {
     patch("content", c.id, moved(c, c.stage === "idea" ? "script" : "post"));
@@ -228,11 +244,13 @@ function Card({ c, grab, dragged }: { c: Item<"content">; grab?: Grab; dragged: 
     >
       {grab ? (
         <Link to={`/contenido/${c.id}`} draggable={false} className={main}>
+          {cover}
           <span className="block text-sm leading-snug break-words">{c.title || tx("Sin título")}</span>
           {detail && <span className="mt-1 line-clamp-2 text-xs text-muted">{detail}</span>}
         </Link>
       ) : (
         <a href={url} target="_blank" rel="noopener noreferrer" className={main}>
+          {cover}
           <span className="line-clamp-2 text-sm leading-snug break-words">{c.title}</span>
         </a>
       )}

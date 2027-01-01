@@ -2,6 +2,7 @@
 //! computer without a login, or in the cloud behind one (see auth.rs).
 mod auth;
 mod calendar;
+mod covers;
 mod db;
 mod history;
 mod http;
@@ -251,6 +252,22 @@ fn handle(req: &Request) -> Reply {
             },
             None => reply(404, &Value::Null),
         },
+        // Another website could use it in an <img> to make this server download whatever it wants.
+        ("GET", "/api/cover") if req.fetch_site.as_deref() != Some("same-origin") => reply(403, &Value::Null),
+        ("GET", "/api/cover") => {
+            let found = covers::read(&param("url"));
+            release_memory();
+            match found {
+                Some((image, mime)) => Reply {
+                    status: 200,
+                    mime,
+                    cache: "private, max-age=604800",
+                    headers: String::new(),
+                    body: Body::Bytes(image.into()),
+                },
+                None => reply(404, &Value::Null),
+            }
+        }
         ("POST", _) => post(req, path, &q()),
         ("GET", _) => asset(path, req.if_none_match.as_deref()).unwrap_or_else(|| reply(404, &json!({ "error": "No existe" }))),
         _ => reply(405, &json!({ "error": "Método no permitido" })),

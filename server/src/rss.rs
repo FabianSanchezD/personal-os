@@ -23,7 +23,7 @@ fn entity(e: &str) -> Option<String> {
     Some(s.into())
 }
 
-fn decode(s: &str) -> String {
+pub fn decode(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut rest = s;
     while let Some(i) = rest.find('&') {

@@ -22,6 +22,8 @@ pub struct Request {
     pub origin: Option<String>,
     pub cookie: Option<String>,
     pub if_none_match: Option<String>,
+    /// Where the browser says the request comes from: "same-origin", "cross-site"...
+    pub fetch_site: Option<String>,
     pub gzip: bool,
     pub body: Vec<u8>,
 }
@@ -93,6 +95,7 @@ fn read_head(stream: &mut impl Read) -> Option<(Request, Vec<u8>, usize)> {
             "origin" => r.origin = Some(v.to_string()),
             // HTTP/2 lets a client split its cookies, and not every proxy joins them again.
             "cookie" => r.cookie = Some(r.cookie.take().map_or_else(|| v.to_string(), |c| format!("{c}; {v}"))),
+            "sec-fetch-site" => r.fetch_site = Some(v.to_string()),
             "if-none-match" => r.if_none_match = Some(v.to_string()),
             "accept-encoding" => r.gzip = accepts_gzip(v),
             "content-length" => length = v.parse().ok()?,

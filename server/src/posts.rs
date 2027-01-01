@@ -21,6 +21,9 @@ struct Post {
     title: String,
     url: String,
     published_at: String,
+    /// Its address stops working after some days, so the web app asks for it through /api/cover.
+    #[serde(skip)]
+    cover: Option<String>,
 }
 
 #[derive(Serialize, Clone, Default)]
@@ -42,7 +45,16 @@ fn post(v: &Value) -> Option<Post> {
         Some((cut, _)) => format!("{}…", line[..cut].trim_end()),
         None => line.into(),
     };
-    Some(Post { id: text("id"), platform: text("platform"), title, url, published_at: v["publishedAt"].as_str()?.into() })
+    let media = &v["mediaItems"][0];
+    let cover = [&v["thumbnailUrl"], &media["thumbnail"], &media["url"]].into_iter().find_map(|c| c.as_str().filter(|c| !c.is_empty()));
+    Some(Post {
+        id: text("id"),
+        platform: text("platform"),
+        title,
+        url,
+        published_at: v["publishedAt"].as_str()?.into(),
+        cover: cover.map(Into::into),
+    })
 }
 
 fn fetch(key: &str) -> Result<Vec<Post>, String> {
@@ -93,9 +105,30 @@ pub fn read() -> Posts {
     posts
 }
 
+/// Instagram gives the same post as /p/x, /reel/x or /user/reel/x. Stricter than postKey in web/src/lib/posts.ts: a wrong cover would stay saved.
+fn key(url: &str) -> String {
+    let Ok(uri) = url.parse::<ureq::http::Uri>() else { return url.into() };
+    let host = uri.host().unwrap_or("").to_ascii_lowercase();
+    let host = host.strip_prefix("www.").unwrap_or(&host);
+    let path = uri.path().trim_end_matches('/');
+    match host {
+        "instagram.com" => format!("{host}/{}", path.rsplit('/').next().unwrap_or("")),
+        "youtube.com" => format!("{host}{path}{}", uri.query().unwrap_or("").split('&').find_map(|p| p.strip_prefix("v=")).unwrap_or("")),
+        _ if host.ends_with("linkedin.com") => format!("{host}{path}"),
+        // Others, like Facebook, can have the post in the parameters.
+        _ => format!("{host}{path}?{}", uri.query().unwrap_or("")),
+    }
+}
+
+/// The picture of one of the latest posts.
+pub fn cover(url: &str) -> Option<String> {
+    let wanted = key(url);
+    read().items.into_iter().find(|p| key(&p.url) == wanted)?.cover
+}
+
 #[cfg(test)]
 mod tests {
-    use super::post;
+    use super::{key, post};
     use serde_json::json;
 
     #[test]
@@ -107,5 +140,14 @@ mod tests {
         assert_eq!(v("https://a.test/reel/x", "REELS", &"é".repeat(200)).unwrap().title.chars().count(), 141);
         assert!(v("https://a.test/stories/x", "STORY", "").is_none());
         assert!(v("javascript:alert(1)", "REELS", "x").is_none());
+    }
+
+    #[test]
+    fn the_same_post_has_many_links() {
+        assert_eq!(key("https://www.instagram.com/reel/AAA/"), key("https://instagram.com/p/AAA?igsh=1"));
+        assert_eq!(key("https://www.linkedin.com/posts/a-1/?utm_source=share"), key("https://www.linkedin.com/posts/a-1"));
+        assert_ne!(key("https://notinstagram.com/p/AAA"), key("https://instagram.com/p/AAA"));
+        assert_ne!(key("https://facebook.com/permalink.php?story_fbid=1"), key("https://facebook.com/permalink.php?story_fbid=2"));
+        assert_ne!(key("https://youtube.com/watch?v=a"), key("https://youtube.com/watch?v=b"));
     }
 }
