@@ -4,6 +4,7 @@ import { addDays, daysBetween, startOfWeek, weekday } from "../src/lib/dates";
 import { fmtChange, routineProgress } from "../src/lib/fitness";
 import { inStage, parseContent } from "../src/lib/content";
 import type { Habit, Item } from "../src/lib/os";
+import { continueLine, parseMarkdown, plainText, toggleLines, toggleMark, titleFrom, type Edit } from "../src/lib/markdown";
 import { unlinked } from "../src/lib/posts";
 import { parseQuick } from "../src/lib/quickadd";
 import { listReminders } from "../src/lib/reminders";
@@ -245,4 +246,33 @@ test("a post that a piece links to isn't shown twice", () => {
   const piece = { title: "x", stage: "post" as const, created: "", postUrl: "https://instagram.com/p/AAA?igsh=1" };
   assert.deepEqual(unlinked(posts, [piece]).map((p) => p.id), ["b"]);
   assert.deepEqual(unlinked(posts, [{ ...piece, stage: "script" }]).map((p) => p.id), ["a", "b"]);
+});
+
+test("markdown blocks", () => {
+  assert.deepEqual(parseMarkdown("# Hi\none\ntwo\n\n- a\n  - [x] b\n2. c\n> q\n---\n```\n# x\n```"), [
+    { type: "heading", level: 1, text: "Hi" },
+    { type: "text", text: "one\ntwo" },
+    { type: "list", items: [{ text: "a", depth: 0 }, { text: "b", depth: 1, done: true }, { text: "c", depth: 0, number: 2 }] },
+    { type: "quote", text: "q" },
+    { type: "rule" },
+    { type: "code", text: "# x" },
+  ]);
+  assert.equal(plainText("## Hook\n\nI **missed** one *day*, [see](https://a.test) snake_case_name"), "Hook I missed one day, see snake_case_name");
+  assert.equal(titleFrom("a".repeat(79) + "🤖🤖"), "a".repeat(79) + "🤖");
+});
+
+test("the markdown toolbar", () => {
+  const run = (v: string, e: Edit | null) => (e ? v.slice(0, e.from) + e.text + v.slice(e.to) : v);
+  assert.equal(run("a word", toggleMark("a word", 2, 6, "**")), "a **word**");
+  assert.equal(run("a **word**", toggleMark("a **word**", 4, 8, "**")), "a word");
+  assert.equal(run("a **word**", toggleMark("a **word**", 4, 8, "*")), "a ***word***");
+  assert.equal(run("a ***word***", toggleMark("a ***word***", 5, 9, "*")), "a **word**");
+  assert.equal(run("a\n- b", toggleLines("a\n- b", 0, 5, "1. ")), "1. a\n2. b");
+  assert.equal(run("- a\n- b", toggleLines("- a\n- b", 0, 7, "- ")), "a\nb");
+  assert.equal(run("a\nb", toggleLines("a\nb", 0, 2, "- ")), "- a\nb");
+  assert.equal(run("\na", toggleLines("\na", 0, 1, "- ")), "- \na");
+  assert.equal(run("- a", continueLine("- a", 3)), "- a\n- ");
+  assert.equal(run("9. a", continueLine("9. a", 4)), "9. a\n10. ");
+  assert.equal(run("- a\n- ", continueLine("- a\n- ", 6)), "- a\n");
+  assert.equal(continueLine("plain", 5), null);
 });
