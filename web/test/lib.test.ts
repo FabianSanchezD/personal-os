@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addDays, daysBetween, startOfWeek, weekday } from "../src/lib/dates";
 import { fmtChange, routineProgress } from "../src/lib/fitness";
-import { inStage, parseContent } from "../src/lib/content";
+import { inStage, parseContent, placeAt } from "../src/lib/content";
 import type { Habit, Item } from "../src/lib/os";
 import { continueLine, parseMarkdown, plainText, toggleLines, toggleMark, titleFrom, type Edit } from "../src/lib/markdown";
 import { unlinked } from "../src/lib/posts";
@@ -246,6 +246,28 @@ test("a post that a piece links to isn't shown twice", () => {
   const piece = { title: "x", stage: "post" as const, created: "", postUrl: "https://instagram.com/p/AAA?igsh=1" };
   assert.deepEqual(unlinked(posts, [piece]).map((p) => p.id), ["b"]);
   assert.deepEqual(unlinked(posts, [{ ...piece, stage: "script" }]).map((p) => p.id), ["a", "b"]);
+});
+
+test("a dragged piece stays where it was dropped, and new ones go on top", () => {
+  const idea = (id: string, created: string, order?: number) => ({ id, title: id, stage: "idea" as const, created, order });
+  const list = [idea("a", "2026-12-30T10:00:03Z"), idea("b", "2026-12-30T10:00:02Z"), idea("c", "2026-12-30T10:00:01Z")];
+  const ids = (l: typeof list) => inStage(l, "idea").map((c) => c.id).join("");
+  const drop = (l: typeof list, id: string, index: number) => {
+    const orders = new Map(placeAt(inStage(l, "idea").filter((c) => c.id !== id), index, id).map((x) => [x.id, x.order]));
+    return l.map((c) => ({ ...c, order: orders.get(c.id) ?? c.order }));
+  };
+  assert.equal(ids(list), "abc");
+  assert.equal(ids(drop(list, "c", 0)), "cab");
+  assert.equal(ids(drop(list, "a", 1)), "bac");
+  assert.equal(ids(drop(list, "a", 2)), "bca");
+  let l = list;
+  // Enough times to run out of room between two places.
+  for (let n = 0; n < 200; n++) {
+    const last = ids(l)[2];
+    l = drop(l, last, 1);
+    assert.equal(ids(l)[1], last);
+  }
+  assert.equal(ids([...l, idea("z", "2026-12-31T10:00:00Z")])[0], "z");
 });
 
 test("markdown blocks", () => {

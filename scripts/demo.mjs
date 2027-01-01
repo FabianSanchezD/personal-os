@@ -94,7 +94,7 @@ add("sub", "cloud", { name: "Cloud storage", amount: 29.99, every: "yearly", dat
   ["How to plan a week in ten minutes", "idea"],
   ["Three tools I stopped using", "idea"],
   ["A day building in public", "idea", { notes: "Film it with the phone, no voice-over" }],
-  ["Why I track my habits", "script", { script: "Hook: I missed one day and nothing happened.\n\nThen show the year grid and explain the streak saver." }],
+  ["Why I track my habits", "script", { script: "## Hook\n\nI missed one day and **nothing happened**.\n\n## Scenes\n\n- [x] Show the year grid\n- [ ] Explain the streak saver\n\n> End with a question" }],
   ["My desk setup", "script"],
   ...[2, 6, 11, 17].map((ago, n) => [["What I learned from my first launch", "Morning routine, honestly", "Five books in one minute", "How I train at home"][n], "post", { postUrl: "https://example.com/post", posted: day(-ago) }]),
 ].forEach(([title, stage, more], n) => add("content", `content-${n}`, { title, stage, created, ...more }));

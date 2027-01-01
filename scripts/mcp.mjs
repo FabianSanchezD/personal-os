@@ -62,7 +62,7 @@ const TOOLS = [
         id: text("Id of the piece to change; leave it out to create one"),
         title: text("Needed for a new piece"),
         stage,
-        script: text("The whole script, as plain text. It replaces the one that was there."),
+        script: text("The whole script, in Markdown. It replaces the one that was there."),
         notes: text("Short notes"),
         url: text("http(s) link the idea is based on"),
         postUrl: text("http(s) link of the published post"),
@@ -85,7 +85,8 @@ async function save({ id, ...a }) {
   for (const key of ["title", "stage", "script", "notes", "url", "postUrl", "posted"]) {
     if (a[key] === undefined) continue;
     if (typeof a[key] !== "string") throw new Error(`${key} must be text`);
-    d[key] = a[key].trim() || null;
+    // In Markdown the spaces at the start of the script count.
+    d[key] = (key === "script" && a[key].trim() ? a[key] : a[key].trim()) || null;
   }
   if (d.title === null || (!id && !d.title)) throw new Error("The title can't be empty");
   if ("stage" in d && !STAGES.includes(d.stage)) throw new Error(`stage must be one of: ${STAGES.join(", ")}`);
@@ -98,7 +99,10 @@ async function save({ id, ...a }) {
   } else {
     // An idea that gets its script is no longer only an idea.
     if (d.script && old.stage === "idea") d.stage ??= "script";
-    if (d.stage && d.stage !== old.stage) d.moved = new Date().toISOString();
+    if (d.stage && d.stage !== old.stage) {
+      d.moved = new Date().toISOString();
+      d.order = null; // its place was in the other column
+    }
   }
   if (d.stage === "post" && !d.posted && !old?.posted) d.posted = new Date().toLocaleDateString("sv");
   const key = id ?? randomBytes(8).toString("hex");

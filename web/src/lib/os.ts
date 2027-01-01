@@ -163,6 +163,7 @@ export interface Wish {
 export interface Content {
   title: string;
   stage: "idea" | "script" | "post";
+  /** Markdown. */
   script?: string;
   notes?: string;
   /** A reference for the idea. */
@@ -174,6 +175,8 @@ export interface Content {
   created: string;
   /** ISO time it entered its stage, when it didn't start there. */
   moved?: string;
+  /** Place in its column after dragging it. Without one it goes by time; read it with lib/content.ts. */
+  order?: number;
 }
 
 /** Color of a calendar event and its repetitions, id = `seriesOf(event)`. Google's iCal export doesn't include colors. */

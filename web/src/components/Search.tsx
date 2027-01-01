@@ -330,7 +330,7 @@ function useEntries(onClose: () => void, openTask: (t: Item<"task">) => void) {
     }
     for (const s of subs) add(tx("Suscripciones"), SubsIcon, s.id, s.name, to("/suscripciones"), { sub: s.canceled ? tx("Cancelada") : relDate(chargeFrom(s, today)), also: s.notes, old: !!s.canceled });
     for (const w of wishes) add(tx("Lista de deseos"), WishesIcon, w.id, w.name, to("/deseos"), { sub: w.bought ? tx("Comprado") : undefined, also: w.notes, old: !!w.bought });
-    for (const c of content) add(tx("Contenido"), ContentIcon, c.id, c.title, to(`/contenido/${c.id}`), { sub: STAGES.find((s) => s.value === c.stage)?.label, also: c.notes, old: c.stage === "post" });
+    for (const c of content) add(tx("Contenido"), ContentIcon, c.id, c.title || tx("Sin título"), to(`/contenido/${c.id}`), { sub: STAGES.find((s) => s.value === c.stage)?.label, also: c.notes, old: c.stage === "post" });
     for (const w of wins) add(tx("Logros"), WinsIcon, w.id, w.title, to("/logros"), { sub: shortDate(w.date), also: w.note });
 
     return out.map((entry) => ({ entry, group: entry.group, title: plain(entry.title), rest: plain(entry.also ?? "") }));
