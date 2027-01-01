@@ -123,6 +123,19 @@ Open it from the new icon and turn notifications on in Settings.
 3. Create a habit and a task. The quick add line understands `Pay rent every month p1`.
 4. Download a backup in **Settings** now and then.
 
+## Connect Claude Desktop
+
+Claude can read your ideas and save scripts to the Content section. In Claude Desktop, open Settings > Developer > Edit Config
+and add this inside `mcpServers`, with the full paths that `which node` and `pwd` print:
+
+```json
+"personal-os": { "command": "/full/path/to/node", "args": ["/full/path/to/personal-os/scripts/mcp.mjs"] }
+```
+
+Quit Claude Desktop and open it again. It uses the same server as the Mac app; to use another one, add `"env": { "OS_URL": "https://..." }`.
+To make a Claude project save its scripts here, add to its instructions: "When a script is finished, save it with the personal-os tool
+`save_content`. Look for its idea with `list_content` first."
+
 ## If something fails
 
 - **`OS_PASSWORD is missing`:** `OS_HOST` is set, so it wants a password. On your own computer, unset `OS_HOST`.
