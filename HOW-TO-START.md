@@ -100,6 +100,13 @@ railway variable set OS_PASSWORD --stdin --skip-deploys    # type it, then Enter
 railway up
 ```
 
+Railway finds the `Dockerfile` by itself. The health check is in `.railway/railway.ts`, which a deploy doesn't read. To use it, run `npm install`, put your project, service, volume, region and volume size in that file, and then:
+
+```bash
+railway config plan     # must not remove or detach the volume: your data is there
+railway config apply    # may start a deploy
+```
+
 ### Your own server
 
 You need Docker, a domain that points to the server, and ports 80 and 443 open. [Caddy](https://caddyserver.com) gets the HTTPS certificate.
