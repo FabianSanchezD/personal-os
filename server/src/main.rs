@@ -10,6 +10,7 @@ mod items;
 mod net;
 mod news;
 mod passkey;
+mod posts;
 mod push;
 mod rank;
 mod rss;
@@ -225,6 +226,11 @@ fn handle(req: &Request) -> Reply {
             day => db_reply(history::assets(&db::db(), &param("profile"), &param("portfolio"), day)),
         },
         ("GET", "/api/news") => db_reply(news::read(&q())),
+        ("GET", "/api/posts") => {
+            let r = reply(200, &posts::read());
+            release_memory();
+            r
+        }
         ("GET", "/api/price") => {
             let key = net::price_key(&param("kind"), &symbol());
             let price = if symbol().is_empty() { None } else { net::get_prices(vec![key]).into_values().next().flatten() };

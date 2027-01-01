@@ -81,6 +81,7 @@ The phone needs HTTPS, so the server needs a domain. Use Railway or any computer
 | `OS_HOST` | Your domain, without `https://`. Setting it turns the login on. |
 | `OS_PASSWORD` | First password, at least 10 characters. Only used until one is saved; change it later in Settings. |
 | `PORT` | Port to listen on. Railway sets it. |
+| `ZERNIO_API_KEY` | Optional. Shows your latest social posts in Content; get it from [Zernio](https://zernio.com) after connecting your accounts there. |
 | `PORTFOLIO_DATA_DIR` | Where the data goes. The Docker image uses `/data`. |
 
 ### Railway

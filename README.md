@@ -55,7 +55,7 @@ It is one Rust program with SQLite and the web app inside. There is no separate 
 
 - Everything is in one SQLite file on your computer or your server. No account, analytics or tracking.
 - On your computer, only that computer can reach it. Online, it needs HTTPS and a password or passkey.
-- The server only goes out for prices, asset icons, news feeds, the calendars you connect and phone notifications.
+- The server only goes out for prices, asset icons, news feeds, the calendars you connect, your social posts if you add a Zernio key, and phone notifications.
 
 ## How it fits together
 

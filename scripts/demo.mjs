@@ -18,6 +18,8 @@ const env = { ...process.env, PORT: port, PORTFOLIO_DATA_DIR: data };
 // The demo has no password, so it must never run in cloud mode.
 delete env.OS_HOST;
 delete env.OS_PASSWORD;
+// Nor show real posts.
+delete env.ZERNIO_API_KEY;
 const server = spawn(binary, { env, stdio: ["ignore", "ignore", "inherit"] });
 server.on("exit", (code) => {
   rmSync(data, { recursive: true, force: true });
