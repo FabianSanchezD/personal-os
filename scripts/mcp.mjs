@@ -10,6 +10,7 @@ const OS = fileURLToPath(new URL("os.sh", import.meta.url));
 // Claude Desktop starts with a short PATH that usually doesn't include node, and os.sh needs it.
 const env = { ...process.env, PATH: `${dirname(process.execPath)}:${process.env.PATH ?? "/usr/bin:/bin"}` };
 const STAGES = ["idea", "script", "post"];
+const PLATFORMS = ["instagram", "linkedin"];
 
 const os = (...args) =>
   new Promise((ok, no) =>
@@ -62,6 +63,7 @@ const TOOLS = [
         id: text("Id of the piece to change; leave it out to create one"),
         title: text("Needed for a new piece"),
         stage,
+        platform: { type: "string", enum: PLATFORMS, description: "Tag with the social network it is meant for" },
         script: text("The whole script, in Markdown. It replaces the one that was there."),
         notes: text("Short notes"),
         url: text("http(s) link the idea is based on"),
@@ -82,7 +84,7 @@ function isDay(s) {
 
 async function save({ id, ...a }) {
   const d = {};
-  for (const key of ["title", "stage", "script", "notes", "url", "postUrl", "posted"]) {
+  for (const key of ["title", "stage", "platform", "script", "notes", "url", "postUrl", "posted"]) {
     if (a[key] === undefined) continue;
     if (typeof a[key] !== "string") throw new Error(`${key} must be text`);
     // In Markdown the spaces at the start of the script count.
@@ -90,6 +92,7 @@ async function save({ id, ...a }) {
   }
   if (d.title === null || (!id && !d.title)) throw new Error("The title can't be empty");
   if ("stage" in d && !STAGES.includes(d.stage)) throw new Error(`stage must be one of: ${STAGES.join(", ")}`);
+  if (d.platform && !PLATFORMS.includes(d.platform)) throw new Error(`platform must be one of: ${PLATFORMS.join(", ")}`);
   for (const key of ["url", "postUrl"]) if (d[key] && !/^https?:\/\//i.test(d[key])) throw new Error(`${key} must start with http:// or https://`);
   if (d.posted && !isDay(d.posted)) throw new Error("posted must be a real day, YYYY-MM-DD");
   const old = id ? await find(id) : null;

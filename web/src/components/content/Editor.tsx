@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/components/Toast";
 import { Button, Field, inputCls, Modal, Segmented } from "@/components/ui";
-import { moved, STAGES } from "@/lib/content";
+import { moved, PLATFORMS, STAGES, type Platform } from "@/lib/content";
 import { tx } from "@/lib/i18n";
 import { plainText, titleFrom } from "@/lib/markdown";
 import type { Content as Piece, Item } from "@/lib/os";
@@ -11,7 +11,7 @@ import { getItems, patch, remove } from "@/lib/store";
 import { webLink } from "@/lib/wishes";
 import { ScriptPage } from "./ScriptPage";
 
-const FIELDS = ["title", "stage", "script", "notes", "url", "postUrl", "posted", "moved", "order"] as const;
+const FIELDS = ["title", "stage", "platform", "script", "notes", "url", "postUrl", "posted", "moved", "order"] as const;
 /** The server refuses items over 64 KB. The rest is room for how it writes them. */
 const MAX_BYTES = 64_000;
 /** What was left without saving for being too long, until it is opened again. */
@@ -90,6 +90,16 @@ export function Editor({ item, posts, synced }: { item: Item<"content">; posts: 
     toast(tx("Borrado"), undo);
   };
   const stages = <Segmented value={d.stage} options={STAGES} onChange={(stage) => stage !== d.stage && set(moved(d, stage))} />;
+  const platform = (
+    <div>
+      <div className="mb-1.5 text-xs text-muted">{tx("Red social")}</div>
+      <Segmented<Platform | "">
+        value={d.platform ?? ""}
+        options={[{ value: "", label: d.stage === "post" ? tx("Según el enlace") : tx("Sin etiqueta") }, ...PLATFORMS]}
+        onChange={(v) => set({ platform: v || undefined })}
+      />
+    </div>
+  );
   const extra = (
     <>
       <Field label={tx("Referencia")}>
@@ -127,8 +137,11 @@ export function Editor({ item, posts, synced }: { item: Item<"content">; posts: 
         }
         details={
           <details className="mt-2">
-            <summary className="flex min-h-8 w-fit cursor-pointer items-center text-xs text-muted hover:text-fg max-md:min-h-11">{tx("Notas y referencia")}</summary>
-            <div className="max-w-2xl space-y-3 pt-1 pb-2">{extra}</div>
+            <summary className="flex min-h-8 w-fit cursor-pointer items-center text-xs text-muted hover:text-fg max-md:min-h-11">{tx("Red social, notas y referencia")}</summary>
+            <div className="max-w-2xl space-y-3 pt-1 pb-2">
+              {platform}
+              {extra}
+            </div>
           </details>
         }
         alert={alert}
@@ -151,6 +164,7 @@ export function Editor({ item, posts, synced }: { item: Item<"content">; posts: 
           <div className="mb-1.5 text-xs text-muted">{tx("Etapa")}</div>
           {stages}
         </div>
+        {platform}
         {d.stage === "post" && (
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
             <Field label={tx("Enlace de la publicación")}>

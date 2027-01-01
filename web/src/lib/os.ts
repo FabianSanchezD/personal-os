@@ -163,6 +163,8 @@ export interface Wish {
 export interface Content {
   title: string;
   stage: "idea" | "script" | "post";
+  /** Where it is meant for. Read it with `platformOf`, which also knows it from the link of a post. */
+  platform?: "instagram" | "linkedin";
   /** Markdown. */
   script?: string;
   notes?: string;

@@ -3,12 +3,12 @@ import { Editor } from "@/components/content/Editor";
 import { PlusIcon } from "@/components/icons";
 import { Link, Page } from "@/components/kit";
 import { startDrag, useDragging } from "@/components/tasks/drag";
-import { Button, inputCls } from "@/components/ui";
-import { inStage, moved, parseContent, placeAt } from "@/lib/content";
+import { Button, inputCls, Segmented } from "@/components/ui";
+import { inStage, moved, parseContent, placeAt, platformOf, PLATFORMS, type Platform } from "@/lib/content";
 import { shortDate, today } from "@/lib/dates";
 import { tx } from "@/lib/i18n";
 import { plainText } from "@/lib/markdown";
-import type { Content as Piece, Item } from "@/lib/os";
+import { colorVar, type Content as Piece, type Item } from "@/lib/os";
 import { dayOf, unlinked, usePosts, type Post } from "@/lib/posts";
 import { go, useRoute } from "@/lib/route";
 import { create, patch, patchMany, useItem, useItems } from "@/lib/store";
@@ -35,6 +35,9 @@ export function Content() {
   const posts = usePosts();
   const synced = unlinked(posts.items, items);
   const [drag, setDrag] = useState<Drag | null>(null);
+  /** Only the pieces with this tag are shown, and new ones get it. */
+  const [only, setOnly] = useState<Platform | "">("");
+  const shown = (list: Item<"content">[]) => (only ? list.filter((c) => platformOf(c)?.value === only) : list);
   useDragging();
 
   function find(x: number, y: number, c: Item<"content">): Target | undefined {
@@ -80,13 +83,18 @@ export function Content() {
   };
 
   return (
-    <Page title={tx("Contenido")} wide>
+    <Page
+      title={tx("Contenido")}
+      wide
+      actions={<Segmented<Platform | ""> value={only} options={[{ value: "", label: tx("Todo") }, ...PLATFORMS]} onChange={setOnly} />}
+    >
       <div className="grid lg:min-h-[calc(100dvh-11rem)] lg:grid-cols-3">
         {COLUMNS.map((c) => (
           <Column
             key={c.stage}
             {...c}
-            items={inStage(c.stage === "post" ? [...items, ...synced] : items, c.stage)}
+            items={shown(inStage(c.stage === "post" ? [...items, ...synced] : items, c.stage))}
+            platform={only || undefined}
             posts={posts.items}
             synced={synced}
             failed={c.stage === "post" && posts.failed}
@@ -105,6 +113,7 @@ interface ColumnProps {
   title: string;
   empty: string;
   items: Item<"content">[];
+  platform?: Platform;
   posts: Post[];
   synced: Item<"content">[];
   failed: boolean;
@@ -112,7 +121,7 @@ interface ColumnProps {
   grab: Grab;
 }
 
-function Column({ stage, title, empty, items, posts, synced, failed, drag, grab }: ColumnProps) {
+function Column({ stage, title, empty, items, platform, posts, synced, failed, drag, grab }: ColumnProps) {
   const [all, setAll] = useState(false);
   const more = stage === "post" ? items.length - LATEST : 0;
   const here = drag?.to?.stage === stage ? drag.to : null;
@@ -126,7 +135,7 @@ function Column({ stage, title, empty, items, posts, synced, failed, drag, grab 
         {title}
         <span className="num text-xs font-normal text-faint">{items.length}</span>
       </h2>
-      {stage === "script" ? <NewScript /> : <QuickAdd stage={stage} title={title} posts={posts} />}
+      {stage === "script" ? <NewScript platform={platform} /> : <QuickAdd stage={stage} title={title} platform={platform} posts={posts} />}
       {failed && <p className="pb-3 text-xs text-muted">{tx("No se pudieron actualizar tus publicaciones.")}</p>}
       {!items.length && <p className="py-2 text-sm text-muted">{empty}</p>}
       <ul className="relative">
@@ -153,8 +162,8 @@ function Column({ stage, title, empty, items, posts, synced, failed, drag, grab 
 const DropLine = () => <div className="pointer-events-none absolute inset-x-0 -top-[7px] z-50 h-0.5 rounded-full bg-accent" />;
 
 /** Opens the editor at once; one left empty is deleted when it closes. */
-function NewScript() {
-  const add = () => go(`/contenido/${create("content", { title: "", stage: "script", created: new Date().toISOString() })}`);
+function NewScript({ platform }: { platform?: Platform }) {
+  const add = () => go(`/contenido/${create("content", { title: "", stage: "script", platform, created: new Date().toISOString() })}`);
   return (
     <button
       type="button"
@@ -167,7 +176,7 @@ function NewScript() {
   );
 }
 
-function QuickAdd({ stage, title, posts }: { stage: Stage; title: string; posts: Post[] }) {
+function QuickAdd({ stage, title, platform, posts }: { stage: Stage; title: string; platform?: Platform; posts: Post[] }) {
   const [text, setText] = useState("");
   const parsed = parseContent(text);
   const label = stage === "idea" ? tx("Nueva idea") : tx("Título y enlace");
@@ -178,7 +187,7 @@ function QuickAdd({ stage, title, posts }: { stage: Stage; title: string; posts:
         e.preventDefault();
         if (!parsed.title) return;
         const { title, url } = parsed;
-        create("content", { title, stage, created: new Date().toISOString(), ...(stage === "post" ? { postUrl: url, posted: dayOf(posts, url) ?? today() } : { url }) });
+        create("content", { title, stage, platform, created: new Date().toISOString(), ...(stage === "post" ? { postUrl: url, posted: dayOf(posts, url) ?? today() } : { url }) });
         setText("");
       }}
     >
@@ -203,6 +212,7 @@ function QuickAdd({ stage, title, posts }: { stage: Stage; title: string; posts:
 function Card({ c, grab, dragged }: { c: Item<"content">; grab?: Grab; dragged: boolean }) {
   const detail = c.stage === "script" ? plainText(c.script ?? "") || tx("Sin texto todavía") : c.notes;
   const url = c.stage === "post" ? c.postUrl : c.url;
+  const tag = platformOf(c);
   // Opens it to write the script, or to paste the link of the post.
   const advance = () => {
     patch("content", c.id, moved(c, c.stage === "idea" ? "script" : "post"));
@@ -226,8 +236,14 @@ function Card({ c, grab, dragged }: { c: Item<"content">; grab?: Grab; dragged: 
           <span className="line-clamp-2 text-sm leading-snug break-words">{c.title}</span>
         </a>
       )}
-      {(c.stage !== "post" || c.posted || url) && (
+      {(c.stage !== "post" || c.posted || url || tag) && (
         <div className="mt-2 flex min-h-5 items-center gap-3 text-xs">
+          {tag && (
+            <span className="flex shrink-0 items-center gap-1.5 text-muted">
+              <span className="size-1.5 rounded-full" style={{ background: colorVar(tag.color) }} />
+              {tag.label}
+            </span>
+          )}
           {c.posted && c.stage === "post" && <span className="shrink-0 text-faint">{shortDate(c.posted)}</span>}
           {url && /^https?:\/\//i.test(url) && (
             <a href={url} target="_blank" rel="noopener noreferrer" draggable={false} className="relative z-10 min-w-0 truncate text-accent-ink hover:underline max-md:py-3">

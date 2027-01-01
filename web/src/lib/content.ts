@@ -1,6 +1,6 @@
 import { today } from "./dates";
 import { tx } from "./i18n";
-import type { Content, Item } from "./os";
+import type { Color, Content, Item } from "./os";
 import { hostOf } from "./wishes";
 
 export const STAGES: { value: Content["stage"]; label: string }[] = [
@@ -8,6 +8,16 @@ export const STAGES: { value: Content["stage"]; label: string }[] = [
   { value: "script", label: tx("Guion") },
   { value: "post", label: tx("Publicación") },
 ];
+
+export type Platform = NonNullable<Content["platform"]>;
+export const PLATFORMS: { value: Platform; label: string; color: Color; hosts: RegExp }[] = [
+  { value: "instagram", label: "Instagram", color: "pink", hosts: /(^|\.)instagram\.com$/ },
+  { value: "linkedin", label: "LinkedIn", color: "blue", hosts: /(^|\.)(linkedin\.com|lnkd\.in)$/ },
+];
+
+/** Its tag or, for a post without one, the site it was published on. */
+export const platformOf = (c: Content) =>
+  PLATFORMS.find((p) => (c.platform ? p.value === c.platform : c.stage === "post" && !!c.postUrl && p.hosts.test(hostOf(c.postUrl))));
 
 /** Reads "My idea https://...": the link can be anywhere, the rest is the title. */
 export function parseContent(text: string): { title: string; url?: string } {

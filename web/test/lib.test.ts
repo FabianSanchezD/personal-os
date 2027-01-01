@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addDays, daysBetween, startOfWeek, weekday } from "../src/lib/dates";
 import { fmtChange, routineProgress } from "../src/lib/fitness";
-import { inStage, parseContent, placeAt } from "../src/lib/content";
+import { inStage, parseContent, placeAt, platformOf } from "../src/lib/content";
 import type { Habit, Item } from "../src/lib/os";
 import { continueLine, parseMarkdown, plainText, toggleLines, toggleMark, titleFrom, type Edit } from "../src/lib/markdown";
 import { unlinked } from "../src/lib/posts";
@@ -238,6 +238,15 @@ test("the last piece published is first, even if its idea is older", () => {
     { ...post, id: "yesterday", posted: "2026-12-30", created: "2026-12-31T20:00:00Z" },
   ];
   assert.deepEqual(inStage(list, "post").map((c) => c.id), ["old-idea", "new-idea", "yesterday"]);
+});
+
+test("a piece shows its tag, and a post without one the site it is on", () => {
+  const post = { title: "x", stage: "post" as const, created: "", postUrl: "https://mx.linkedin.com/posts/x" };
+  assert.equal(platformOf(post)?.value, "linkedin");
+  assert.equal(platformOf({ ...post, platform: "instagram" })?.value, "instagram");
+  assert.equal(platformOf({ ...post, postUrl: "https://notlinkedin.com/x" }), undefined);
+  // The link of an idea is only a reference.
+  assert.equal(platformOf({ title: "x", stage: "idea", created: "", url: "https://www.instagram.com/p/x" }), undefined);
 });
 
 test("a post that a piece links to isn't shown twice", () => {
